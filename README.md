@@ -80,3 +80,7 @@ El icono y la pantalla de inicio usan la carita del minino adoptado (`src/face.j
 ## Avisos con la app cerrada
 
 `supabase/avisos.sql` se ejecuta en el SQL Editor y se puede repetir al actualizarlo. La app calcula los próximos avisos (`src/notices.js`), los guarda en el espacio y una tarea programada los envía cada minuto e insiste hasta tres veces más si el celular no confirma. Ajustes muestra qué pasó con los últimos. Cada celular firma sus propios pases de envío, así que no hay claves secretas en la nube ni en el repositorio. La señal viaja vacía y el service worker pide el texto. El sonido con la app cerrada lo pone el celular; con la app a la vista suena un maullido.
+
+## Registro de cada cuidado
+
+Cada vaso de agua, comida, skincare, paseo, etc. guarda su propio registro con hora y foto opcional (`src/carelog.js`), dentro de las evidencias del día. Se registran desde Mi día o después de cuidar al minino, y Recuerdos tiene su historial. Sus fotos se reducen a 800 px porque son muchas al día.

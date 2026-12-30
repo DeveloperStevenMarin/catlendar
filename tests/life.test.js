@@ -100,3 +100,13 @@ test('Icono: cada gatito de la casa tiene su manifiesto e iconos, y el creado a 
  assert.equal(ids.size,1);assert(badge('mio:noche,corazon,redondas,guino,verde,lengua,claras,larga,lentes').startsWith('<svg xmlns'));
  assert.notEqual(badge('gray'),badge('pink'));
 });
+test('Cada vez que se cuida queda un registro propio, con hora, y ningún dispositivo lo borra',async()=>{
+ const {addRecord,recordsOf,recordHistory,quickRecords}=await import('../src/carelog.js'),s=fresh();s.pet={name:'Isis',color:'gray'};
+ const {saveCare}=await import('../src/play.js');saveCare(s,'drink');const d=ensure(s,key());
+ addRecord(s,d,'drink',{id:'a',photo:true,note:'x'.repeat(900)});addRecord(s,d,'drink',{id:'b',now:new Date(Date.now()+6e4)});
+ assert.deepEqual(recordsOf(d).map(e=>e.id),['b','a']);assert.equal(d.evidence[0].note.length,500);assert(valid(s));
+ const mine=structuredClone(s),theirs=structuredClone(s);addRecord(mine,mine.days[key()],'eat',{id:'c'});addRecord(theirs,theirs.days[key()],'bath',{id:'d'});
+ assert.equal(recordsOf(merge(s,mine,theirs).days[key()]).length,4);
+ const html=recordHistory(s,{esc:x=>x,fmt:x=>x},'',7)+quickRecords(s,d,'');assert(!/undefined|null/.test(html));assert(/2 registros/.test(html)&&/2 hoy/.test(html));
+ assert(/Aquí se guardará/.test(recordHistory(s,{esc:x=>x,fmt:x=>x},'eat',7)));
+});

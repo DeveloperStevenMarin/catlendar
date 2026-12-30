@@ -1,8 +1,8 @@
-import {icons} from './icons.js?v=117';
-import {careIcons} from './careicons.js?v=117';
-import {care} from './treasures.js?v=117';
-import {level,shift} from './model.js?v=117';
-import {log} from './diary.js?v=117';
+import {icons} from './icons.js?v=118';
+import {careIcons} from './careicons.js?v=118';
+import {care} from './treasures.js?v=118';
+import {level,shift} from './model.js?v=118';
+import {log} from './diary.js?v=118';
 const KINDS=Object.keys(care);
 const caredDays=(s,kind)=>Object.values(s.days).filter(d=>d.care?.[kind]).length;
 const kinds=d=>KINDS.filter(k=>d?.care?.[k]).length;
