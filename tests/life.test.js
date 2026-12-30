@@ -76,7 +76,7 @@ test('Empezar de nuevo deja solo los sueños y ningún dispositivo revive lo bor
 test('Los momentos de pausa no se pueden borrar y quedan en su historial',()=>{
  const base=fresh(),k=key();saveMood(base,k,'Bien',undefined,'uno');base.days[shift(k,-1)]={tasks:[],evidence:[],notes:'de antes'};const a=structuredClone(base),b=structuredClone(base);
  a.days[k].moods=[];saveMood(b,k,'Genial',undefined,'dos');for(const m of [merge(base,a,b),merge(base,b,a)])assert.deepEqual(m.days[k].moods.map(x=>x.note).sort(),['dos','uno']);
- const html=momentHistory(b,{esc:String,fmt:String},7);assert(/uno/.test(html)&&/dos/.test(html)&&/de antes/.test(html)&&!/mood-remove/.test(html+moodList(b.days[k],String)));
+ const html=momentHistory(b,k,{esc:String});assert(/uno/.test(html)&&/dos/.test(html)&&!/de antes/.test(html)&&/de antes/.test(momentHistory(b,shift(k,-1),{esc:String}))&&!/mood-remove/.test(html+moodList(b.days[k],String)));
 });
 test('La app instalable incluye todos sus archivos',()=>{
  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),v=sw.match(/V='(\d+)'/)[1],js=sw.match(/const JS='([^']+)'/)[1].split(' ');
@@ -105,5 +105,5 @@ test('Repetir un cuidado se ofrece igual que la primera vez y queda en la línea
  const t=saveCare(s,'drink'),d=ensure(s,key()),turn=()=>yourTurn(s,d,'drink',{},x=>x);assert(/care-done/.test(turn())&&/\+2/.test(turn()));
  (await import('../src/model.js')).complete(s,key(),t.id,true);const coins=s.coins;saveCare(s,'drink');assert(/care-done/.test(turn())&&!/\+2/.test(turn()));
  repeat(d,t,'x1');repeat(d,t,'x2');assert.equal(s.coins,coins);
- const html=memory(s,key(),{esc:x=>x,fmt:x=>x,evidence:()=>''});assert.equal(html.split(t.title).length-1,3);assert(/Lo que logré · 3/.test(html));
+ const html=memory(s,key(),{esc:x=>x,evidence:()=>''});assert.equal(html.split(t.title).length-1,3);assert(/Lo que logré · 3/.test(html));
 });

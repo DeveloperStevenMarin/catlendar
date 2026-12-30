@@ -3,7 +3,7 @@ import {fresh,ensure,complete,buy,key,shift,valid} from '../src/model.js';
 import {merge,pack,unpack,stable} from '../src/merge.js';
 import {saveMood,moods} from '../src/moods.js';import {saveCare} from '../src/play.js';
 import {award,MEDALS,medalPanel,streak} from '../src/achievements.js';
-import {memory,memoryDays,totals} from '../src/memories.js';import {games,playground} from '../src/games.js';import {care,SHOP} from '../src/treasures.js';
+import {memory,totals} from '../src/memories.js';import {momentHistory} from '../src/moods.js';import {games,playground} from '../src/games.js';import {care,SHOP} from '../src/treasures.js';
 import {checkHabit} from '../src/practice.js';import {buySong,SONGS} from '../src/music.js';import {upgrade} from '../src/expansion.js';import {log} from '../src/diary.js';
 const today='2026-12-30',copy=structuredClone;
 const start=()=>{const s=fresh();s.pet={name:'Lulú',color:'gray'};s.coins=100;s.habits=[{id:'h',title:'Redes',instead:'Leer',start:today,logs:{}}];ensure(s,today);return s};
@@ -47,10 +47,9 @@ test('Las medallas se ganan una vez y no se pierden',()=>{
 test('Recuerdos muestra todo lo registrado, incluso días solo con hábitos',()=>{
  const s=start(),k=key(),d=ensure(s,k);s.habits[0].start='2020-01-01';complete(s,k,d.tasks[0].id,true);saveMood(s,k,'Genial');d.notes='<b>gracias</b>';
  saveCare(s,'bath',k,9);saveCare(s,'bath',k,4);log(d,'x',{type:'buy',what:'Lacito rosa'});checkHabit(s,'h','win');checkHabit(s,'h','retry',shift(k,-3));
- assert(memoryDays(s).includes(shift(k,-3)));
- const esc=x=>String(x??'').replaceAll('<','&lt;'),show=k=>memory(s,k,{esc,fmt:String,evidence:()=>''}),html=show(k);
+ const esc=x=>String(x??'').replaceAll('<','&lt;'),show=k=>momentHistory(s,k,{esc})+memory(s,k,{esc,evidence:()=>''}),html=show(k);
  for(const x of [d.tasks[1].title,'Genial','&lt;b>gracias','Bañar','2 veces · 9 burbujas','Lacito rosa','Redes'])assert(html.includes(x),x);
- assert(show(shift(k,-3)).includes('día difícil'));assert(!/undefined|NaN/.test(html));assert.equal(totals(s)[1][1],1);
+ assert(show(shift(k,-3)).includes('día difícil'));assert(!/undefined|NaN/.test(html));assert.equal(totals(s,k)[1][1],1);assert.equal(totals(s,shift(k,-9))[0][1],0);assert(/no hay momentos/.test(show(shift(k,-3)))&&!show(shift(k,-3)).includes('Lacito'));
  for(const kind of Object.keys(care)){assert(games[kind]);assert(!playground(s,kind).includes('undefined'))}
 });
 import {readLink,owner} from '../src/connect.js';import {saveGoal} from '../src/practice.js';import {plan} from '../src/model.js';import {lineToday,messages} from '../src/lines.js';

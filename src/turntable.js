@@ -1,5 +1,5 @@
-import {SONGS,player,hasSong,lastSong,getVolume} from './music.js?v=120';
-import {icons} from './icons.js?v=120';
+import {SONGS,player,hasSong,lastSong,getVolume} from './music.js?v=121';
+import {icons} from './icons.js?v=121';
 const deck=(color,on)=>`<svg viewBox="0 0 64 60" class="deck ${on?'spinning':''}" aria-hidden="true" stroke="#79554e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
  <path d="M10 45v11m44-11v11" stroke-width="4"/><rect x="3" y="24" width="58" height="22" rx="5" fill="#c98f68"/><path d="M6 40h52" stroke="#a97050"/>
  <ellipse cx="27" cy="25" rx="22" ry="11" fill="#4b3d49"/><g class="disc"><ellipse cx="27" cy="25" rx="16" ry="8" fill="none" stroke="#75657a" stroke-width="1" stroke-dasharray="14 9"/></g><ellipse cx="27" cy="25" rx="7" ry="3.6" fill="${color}"/>

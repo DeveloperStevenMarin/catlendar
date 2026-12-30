@@ -207,3 +207,4 @@ html[data-theme=dark][data-color=miel]{--accent:#ecc474;--peach:#524022;--bg:#24
 .restart{display:grid;gap:12px;justify-items:start}.restart p{font-size:14px;line-height:1.55;color:var(--muted)}
 .doorway form{margin-top:24px;display:grid;gap:12px;text-align:left}
 .see-all{border:0;background:none;color:var(--accent);font-size:13px;margin:13px 0 0 6px}.rhythm>button{justify-self:start}
+.week-day[aria-pressed=true]{background:var(--peach);border-color:var(--accent)}.week-day:disabled{opacity:.45}.day-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}.day-head h2{margin:0}.timeline .panel-title h2{margin:0}
