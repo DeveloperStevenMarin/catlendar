@@ -1,4 +1,4 @@
-import {icons} from './icons.js?v=050';
+import {icons} from './icons.js?v=070';
 export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
@@ -32,7 +32,7 @@ export const ROT=[
 [t('ahorro','casa','Revisar presupuesto y registrar ahorro si es posible',15,'Tarde'),t('carro','carro','Revisar una opción o costo del carro soñado',10,'Tarde'),t('it2','lenguas','Practicar italiano',10,'Tarde')],
 [t('viaje','viajes','Explorar un destino o voluntariado responsable',15,'Tarde'),t('plan','universidad','Planear la semana y una prioridad académica',10,'Tarde'),t('descanso','actividad','Descanso activo o paseo tranquilo',10,'Tarde')]
 ];
-export {SHOP,buy} from './treasures.js';
+export {SHOP,buy} from './treasures.js?v=070';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};

@@ -33,6 +33,16 @@ Cada cuidado sugiere una microtarea personal que requiere confirmación. Al comp
 
 ## Cuidados y mensajes diarios
 
-La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los cuatro minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina. El silencio se recuerda por navegador.
+La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los cuatro minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina.
 
 El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.
+
+## Señales, sonidos y música
+
+El minino muestra lo que le falta en el día según la hora: sed, hambre, sueño, pelitos despeinados o manchitas. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
+
+Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz, a veces con ronroneo, desde seis. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
+
+El tocadiscos tiene 22 discos, cinco gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
+
+"Mi momento de pausa" es la tarea principal de Mi día. Guarda cada estado de ánimo con su hora y da dos huellitas una vez por fecha.

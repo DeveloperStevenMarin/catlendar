@@ -1,4 +1,4 @@
-import {equipped} from './treasures.js';
+import {equipped} from './treasures.js?v=070';
 
 const line='#79554e';
 const star='<path d="M24 3l5 14 15 4-14 7-6 16-6-16-14-7 15-4Z" fill="#ffe595"/>';

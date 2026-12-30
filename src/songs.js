@@ -1,0 +1,45 @@
+// Partituras del tocadiscos. Notas "C4:2" = do central, dos tiempos; "r:1" = silencio; "+" une notas simultáneas.
+const originals=(id,name,cost,color,about,o)=>({id,name,cost,color,about,by:'Original de Catlendar',...o});
+const classic=(id,name,by,cost,color,about,o)=>({id,name,cost,color,about,by,...o});
+const prelude=['C4 E4 G4 C5 E5','C4 D4 A4 D5 F5','B3 D4 G4 D5 F5','C4 E4 G4 C5 E5','C4 E4 A4 E5 A5','C4 D4 F#4 A4 D5','B3 D4 G4 D5 G5','B3 C4 E4 G4 C5','A3 C4 E4 G4 C5','D3 A3 D4 F#4 C5','G3 B3 D4 G4 B4','G3 Bb3 E4 G4 C#5','F3 A3 D4 A4 D5','F3 Ab3 D4 F4 B4','E3 G3 C4 G4 C5','E3 F3 A3 C4 F4','D3 F3 A3 C4 F4','G2 D3 G3 B3 F4','C3 E3 G3 C4 E4']
+ .map(bar=>{const [a,b,c,d,e]=bar.split(' ');const half=[a,b,c,d,e,c,d,e].map(n=>n+':.25').join(' ');return half+' '+half}).join(' ');
+const arp=(...groups)=>groups.map(([notes,times])=>Array(times).fill(notes.split(' ').map(n=>n+':.3333').join(' ')).join(' ')).join(' ');
+export const SONGS=[
+ originals('lluvia','Lluvia en la ventana',0,'#7fa8c9','Piano suave y gotas',{bpm:66,beats:4,voice:'piano',ambience:'rain',chords:'Am7 Fmaj7 C G Am7 Fmaj7 Dm7 Em7 Fmaj7 C Dm7 G Am7 Fmaj7 C C',seed:11,scale:'A C D E G',style:'arp'}),
+ originals('siesta','Siesta al sol',0,'#f0b35d','Kalimba y pajaritos',{bpm:76,beats:4,voice:'kalimba',ambience:'birds',chords:'C Am7 Fmaj7 G C Am7 Dm7 G Fmaj7 Em7 Dm7 C C Am7 Fmaj7 C',seed:23,scale:'C D E G A',style:'soft'}),
+ originals('olas','Respirar con el mar',0,'#6cb7b3','Olas lentas para calmarse',{bpm:52,beats:4,voice:'bell',ambience:'sea',chords:'Dmaj7 Gmaj7 Bm7 A Dmaj7 Gmaj7 Em7 A Gmaj7 D Em7 D',seed:37,scale:'D E F# A B',style:'pad'}),
+ classic('brahms','Canción de cuna','Johannes Brahms',0,'#d99ab0','Cajita de música',{bpm:84,beats:3,pickup:1,voice:'box',chords:'C C C G G G G C F C G C F C G C',
+  melody:'E5:.5 E5:.5 G5:1.5 E5:.5 E5:1 G5:2 E5:.5 G5:.5 C6:1 B5:1.5 A5:.5 A5:1 G5:1 D5:.5 E5:.5 F5:1 D5:1 D5:.5 E5:.5 F5:2 D5:.5 F5:.5 B5:.5 A5:.5 G5:1 B5:1 C6:2 C5:.5 C5:.5 C6:2 A5:.5 F5:.5 G5:2 E5:.5 C5:.5 F5:1 G5:1 A5:1 G5:2 C5:.5 C5:.5 C6:2 A5:.5 F5:.5 G5:2 E5:.5 C5:.5 F5:1 E5:1 D5:1 C5:2'}),
+ classic('satie','Gymnopédie n.º 1','Erik Satie',0,'#8f86b8','Piano muy lento, fragmento',{bpm:72,beats:3,voice:'piano',style:'satie',chords:'Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7',
+  melody:'r:12 r:1 F#5:1 A5:1 G5:1 F#5:1 C#5:1 B4:1 C#5:1 D5:1 A4:3 F#4:12 r:1 F#5:1 A5:1 G5:1 F#5:1 C#5:1 B4:1 C#5:1 D5:1 A4:3'}),
+
+ classic('clair','Au clair de la lune','Tradicional de Francia',25,'#6f8fc4','Una luna en cajita de música',{bpm:88,beats:4,voice:'box',ambience:'crickets',chords:'C G C/G G/C C G C/G G/C G D7 G/D7 G C G C/G G/C',
+  melody:'C5:1 C5:1 C5:1 D5:1 E5:2 D5:2 C5:1 E5:1 D5:1 D5:1 C5:4 C5:1 C5:1 C5:1 D5:1 E5:2 D5:2 C5:1 E5:1 D5:1 D5:1 C5:4 D5:1 D5:1 D5:1 D5:1 A4:2 A4:2 D5:1 C5:1 B4:1 A4:1 G4:4 C5:1 C5:1 C5:1 D5:1 E5:2 D5:2 C5:1 E5:1 D5:1 D5:1 C5:4'}),
+ originals('fogata','Junto a la fogata',40,'#d9774f','Guitarra y leños',{bpm:72,beats:4,voice:'guitar',ambience:'fire',chords:'G Em7 C D G Em7 Am7 D C G Am7 Em7 C D G G',seed:51,scale:'G A B D E',style:'arp'}),
+ classic('preludio','Preludio en do mayor','Johann Sebastian Bach',60,'#b98d5d','Piano que fluye, fragmento',{bpm:66,beats:4,voice:'piano',melody:prelude,quiet:true}),
+ classic('sakura','Sakura, sakura','Tradicional de Japón',80,'#eda3b6','Cuerdas y pétalos',{bpm:66,beats:4,voice:'guitar',ambience:'wind',bass:'A2 A2 A2 F2 A2 E3 A2 F2 A2 E3 A2 A2 E3 E2',
+  melody:'A4:1 A4:1 B4:2 A4:1 A4:1 B4:2 A4:1 B4:1 C5:1 B4:1 A4:1 B4:.5 A4:.5 F4:2 E4:1 C4:1 E4:1 F4:1 E4:1 E4:.5 C4:.5 B3:2 A4:1 B4:1 C5:1 B4:1 A4:1 B4:.5 A4:.5 F4:2 E4:1 C4:1 E4:1 F4:1 E4:1 E4:.5 C4:.5 B3:2 A4:1 A4:1 B4:2 A4:1 A4:1 B4:2 E4:1 F4:1 B4:.5 A4:.5 F4:1 E4:4'}),
+ originals('biblioteca','Tarde de biblioteca',95,'#a27c68','Acordes tibios y vinilo',{bpm:70,beats:4,voice:'piano',ambience:'vinyl',beat:true,chords:'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Am7 Am7 Dm7 G Cmaj7 Am7 Dm7 G Cmaj7 Cmaj7',seed:67,scale:'C D E G A',style:'soft'}),
+ classic('canon','Canon en re','Johann Pachelbel',110,'#c9a94f','Cuerdas suaves, fragmento',{bpm:72,beats:4,voice:'strings',chords:'D/A Bm/F#m G/D G/A D/A Bm/F#m G/D G/A D/A Bm/F#m G/D G/A',
+  melody:'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 D4:1 F#4:1 A4:1 G4:1 F#4:1 D4:1 F#4:1 E4:1 D4:1 B3:1 D4:1 A4:1 G4:1 B4:1 A4:1 G4:1'}),
+ classic('greensleeves','Greensleeves','Tradicional de Inglaterra',140,'#73a079','Flauta y guitarra',{bpm:150,beats:6,pickup:1,voice:'flute',chords:'Am G Am E Am G Am/E Am C G Am E C G Am/E Am',
+  melody:'A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:2 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:6 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:5'}),
+ originals('grillos','Noche de grillos',165,'#58668f','Campanitas bajo la luna',{bpm:56,beats:4,voice:'bell',ambience:'crickets',chords:'Em7 Cmaj7 G D Em7 Cmaj7 Am7 Bm7 Cmaj7 G Am7 Em7',seed:83,scale:'E G A B D',style:'pad'}),
+ classic('estrellita','Estrellita','Tradicional de Francia',190,'#e8c65e','La canción de las estrellas',{bpm:80,beats:4,voice:'kalimba',chords:'C F/C G/C G/C C/F C/G C/F C/G C F/C G/C G/C',
+  melody:'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2 G5:1 G5:1 F5:1 F5:1 E5:1 E5:1 D5:2 G5:1 G5:1 F5:1 F5:1 E5:1 E5:1 D5:2 C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2'}),
+ classic('largo','Largo del Nuevo Mundo','Antonín Dvořák',220,'#a6794f','Flauta al atardecer, fragmento',{bpm:60,beats:4,voice:'flute',ambience:'wind',chords:'C C G G C C G C Am Am Am Am C C G C',
+  melody:'E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4:1.5 E4:.5 G4:1.5 E4:.5 D4:4 E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4:1.5 E4:.5 D4:1.5 C4:.5 C4:4 A4:1.5 C5:.5 C5:2 B4:1 G4:1 A4:2 A4:1.5 C5:.5 C5:2 B4:1 G4:1 A4:2 E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4:1.5 E4:.5 D4:1.5 C4:.5 C4:4'}),
+ originals('nieve','Primera nevada',250,'#a9c4dd','Cajita de música y viento',{bpm:62,beats:3,voice:'box',ambience:'wind',chords:'Am Fmaj7 C G Am Fmaj7 C G Fmaj7 C Dm7 Am Fmaj7 G C C',seed:97,scale:'C D E G A',style:'soft'}),
+ classic('alegria','Jesús, alegría de los hombres','Johann Sebastian Bach',280,'#cf8f6a','Guitarra en calma, fragmento',{bpm:60,beats:3,voice:'guitar',chords:'G/G/C G/G/Em C/G/G D G/G/C G/G/Em C/G/D G',
+  melody:arp(['r G4 A4',1],['B4 D5 C5',1],['C5 E5 D5',1],['D5 G5 F#5',1],['G5 D5 B4',1],['G4 A4 B4',1],['C5 D5 E5',1],['D5 C5 B4',1],['A4 B4 G4',1],['F#4 G4 A4',1],['D4 F#4 A4',1],['C5 B4 A4',1],['B4 G4 A4',1],['B4 D5 C5',1],['C5 E5 D5',1],['D5 G5 F#5',1],['G5 D5 B4',1],['G4 A4 B4',1],['E4 D5 C5',1],['B4 A4 G4',1],['D4 G4 F#4',1])+' G4:3'}),
+ originals('lluviafuerte','Tormenta desde la cama',310,'#64748c','Acordes largos y lluvia',{bpm:50,beats:4,voice:'strings',ambience:'rain',chords:'Am7 Em7 Fmaj7 C Dm7 Am7 Fmaj7 G Am7 Em7 Fmaj7 C',seed:113,scale:'A C D E G',style:'pad'}),
+ classic('manana','La mañana','Edvard Grieg',350,'#f2b98c','Flauta y pajaritos, fragmento',{bpm:132,beats:6,voice:'flute',ambience:'birds',chords:'C C C C Em Em Em Em C C Am Am C G C C',
+  melody:'G5:1 E5:1 D5:1 C5:1 D5:1 E5:1 G5:1 E5:1 D5:1 C5:1 D5:.5 E5:.5 D5:.5 E5:.5 G5:1 E5:1 G5:1 A5:1 E5:1 A5:1 G5:1 E5:1 D5:1 C5:3 B4:1 G4:1 F#4:1 E4:1 F#4:1 G4:1 B4:1 G4:1 F#4:1 E4:1 F#4:.5 G4:.5 F#4:.5 G4:.5 B4:1 G4:1 B4:1 C5:1 G4:1 C5:1 B4:1 G4:1 F#4:1 E4:3 G5:1 E5:1 D5:1 C5:1 D5:1 E5:1 G5:1 E5:1 D5:1 C5:1 D5:.5 E5:.5 D5:.5 E5:.5 A5:3 E5:3 G5:1 E5:1 D5:1 C5:3 G5:3 E5:3 D5:3 B4:3 C5:6 C5:6'}),
+ classic('elisa','Para Elisa','Ludwig van Beethoven',390,'#c98aa3','Piano, fragmento',{bpm:132,beats:3,pickup:1,voice:'piano',quiet:true,
+  melody:Array(2).fill('E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:2').join(' '),
+  second:Array(2).fill('r:1 r:3 A2:.5 E3:.5 A3:.5 r:1.5 E2:.5 E3:.5 G#3:.5 r:1.5 A2:.5 E3:.5 A3:.5 r:1.5 r:3 A2:.5 E3:.5 A3:.5 r:1.5 E2:.5 E3:.5 G#3:.5 r:1.5 A2:.5 E3:.5 A3:1').join(' ')}),
+ classic('luna','Claro de luna','Ludwig van Beethoven',440,'#4f5a86','Piano profundo, fragmento',{bpm:54,beats:4,voice:'piano',quiet:true,bass:'C#2 B1 A1/F#1 G#1 C#2 G#1 C#2/F#1 E2/B1 E2',
+  second:arp(['G#3 C#4 E4',8],['A3 C#4 E4',2],['A3 D4 F#4',2],['G#3 C4 F#4',1],['G#3 C#4 E4',1],['G#3 C#4 D#4',1],['F#3 C4 D#4',1],['E3 G#3 C#4',1],['G#3 C#4 E4',3],['G#3 D#4 F#4',4],['G#3 C#4 E4',2],['A3 C#4 F#4',2],['G#3 B3 E4',2],['A3 B3 D#4',2],['G#3 B3 E4',4]),
+  melody:'r:19 G#4:.75 G#4:.25 G#4:3 G#4:.75 G#4:.25 G#4:2 A4:2 G#4:2 F#4:1 B4:1 E4:4'}),
+ originals('huellitas','Vals de las huellitas',500,'#e58f86','Nuestro vals de cierre',{bpm:96,beats:3,voice:'box',chords:'F Dm7 Bbmaj7 C F Dm7 Gm7 C Bbmaj7 F Gm7 Dm7 Bbmaj7 C F F F Dm7 Bbmaj7 C F Dm7 Gm7 C Bbmaj7 F Gm7 C F F',seed:131,scale:'F G A C D',style:'waltz'})
+];

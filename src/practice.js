@@ -1,6 +1,6 @@
-import {bedtime} from './play.js';
-import {icons} from './icons.js';
-import {key,shift,uid,BASE,ROT,plan} from './model.js';
+import {bedtime} from './play.js?v=070';
+import {icons} from './icons.js?v=070';
+import {key,shift,uid,BASE,ROT,plan} from './model.js?v=070';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];

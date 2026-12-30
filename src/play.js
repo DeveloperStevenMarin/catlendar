@@ -1,7 +1,7 @@
-import {icons} from './icons.js';
-import {kittenArt} from './kittens.js';
-import {care,careTask} from './treasures.js?v=060';
-import {ensure,key} from './model.js';
+import {icons} from './icons.js?v=070';
+import {kittenArt} from './kittens.js?v=070';
+import {care,careTask} from './treasures.js?v=070';
+import {ensure,key} from './model.js?v=070';
 
 export const games={
  brush:{title:'Hora del cepillo',guide:'Desliza el cepillo por el pelaje o toca tres veces.',steps:3},
@@ -17,10 +17,13 @@ export const toys={
  walk:icon('<path d="M3 21Q20 15 21 29H3ZM12 19V8H5V3H19V14Q27 14 29 26H18M9 21l2 3m4-3 1 2"/>','#a0cca8')
 };
 export const bedtime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s.bedtime)?s.bedtime:'22:30';
+let caredAt=0;
+export const justCared=(now=Date.now())=>now-caredAt<20000;
 export function saveCare(s,kind,today=key()){
  if(!s.pet||!Object.hasOwn(care,kind))return;
  const d=ensure(s,today);
  d.care={...d.care,[kind]:true,last:kind,asleep:kind==='sleep'};
+ caredAt=Date.now();
  const t=careTask(d,kind);
  if(kind==='sleep'&&!t.done)t.title='Prepararme para dormir a las '+bedtime(s);
  return t;
@@ -94,18 +97,3 @@ export function startGame(el,finish){
   for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,()=>start=null);
  }
 }
-
-let muted=false,clip;
-try{muted=localStorage.getItem('catlendar:quiet')==='1'}catch{}
-export function soundLabel(){return muted?'Activar sonido':'Silenciar'}
-export function meow(){
- if(muted)return;
- clip??=new Audio(new URL('./meow.wav',import.meta.url).href);
- clip.volume=.48;clip.currentTime=0;clip.play().catch(()=>{});
-}
-export function toggleSound(){
- muted=!muted;
- try{localStorage.setItem('catlendar:quiet',muted?'1':'0')}catch{}
- if(muted)clip?.pause();else meow();
-}
-

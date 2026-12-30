@@ -1,17 +1,22 @@
-import {games,playground,startGame,saveCare,toggleSound,meow,bedtimeMessage} from './play.js';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js';
-import {dailyLine} from './lines.js';
-import {room,market} from './room.js?v=060';
-import {care,careTask} from './treasures.js?v=060';
-import {invitation} from './connect.js';
-import {kittenArt} from './kittens.js?v=060';
-import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=060';
-import {adoption,collection,trophy} from './adoption.js?v=060';
-import {activeDays,YEAR_REWARDS} from './collection.js';
-import {icons,goalIcons} from './icons.js?v=060';
+import {games,playground,startGame,saveCare,bedtimeMessage} from './play.js?v=070';
+import {meow} from './sounds.js?v=070';
+import {needs} from './needs.js?v=070';
+import {MOOD_TASK,moodPanel,moodList,moods,saveMood,removeMood} from './moods.js?v=070';
+import {playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=070';
+import {records,sceneDeck,playerBar} from './turntable.js?v=070';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=070';
+import {dailyLine} from './lines.js?v=070';
+import {room,market} from './room.js?v=070';
+import {care,careTask} from './treasures.js?v=070';
+import {invitation} from './connect.js?v=070';
+import {kittenArt} from './kittens.js?v=070';
+import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=070';
+import {adoption,collection,trophy} from './adoption.js?v=070';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=070';
+import {icons,goalIcons} from './icons.js?v=070';
 let skippedAdoption=false;
-import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=060';
-import * as cloud from './cloud.js';
+import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=070';
+import * as cloud from './cloud.js?v=070';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const safeRead=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -80,16 +85,16 @@ function render(){
  $('.shell').classList.toggle('adopting',gate);
  if(gate){$('#view').innerHTML=adoption();return}
  let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock());if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body}
-function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const groups=[...new Set(d.tasks.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita',dailyLine(day))+(current?bedtimeMessage(s,d):'')+
+function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const list=d.tasks.filter(t=>t.id!==MOOD_TASK);const groups=[...new Set(list.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita',dailyLine(day))+(current?bedtimeMessage(s,d):'')+moodPanel(d,{esc,current,lock:future?' disabled':lock()})+
 '<section class="hero"><div><p class="eyebrow">'+icons.heart+' JUNTOS, PASO A PASO</p><h2>'+(s.pet?'Un día con '+name:'Adopta un compañero de sueños')+'</h2><p>'+(s.pet?'Cada pequeño esfuerzo cuenta. Descansar también es avanzar.':'Elige a tu minino, ponle nombre y construyan recuerdos juntos.')+'</p>'+(s.pet?'<span class="pill">Nivel '+level(s)+' · '+s.coins+' huellitas</span>':btn('Adoptar mi minino','adopt','class="primary"'+lock()))+'</div>'+pet()+'</section>'+
 '<div class="metrics"><article><span>'+icons.spark+' Misiones</span><strong>'+c.done+' / '+c.total+'</strong>'+progress(c.done,c.total)+'</article><article><span>'+icons.paw+' Huellitas</span><strong>'+s.coins+'</strong><small>Para tu minino</small></article><article><span>'+icons.leaf+' Crecimiento</span><strong>Nivel '+level(s)+'</strong>'+progress(s.xp%15,15)+'</article></div>'+
 '<div class="columns"><section class="panel"><div class="panel-title"><div><p class="eyebrow">MI RUTINA</p><h2>'+esc(fmt(day))+'</h2></div><div class="controls">'+btn(icons.prev,'day-prev','aria-label="Día anterior"')+btn('Hoy','day-today')+btn(icons.next,'day-next','aria-label="Día siguiente"')+'</div></div><p class="muted">Completa, adapta o descansa. Cada misión aporta 2 huellitas la primera vez.</p>'+
-(groups.length?groups.map(period=>'<h3 class="period">'+esc(period)+'</h3>'+d.tasks.filter(t=>t.period===period).map(t=>task(t,d,future)).join('')).join(''):'<p class="empty">Un espacio libre para ti.</p>')+(!future?btn('+ Agregar microtarea','add-task','class="secondary"'+lock()):'')+'</section>'+
-'<div class="stack"><section class="panel"><p class="eyebrow">¿CÓMO ME SIENTO?</p><h2>Mi momento de pausa</h2><div class="moods">'+['Genial','Bien','Neutral','Triste','Difícil'].map(m=>btn(esc(m),'mood','data-value="'+esc(m)+'" class="'+(d.mood===m?'selected':'')+'"'+(future?' disabled':lock()))).join('')+'</div><label for="note">Un recuerdo o gratitud</label><textarea id="note" maxlength="4000" placeholder="Hoy quiero recordar…" '+(future?'disabled':lock())+'>'+esc(d.notes)+'</textarea>'+btn('Guardar reflexión','save-note','class="secondary"'+(future?' disabled':lock()))+'</section><section class="panel"><p class="eyebrow">MI ÁLBUM</p><h2>Evidencias del día</h2>'+evidenceList(d.evidence)+(!future?btn('+ Guardar recuerdo','evidence','class="secondary"'+lock()):'')+'</section></div></div>'}
-function task(t,d,future){const proofs=d.evidence.filter(e=>e.task===t.id);const g=goal(t.goal),a=area(g.area),disabled=future?' disabled':lock();return '<article class="mission '+(t.done?'done':t.skipped?'skipped':'')+'"><label><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+disabled+'><span><strong>'+(t.group?esc(t.group)+' · ':'')+esc(t.title)+'</strong><small>'+'<span class="emblem '+a[0]+'">'+(goalIcons[g.id]||a[1])+'</span> '+esc(g.title)+' · '+Number(t.minutes)+' min'+(t.skipped?' · descanso':'')+'</small></span></label><div class="mission-actions">'+(proofs.length?btn(icons.check+' Ver evidencia'+(proofs.length>1?'s':''),'proofs','data-id="'+esc(t.id)+'" class="saved"'):'')+btn(icons.photo+(proofs.length?' Otra':t.done?' Falta evidencia':' Evidencia'),'evidence','class="'+(t.done&&!proofs.length?'pending':'')+'" data-id="'+esc(t.id)+'"'+disabled)+btn(t.skipped?'Retomar':'Pausar','skip','data-id="'+esc(t.id)+'"'+disabled)+'</div></article>'}
+(groups.length?groups.map(period=>'<h3 class="period">'+esc(period)+'</h3>'+list.filter(t=>t.period===period).map(t=>task(t,d,future)).join('')).join(''):'<p class="empty">Un espacio libre para ti.</p>')+(!future?btn('+ Agregar microtarea','add-task','class="secondary"'+lock()):'')+'</section>'+
+'<div class="stack"><section class="panel"><p class="eyebrow">MI ÁLBUM</p><h2>Evidencias del día</h2>'+evidenceList(d.evidence)+(!future?btn('+ Guardar recuerdo','evidence','class="secondary"'+lock()):'')+'</section></div></div>'}
+function task(t,d,future){if(t.id===MOOD_TASK)return '<article class="mission '+(t.done?'done':'')+'"><label><span><strong>'+esc(t.title)+'</strong><small>'+moods(d).map(m=>esc(m.mood)).join(' · ')+'</small></span></label><div class="mission-actions"><button data-page="hoy">Ver en Mi día</button></div></article>';const proofs=d.evidence.filter(e=>e.task===t.id);const g=goal(t.goal),a=area(g.area),disabled=future?' disabled':lock();return '<article class="mission '+(t.done?'done':t.skipped?'skipped':'')+'"><label><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+disabled+'><span><strong>'+(t.group?esc(t.group)+' · ':'')+esc(t.title)+'</strong><small>'+'<span class="emblem '+a[0]+'">'+(goalIcons[g.id]||a[1])+'</span> '+esc(g.title)+' · '+Number(t.minutes)+' min'+(t.skipped?' · descanso':'')+'</small></span></label><div class="mission-actions">'+(proofs.length?btn(icons.check+' Ver evidencia'+(proofs.length>1?'s':''),'proofs','data-id="'+esc(t.id)+'" class="saved"'):'')+btn(icons.photo+(proofs.length?' Otra':t.done?' Falta evidencia':' Evidencia'),'evidence','class="'+(t.done&&!proofs.length?'pending':'')+'" data-id="'+esc(t.id)+'"'+disabled)+btn(t.skipped?'Retomar':'Pausar','skip','data-id="'+esc(t.id)+'"'+disabled)+'</div></article>'}
 function evidenceList(es){return es.length?'<div class="evidence-list">'+es.map(e=>'<article><button class="evidence-icon" aria-label="Ver evidencia" data-action="view-evidence" data-id="'+esc(e.id)+'">'+(e.photo?icons.photo:icons.note)+'</button><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.note||'Recuerdo guardado')+'</p></div></article>').join('')+'</div>':'<p class="empty">Tus pequeños logros tendrán un lugar aquí.</p>'}
 function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+AREAS.map(a=>'<section class="panel area-panel dream '+a[0]+'"><h2>'+a[1]+' '+a[2]+'</h2><div class="goal-grid">'+s.goals.filter(g=>g.area===a[0]).map(g=>{const p=goalStats(s,g.id);return '<article class="goal"><div class="panel-title"><h3>'+(goalIcons[g.id]||a[1])+' '+esc(g.title)+'</h3><button aria-label="Editar sueño" data-action="edit-goal" data-id="'+esc(g.id)+'"'+lock()+'>'+icons.brush+'</button></div><p>'+esc(g.description)+'</p>'+progress(p.done,p.total)+'<small>'+p.done+' acciones · '+p.evidence+' recuerdos'+(g.active===false?' · en pausa':'')+'</small></article>'}).join('')+'</div></section>').join('')}
-function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=Object.keys(s.days).sort().reverse();return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section><section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.map(k=>{const d=s.days[k],c=counts(d);return '<article class="timeline"><div class="panel-title"><button data-action="open-day" data-id="'+esc(k)+'">'+esc(fmt(k))+' · '+esc(k)+'</button><span class="pill">'+c.done+' / '+c.total+'</span></div><p>'+esc((d.mood||'').replace(/^\p{Extended_Pictographic}\uFE0F? /u,''))+' '+esc(d.notes||'')+'</p>'+evidenceList(d.evidence)+'</article>'}).join(''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
+function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=Object.keys(s.days).sort().reverse();return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section><section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.map(k=>{const d=s.days[k],c=counts(d);return '<article class="timeline"><div class="panel-title"><button data-action="open-day" data-id="'+esc(k)+'">'+esc(fmt(k))+' · '+esc(k)+'</button><span class="pill">'+c.done+' / '+c.total+'</span></div>'+moodList(d,esc)+'<p>'+esc(d.notes||'')+'</p>'+evidenceList(d.evidence)+'</article>'}).join(''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
 function kitten(){
  if(s.pet)return room(s,lock(),task,esc);
  return heading('MI MININO','Hola, Angie','Elige a tu compañero para empezar a decorar su casita.')+'<section class="hero">'+btn('Adoptar','adopt','class="primary"'+lock())+pet()+'</section>';
@@ -118,6 +123,16 @@ function markTask(id,checked){
  else if(earned)toast('¡Dos huellitas para ti!');
 }
 
+// Actualiza solo el tocadiscos, para no interrumpir lo que se está haciendo.
+function showMusic(){
+ const focus=document.activeElement?.dataset?.id,box=$('.records');
+ if(box){
+  const top=$('#dialog').scrollTop;box.outerHTML=records(s,lock());$('#dialog').scrollTop=top;
+  if(focus)$('.records [data-id="'+focus+'"]')?.focus({preventScroll:true});
+ }
+ if($('.player'))$('.player').outerHTML=playerBar(s);
+ if($('.turntable'))$('.turntable').outerHTML=sceneDeck(s);
+}
 function openDialog(html){$('#dialog > button').textContent='Cerrar';$('#dialog').scrollTop=0;$('#dialog-body').innerHTML=html;$('#dialog').showModal()}
 const field=(label,name,value='',type='text')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" required></label>';
 function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+kind+'">'+body+'<button class="primary" type="submit">Guardar</button></form>')}
@@ -131,7 +146,7 @@ function finishCare(id){
  scene?.classList.add('react-'+id);
  if(scene&&scene.getBoundingClientRect().top<0)scene.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','sound','retry','recover','theme'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','records','disc','disc-stop','retry','recover','theme'].includes(a)){}else if(readOnly())return;
  if(a==='close')return $('#dialog').close();
  if(a==='day-prev'||a==='day-next'||a==='day-today'){day=a==='day-today'?key():shift(day,a==='day-prev'?-1:1);return render()}
  if(a==='week-prev'||a==='week-next'||a==='week-today'){week=a==='week-today'?key():shift(week,a==='week-prev'?-7:7);return render()}
@@ -159,13 +174,21 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
   return toast(earned?'¡Ganaste 3 huellitas!':a==='win'?'Logro registrado':'Mañana puedes volver a intentarlo.')
  }
  if(a==='skip'){const t=ensure(s,taskDay()).tasks.find(x=>x.id===id);if(t){t.skipped=!t.skipped;t.done=false;changed()}return}
- if(a==='mood'){const d=ensure(s,day);d.mood=d.mood===value?'':value;return changed()}
+ if(a==='mood'){if(day>key())return;const earned=saveMood(s,day,value);changed();return toast(earned?'Momento guardado. ¡Dos huellitas para ti!':'Momento guardado con cariño')}
+ if(a==='mood-remove'){removeMood(s,day,id);return changed()}
+ if(a==='records')return openDialog(records(s,lock()));
+ if(a==='disc'){if(hasSong(s,id))await playSong(id,showMusic);return}
+ if(a==='disc-stop'){stopSong();return showMusic()}
+ if(a==='disc-buy'){
+  if(!buySong(s,id))return;
+  changed();showMusic();toast('¡Disco nuevo en tu colección!');
+  return playSong(id,showMusic);
+ }
  if(a==='save-note'){ensure(s,day).notes=$('#note').value;changed();return toast('Recuerdo guardado')}
  if(a==='evidence')return evidencePrompt(id||'',taskDay());
  if(a==='proofs')return openDialog('<h2>Evidencias</h2>'+evidenceList(plan(s,taskDay()).evidence.filter(e=>e.task===id)));
- if(a==='sound'){toggleSound();return render()}
  if(a==='care'&&s.pet&&Object.hasOwn(care,id)){
-  if(id==='pet')meow();
+  if(id==='pet')meow(plan(s,key()));
   if(Object.hasOwn(games,id)){
    openDialog(playground(s,id));startGame($('.game'),finishCare);return
   }
@@ -196,7 +219,7 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='recover'){if(!confirm('¿Descartar los cambios locales pendientes y cargar la versión de la nube?'))return;const r=await cloud.read(cfg);if(!valid(r.state))throw Error('No hay datos compatibles en la nube');s=r.state;rev=r.revision;dirty=false;conflict=false;role=r.role;ready=true;persist();$('#dialog').close();render();status('Guardado en la nube');return}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}else if(b.dataset.action)action(b.dataset.action,b.dataset.id,b.dataset.value).catch(e=>toast(e.message))});
-document.addEventListener('input',e=>{if(e.target.id==='note'&&!readOnly()&&day<=key()){ensure(s,day).notes=e.target.value;dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,650)}}});
+document.addEventListener('input',e=>{if(e.target.id==='volume')return setVolume(e.target.value);if(e.target.id==='note'&&!readOnly()&&day<=key()){ensure(s,day).notes=e.target.value;dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,650)}}});
 document.addEventListener('change',e=>{if(e.target.dataset.base&&!readOnly()){
  const id=e.target.dataset.base;
  s.disabled=s.disabled.filter(x=>x!==id);
@@ -237,6 +260,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#acceso='))location.reload()});
 window.addEventListener('online',()=>!ready?boot():dirty?sync():refresh());window.addEventListener('focus',()=>!ready?boot():dirty?sync():refresh());setInterval(()=>!ready?boot():dirty?sync():refresh(),30000);
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icons[el.dataset.icon]);
+const wants=()=>s.pet?needs(s,plan(s,key())).join():'';
+let lastWants='';
 let lastDay=key(),lastMinute=new Date().getMinutes();
 function tick(){
  const now=new Date();
@@ -245,7 +270,8 @@ function tick(){
  if(rollover){if(day===lastDay)day=today;if(week===lastDay)week=today;lastDay=today}
  if(rollover||now.getMinutes()!==lastMinute){
   lastMinute=now.getMinutes();
-  if(rollover||((page==='minino'||page==='hoy')&&!!$('.night-prompt')!==!!bedtimeMessage(s,plan(s,today),now)))render()
+  const current=wants(),changedWants=current!==lastWants;lastWants=current;
+  if(rollover||page==='minino'&&changedWants||((page==='minino'||page==='hoy')&&!!$('.night-prompt')!==!!bedtimeMessage(s,plan(s,today),now)))render()
  }
 }
 setInterval(tick,15000);window.addEventListener('focus',tick);

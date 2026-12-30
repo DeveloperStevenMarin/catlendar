@@ -1,0 +1,49 @@
+/* Minino con más vida, tocadiscos y momento de pausa */
+.cat-touch .kitty{animation:breathe 3.6s ease-in-out infinite;transform-origin:50% 95%}
+.cat-touch .weary{animation-duration:5.5s}
+.kitty .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+.kitty .tail{transform-box:fill-box;transform-origin:0 100%;animation:sway 3.4s ease-in-out infinite}
+.kitty .tufts{transform-box:fill-box;transform-origin:50% 100%;animation:ruffle 2.6s ease-in-out infinite}
+.kitty .yawn{transform-box:fill-box;transform-origin:50% 0;animation:yawn 6s ease-in-out infinite}
+.second .kitty,.second .eyes{animation-delay:-1.7s}
+.lights-off .tail,.lights-off .eyes{animation:none}
+@keyframes breathe{50%{transform:scale(1.015,.985)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes sway{50%{transform:rotate(7deg)}}
+@keyframes ruffle{50%{transform:rotate(3deg)}}
+@keyframes yawn{0%,55%,100%{transform:scaleY(.45)}70%,82%{transform:scaleY(1.25)}}
+.care-controls .wanted{border-color:#e39a7d}
+.care-controls .wanted:after{content:'';position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#e0805e}
+.turntable{position:absolute;left:18%;bottom:3%;width:15%;min-width:44px;padding:0;border:0;background:none;touch-action:manipulation}
+.turntable:hover .deck{transform:translateY(-2px)}
+.turntable:focus-visible{outline:3px solid #b54841;border-radius:10px}
+.duo .turntable{left:3%;bottom:1%}
+.deck{display:block;width:100%;filter:drop-shadow(0 2px 1px #643d3530)}
+.deck .disc,.vinyl .disc{transform-box:fill-box;transform-origin:center}
+.deck.spinning .disc ellipse{animation:groove 1.6s linear infinite}
+.vinyl.spinning .disc{animation:spin 3.4s linear infinite}
+@keyframes groove{to{stroke-dashoffset:-46}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notes{position:absolute;right:0;top:-12px;color:#a94f5f;font-style:normal;font-weight:800;font-size:18px;animation:note 2.4s ease-out infinite}
+@keyframes note{from{transform:translateY(8px);opacity:0}35%{opacity:1}to{transform:translate(9px,-18px);opacity:0}}
+.player{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:14px;border:1px solid var(--line);border-radius:17px;background:var(--bg)}
+.player>div{flex:1;min-width:0}.player b,.player small{display:block}.player b{font-size:14px;overflow-wrap:anywhere;line-height:1.2}.player small{font-size:12px}
+.player .vinyl{width:38px;flex-shrink:0}.player button{min-height:42px;min-width:42px;padding:8px 11px;font-size:13px}
+.player.on{background:var(--lilac)}
+.player .icon,.records li button .icon{width:19px;height:19px;vertical-align:middle}
+.records h3{margin:18px 0 8px;font-size:15px}.records ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.records li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:17px;background:var(--bg)}
+.records li.on{background:var(--lilac)}.records li b,.records li small{display:block}.records li b{font-size:15px;line-height:1.25}.records li small{color:var(--muted);font-size:12px;line-height:1.35}
+.records li button{min-width:46px;min-height:44px;padding:8px 10px;font-size:13px;white-space:nowrap}
+.records .closed .vinyl{opacity:.5}.volume{display:flex;align-items:center;gap:14px;margin-top:12px}.volume input{flex:1;padding:0;accent-color:var(--accent)}
+.credits{font-size:12px;color:var(--muted);margin-top:18px}
+dialog:has(.records){width:min(94vw,560px)}
+.moment{margin-bottom:18px;border:2px solid #efc3ab}.moment.done{border-color:var(--line)}
+.mood-faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.mood-faces button{padding:10px 2px;display:grid;justify-items:center;gap:5px;font-size:clamp(11px,3vw,14px);background:var(--bg);transition:transform .15s}
+.mood-faces button:active{transform:scale(.94)}
+.mood-face{width:clamp(36px,10vw,50px);height:auto;display:block}
+.mood-log{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.mood-log li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:20px;background:var(--peach);font-size:13px;color:var(--ink)}
+.mood-log .mood-face{width:24px}.mood-log button{border:0;background:none;padding:2px 6px;min-height:32px;min-width:32px;font-size:17px}
+@media(prefers-reduced-motion:reduce){.kitty,.kitty *,.deck *,.vinyl *,.notes{animation:none!important}}

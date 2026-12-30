@@ -1,6 +1,5 @@
 .house-column{min-width:0}
 .minino .sentence{margin-top:8px;line-height:1.45;color:var(--muted);font-size:15px}
-.sound{float:right;font-size:12px;padding:7px 10px}
 .sleep-time label{display:flex;align-items:center;gap:20px}
 .sleep-time input[type=time]{width:150px}
 .sleep-time p{font-size:13px;color:var(--muted)}
