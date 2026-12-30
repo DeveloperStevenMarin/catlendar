@@ -10,12 +10,11 @@ Licencia [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.es):
 ## Wikimedia Commons (dominio público o CC0)
 - `juega-21`: File:Maullido de gata hembra joven.ogg (CC0)
 - `juega-22`: File:Maullido de gata hembra.ogg (CC0)
-- `ronroneo-01`: File:Purr (10 sec loopable).ogg (dominio público)
-- `ronroneo-02`: File:Purring cat bertie.ogg (dominio público)
-- `ronroneo-03`: File:Whiskers' purr edit.ogg (dominio público)
-- `ronroneo-04`: File:Purring cat.oga (dominio público)
 
 `meow.wav` ya formaba parte de Catlendar.
+
+## Ronroneo
+No es una grabación: `src/sounds.js` lo genera en el navegador.
 
 ## Música
 Las melodías no son grabaciones: `src/music.js` las interpreta con el navegador. Son composiciones originales de Catlendar o arreglos propios de obras en dominio público.

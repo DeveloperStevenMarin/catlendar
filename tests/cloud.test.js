@@ -53,7 +53,7 @@ test('Recuerdos muestra todo lo registrado, incluso días solo con hábitos',()=
  assert(show(shift(k,-3)).includes('día difícil'));assert(!/undefined|NaN/.test(html));assert.equal(totals(s)[1][1],1);
  for(const kind of Object.keys(care)){assert(games[kind]);assert(!playground(s,kind).includes('undefined'))}
 });
-import {readLink,owner} from '../src/connect.js';import {saveGoal} from '../src/practice.js';import {plan} from '../src/model.js';import {phrase,messages} from '../src/lines.js';
+import {readLink,owner} from '../src/connect.js';import {saveGoal} from '../src/practice.js';import {plan} from '../src/model.js';import {lineToday,messages} from '../src/lines.js';
 test('Cada enlace dice de quién es y no acepta nombres peligrosos',()=>{
  const k='a1'.repeat(32);assert.deepEqual(readLink('#angie/'+k),{token:k,name:'Angie'});assert.deepEqual(readLink('#acceso='+k),{token:k,name:''});
  assert.equal(readLink('#angie/'+k.slice(1)),null);assert.equal(readLink('#'),null);assert(!/[<>"&]/.test(readLink('#%3Cimg%20src%22%3E/'+k).name));
@@ -64,6 +64,6 @@ test('Un espacio nuevo empieza sin metas y crea las suyas con pasos diarios',()=
  const fd=new FormData();for(const [a,b] of Object.entries({title:'Correr 5 km',area:'bienestar',steps:'Caminar\nEstirar',minutes:10,period:'Mañana'}))fd.set(a,b);
  assert.throws(()=>saveGoal(s,fd));for(let i=0;i<7;i++)fd.append('weekday',i);ensure(s,k);saveGoal(s,fd);
  assert.equal(s.goals.length,1);assert.equal(s.days[k].tasks.length,2);assert.equal(plan(s,shift(k,1)).tasks.length,2);assert(valid(s));
- for(let i=0;i<messages.length;i++)assert(!/Angie|Steven/.test(phrase(k,i,'Nia')));
+ for(let i=0;i<messages.length;i++)assert(!/Angie|Steven/.test(lineToday({line:{day:k,id:i}},k,'Nia')));
  const joined=merge(null,fresh('Nia'),start());assert.equal(joined.pet.name,'Lulú');
 });

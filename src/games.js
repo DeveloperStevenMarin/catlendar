@@ -1,9 +1,9 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=100';
-import {kittenArt} from './kittens.js?v=100';
-import {toys} from './careicons.js?v=100';
-import {object} from './furniture.js?v=100';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=100';
+import {icons} from './icons.js?v=110';
+import {kittenArt} from './kittens.js?v=110';
+import {toys} from './careicons.js?v=110';
+import {object} from './furniture.js?v=110';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=110';
 
 export const games={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},
@@ -29,6 +29,7 @@ export function playground(s,kind){
  <div class="stage ${kind}" tabindex="-1"><div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(kind==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
  <progress max="${x.goal}" value="0" aria-label="Avance"></progress>
  <p class="counter"><b data-count>0 de ${x.goal} ${x.unit}</b><span data-hint aria-live="polite">${x.best&&n?'Tu mejor marca: '+n+' '+x.best:''}</span></p>
+ ${kind==='pet'?`<fieldset class="calm"><legend>Hoy quiero</legend>${[[3,'Tres respiraciones'],[18,'Meditar 3 min'],[30,'5 min'],[60,'10 min']].map(([n,name])=>`<label><input type="radio" name="calm" value="${n}" ${n===3?'checked':''}>${name}</label>`).join('')}</fieldset>`:''}
  ${kind==='drink'?'<button type="button" class="primary pour">Mantén para servir</button>':kind==='walk'?'<button type="button" class="primary jump">Saltar</button>':''}
  <button class="secondary" data-action="quick-care" data-id="${kind}">Hacer el cuidado sin jugar</button></div>`;
 }
@@ -38,7 +39,8 @@ const ease=x=>(1-Math.cos(Math.PI*x))/2;
 
 export function startGame(el,s,finish){
  const kind=el.dataset.game,rules=games[kind],stage=el.querySelector('.stage'),off=new AbortController(),signal=off.signal,timers=new Set();
- let count=0,over=false;
+ let count=0,over=false,goal=rules.goal;
+ const show=()=>{const p=el.querySelector('progress');p.max=goal;p.value=count;el.querySelector('[data-count]').textContent=`${count} de ${goal} ${rules.unit}`};
  const stop=()=>{if(signal.aborted)return;off.abort();timers.forEach(clearTimeout)};
  const g={el,s,stage,signal,stop,
   cat:el.querySelector('.actor'),
@@ -57,7 +59,8 @@ export function startGame(el,s,finish){
   faces(a,b){g.cat.innerHTML=`<div class="one">${a}</div><div class="two">${b}</div>`;return on=>g.cat.classList.toggle('alt',on)},
   pose(name,ms){const c=g.cat.classList;c.remove(name);void g.cat.offsetWidth;c.add(name);if(ms)g.after(ms,()=>c.remove(name))},
   watch(x,y,from){const [cx,cy]=from||[g.W/2,g.H*.5],d=Math.hypot(x-cx,y-cy)||1;g.cat.style.setProperty('--ex',(x-cx)/d*5+'px');g.cat.style.setProperty('--ey',(y-cy)/d*4+'px')},
-  step(n=1){count=Math.min(rules.goal,count+n);el.querySelector('progress').value=count;el.querySelector('[data-count]').textContent=`${count} de ${rules.goal} ${rules.unit}`;return count>=rules.goal},
+  step(n=1){count=Math.min(goal,count+n);show();return count>=goal},
+  aim(n){goal=Math.max(n,count+1);show()},
   frame(run,always){let last=performance.now();const loop=now=>{if(signal.aborted)return;if(!el.isConnected)return stop();const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!over||always)run(dt);requestAnimationFrame(loop)};requestAnimationFrame(loop)},
   end(score,text){if(over)return;over=true;stage.classList.add('happy');g.say(text);if(kind!=='sleep'&&kind!=='pet')cheer();g.after(kind==='sleep'?2600:1300,()=>{stop();finish(kind,score)})}
  };
@@ -69,7 +72,7 @@ const heart=icons.heart;
 const art=(g,look,asleep=false)=>kittenArt(g.s.pet.color,g.s.equipped,asleep,look);
 const rounds={
  pet(g){
-  const ring=g.add('ring'),word=g.add('word'),sound=purr();word.setAttribute('aria-live','polite');
+  const ring=g.add('ring'),word=g.add('word'),sound=purr();sound.level(.5);word.setAttribute('aria-live','polite');
   g.signal.addEventListener('abort',()=>sound.stop());
   g.stage.append(g.cat);g.cat.innerHTML=kittenArt(g.s.pet.color,g.s.equipped,true);
   const IN=4,OUT=6;let t=-2.2,round=0,hearts=0,touch=0,last=null,spoken='';
@@ -78,12 +81,14 @@ const rounds={
    t+=dt;touch=Math.max(0,touch-dt);let k=0;if(!touch){g.cat.style.setProperty('--lean','0deg');g.cat.classList.remove('purring')}
    if(t>=0){
     const r=Math.floor(t/(IN+OUT));
-    if(r>round){round=r;chime(scale(r),{decay:1.4,gain:.06});g.pose('hop',700);g.burst(g.W/2,g.H*.4,'star',8,90);if(g.step()){tell('Qué rico respirar juntos');return g.end(hearts,'Tres respiraciones completas.')}}
+    if(r>round){round=r;chime(scale(r),{decay:1.4,gain:.06});g.pose('hop',700);g.burst(g.W/2,g.H*.4,'star',8,90);if(g.step()){tell('Qué rico respirar juntos');return g.end(hearts,g.count+' respiraciones completas.')}}
     const p=t%(IN+OUT),inhale=p<IN;k=inhale?ease(p/IN):1-ease((p-IN)/OUT);tell(inhale?'Inhala…':'Exhala…');
    }
    ring.style.transform=`translate(-50%,-50%) scale(${.55+.45*k})`;
-   g.cat.style.scale=1+.045*k;sound.level(.3+.3*k+(touch?.35:0));
+   g.cat.style.scale=1+.045*k;
   });
+  g.on(g.el,'change',e=>{if(e.target.name==='calm')g.aim(Number(e.target.value))});
+  let awake=null;navigator.wakeLock?.request('screen').then(x=>{awake=x;if(g.signal.aborted)x.release()}).catch(()=>{});g.signal.addEventListener('abort',()=>awake?.release().catch(()=>{}));
   const love=(x,y)=>{hearts++;touch=1.2;g.cat.style.setProperty('--lean',Math.max(-11,Math.min(11,(x/g.W-.5)*34))+'deg');g.cat.classList.add('purring');g.puff(x+between(-14,14),y-10,heart,'love h'+hearts%3);navigator.vibrate?.(12)};
   g.on(g.stage,'pointerdown',e=>{g.stage.setPointerCapture(e.pointerId);last=g.at(e);love(...last)});
   g.on(g.stage,'pointermove',e=>{if(!last)return;const p=g.at(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>24){last=p;love(...p)}});

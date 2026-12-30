@@ -1,17 +1,17 @@
-import {bedtime,bedtimeMessage,justCared} from './play.js?v=100';
-import {needs,look,NEEDS,energy,left,wait} from './needs.js?v=100';
-import {sceneDeck,playerBar} from './turntable.js?v=100';
-import {expandPanel,addition,rooms} from './expansion.js?v=100';
-import {careIcons} from './careicons.js?v=100';
-import {medalPanel} from './achievements.js?v=100';
-import {dailyLine} from './lines.js?v=100';
-import {icons} from './icons.js?v=100';
-import {kittenArt} from './kittens.js?v=100';
-import {interior,preview} from './furniture.js?v=100';
-import {care,SHOP,available,slots,equipped} from './treasures.js?v=100';
-import {collection,trophy} from './adoption.js?v=100';
-import {owner} from './connect.js?v=100';
-import {plan,key} from './model.js?v=100';
+import {bedtimeMessage,justCared} from './play.js?v=110';
+import {needs,look,NEEDS,energy,when,say} from './needs.js?v=110';
+import {sceneDeck,playerBar} from './turntable.js?v=110';
+import {expandPanel,addition,rooms} from './expansion.js?v=110';
+import {careIcons} from './careicons.js?v=110';
+import {medalPanel} from './achievements.js?v=110';
+import {lineToday} from './lines.js?v=110';
+import {icons} from './icons.js?v=110';
+import {kittenArt} from './kittens.js?v=110';
+import {interior,preview} from './furniture.js?v=110';
+import {care,careId,SHOP,available,slots,equipped} from './treasures.js?v=110';
+import {collection,trophy} from './adoption.js?v=110';
+import {owner} from './connect.js?v=110';
+import {plan,key} from './model.js?v=110';
 
 const stats={eat:'Pancita',drink:'Agua',play:'Juego',pet:'Mimos'};
 const personalities={orange:'Juguetón',gray:'Soñador',cream:'Cariñoso',midnight:'Aventurero',spots:'Curioso',pink:'Dulce'};
@@ -22,11 +22,11 @@ export function room(s,lock,esc,now=new Date()){
  const last=d.care?.last,reminder=care[last],asleep=!!d.care?.asleep;
  const gear=s.equipped;
  // Primero el último cuidado; si ya está, cualquier otro que falte.
- const waiting=[last,...Object.keys(care)].map(k=>d.care?.[k]&&d.tasks.find(t=>t.id==='care-'+k&&!t.done)).find(Boolean);
+ const waiting=[last,...Object.keys(care)].map(k=>d.care?.[k]&&d.tasks.find(t=>t.id===careId(d,k)&&!t.done)).find(Boolean);
  const list=needs(s,d,now),mood=look(list),wants=list.map(k=>NEEDS[k].care);
- const bubble=asleep||reminder&&justCared()?reminder?.reply.replace('Angie',owner(s))||'Zzz…':NEEDS[list[0]]?.text||(last?'Prrr… me siento muy bien cuidado.':'¡'+owner(s)+', te estaba esperando!');
+ const bubble=asleep||reminder&&justCared()?reminder?.reply.replace('Angie',owner(s))||'Zzz…':(list[0]?say(s,list[0],now):'')||(last?'Prrr… me siento muy bien cuidado.':'¡'+owner(s)+', te estaba esperando!');
  return `<div class="minino">
- <header><p class="room-date">${date}</p><h1>Hola, ${owner(s)}</h1><p class="sentence">${dailyLine(today,owner(s))}</p></header>
+ <header><p class="room-date">${date}</p><h1>Hola, ${owner(s)}</h1><p class="sentence">${lineToday(s,today,owner(s))}</p></header>
  <div class="room-layout">
  <div class="house-column"><div class="cat-card">
  <div class="scene ${asleep?'lights-off':''} ${s.friend?'duo':''}">
@@ -44,8 +44,8 @@ export function room(s,lock,esc,now=new Date()){
  <button class="dress" data-action="market" data-id="accessory">${icons.bow} Vestir</button></div>
  ${trophy(s,today)}
  ${bedtimeMessage(s,d)}<div class="vitals">${Object.entries(stats).map(([k,title])=>`<span>${careIcons[k]} ${title}<progress aria-label="${title}" max="1" data-energy="${k}" value="${energy(s,d,k,now)}"></progress></span>`).join('')}</div>
- <div class="care-controls">${['pet','drink','eat','play','brush','bath','walk','sleep'].map(k=>{const n=left(s,d,k,now);return `<button data-action="care" class="${n?'cared':wants.includes(k)?'wanted':''}" data-id="${k}" ${lock}>${careIcons[k]}<b>${care[k].title}</b><small data-wait="${k}">${k==='sleep'?bedtime(s):n?wait(n):care[k].hint}</small>${k==='sleep'?'':`<i class="energy" style="--full:${energy(s,d,k,now)}"></i>`}</button>`}).join('')}</div>
- ${waiting?`<div class="my-turn"><span><small>Ahora te toca a ti</small>${esc(waiting.title)}</span><button data-action="care-done" data-id="${waiting.id.slice(5)}" ${lock}>Ya lo hice</button></div>`:reminder?`<div class="my-turn"><span>¡Tú también te cuidaste!</span>${icons.check}</div>`:''}
+ <div class="care-controls">${['pet','drink','eat','play','brush','bath','walk','sleep'].map(k=>{const on=k==='pet'||k==='sleep'?!!d.care?.[k]:!wants.includes(k)&&!!d.care?.[k];return `<button data-action="care" class="${on?'cared':wants.includes(k)?'wanted':''}" data-id="${k}" ${lock}>${careIcons[k]}<b>${care[k].title}</b><small data-wait="${k}">${when(s,d,k,now)}</small>${k==='sleep'||k==='pet'?'':`<i class="energy" style="--full:${energy(s,d,k,now)}"></i>`}</button>`}).join('')}</div>
+ ${waiting?`<div class="my-turn"><span><small>Ahora te toca a ti</small>${esc(waiting.title)}</span><button data-action="care-done" data-id="${waiting.id.split('-')[1]}" ${lock}>Ya lo hice</button></div>`:reminder?`<div class="my-turn"><span>¡Tú también te cuidaste!</span>${icons.check}</div>`:''}
  <div class="room-links"><button data-action="market" data-id="wall">${icons.home} Decorar</button>
  <button data-action="market" data-id="all">${icons.shop} Tienda</button>
  <button data-action="adopt" ${lock}>${icons.brush} Editar</button></div>

@@ -1,5 +1,6 @@
 // Original daily notes. The stride interleaves topics and visits each entry once.
-export const messages=`Empieza por lo que cabe en tus manos.
+import {more} from './lines2.js?v=110';
+export const messages=[...`Empieza por lo que cabe en tus manos.
 Un comienzo pequeño sigue siendo tuyo.
 Hazle espacio a esa idea que insiste.
 Tu primer intento merece curiosidad.
@@ -748,13 +749,17 @@ Date un momento para mirar el cielo.
 Hoy puedes ser la sorpresa bonita de alguien.
 Disfruta la parte del camino que ya reconoces.
 Un día bien vivido tiene muchas formas.
-Angie, mañana hay otra página para tus sueños.`.split('\n');
+Angie, mañana hay otra página para tus sueños.`.split('\n'),...more];
 
-export const dailyLine=(date,name)=>phrase(date,0,typeof name==='string'?name:'Angie');
-// extra cambia al tocar "Otra frase".
-export function phrase(date,extra,name='Angie'){
- const [y,m,d]=date.split('-').map(Number);
- const index=(Date.UTC(y,m-1,d)-Date.UTC(2026,11,30))/86400000;
- const line=messages[((index*31+extra*97)%messages.length+messages.length)%messages.length];
- return name==='Angie'?line:line.replaceAll('Angie',name).replaceAll('Steven','alguien especial');
+const show=(i,name)=>name==='Angie'?messages[i]:messages[i].replaceAll('Angie',name).replaceAll('Steven','alguien especial');
+const dayIndex=date=>{const [y,m,d]=date.split('-').map(Number),n=messages.length;return (((Date.UTC(y,m-1,d)-Date.UTC(2026,11,30))/86400000*31)%n+n)%n};
+export const dailyLine=(date,name)=>show(dayIndex(date),typeof name==='string'?name:'Angie');
+// Recuerda las últimas frases leídas: ninguna vuelve hasta que hayan pasado otras 600.
+export const MEMORY=600;
+export function nextLine(s,today,again=false){
+ if(!again&&s.line?.day===today&&messages[s.line.id])return false;
+ const read=(s.read||[]).slice(-MEMORY),seen=new Set(read);let i=(dayIndex(today)+(again?read.length*97:0))%messages.length;
+ while(seen.has(i))i=(i+1)%messages.length;
+ s.line={day:today,id:i};s.read=[...read,i].slice(-MEMORY);return true;
 }
+export const lineToday=(s,date,name)=>s.line?.day===date&&messages[s.line.id]?show(s.line.id,name):dailyLine(date,name);

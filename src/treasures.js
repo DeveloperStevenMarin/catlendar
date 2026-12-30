@@ -69,16 +69,18 @@ export function buy(s,id){
 
 export const care={
  brush:{title:'Peinar',hint:'Peina tu cabello',task:'Peinarme el cabello con calma',goal:'piel',minutes:3,reply:'¡Ahora te toca peinarte a ti!'},
- bath:{title:'Bañar',hint:'Lava tu carita',task:'Lavarme la cara y cuidar mi piel',goal:'piel',minutes:5,reply:'¡Qué suave! ¿Y tu carita?'},
+ bath:{title:'Bañar',hint:'Lava tu carita',task:'Mi skincare con calma',goal:'piel',minutes:5,reply:'¡Qué suave! ¿Y tu carita?'},
  walk:{title:'Pasear',hint:'Corre y respira',task:'Salir a caminar o correr y respirar al aire libre',goal:'actividad',minutes:10,reply:'¿Salimos a tomar un poco de aire?'},
  sleep:{title:'Dormir',hint:'Apaga la luz',task:'Prepararme para dormir',goal:'equilibrio',minutes:5,reply:'Dulces sueños, Angie…'},
- pet:{title:'Acariciar',hint:'Respira tres veces',task:'Hacer tres respiraciones tranquilas',goal:'equilibrio',minutes:1,reply:'¡Prrrr! ¿Respiramos juntos?'},
+ pet:{title:'Acariciar',hint:'Respira o medita',task:'Hacer tres respiraciones tranquilas',goal:'equilibrio',minutes:1,reply:'¡Prrrr! ¿Respiramos juntos?'},
  drink:{title:'Dar agua',hint:'Toma un vaso tú también',task:'Tomar un vaso de agua',goal:'salud',minutes:1,reply:'¡Qué fresquita! Ahora te toca a ti.'},
  eat:{title:'Dar comida',hint:'Haz una pausa para comer',task:'Comer algo con calma',goal:'salud',minutes:5,reply:'¡Gracias, Angie! ¿Ya comiste tú?'},
  play:{title:'Jugar',hint:'Estírate un minuto',task:'Estirarme durante un minuto',goal:'actividad',minutes:1,reply:'¡Otra vez, otra vez! Qué divertido.'}
 };
+// Comer y el skincare tienen una tarea por horario; la primera conserva el nombre de siempre.
+export const careId=(d,kind)=>'care-'+kind+(d.care?.slots?.[kind]?'-'+d.care.slots[kind]:'');
 export function careTask(d,kind){
- const c=care[kind],id='care-'+kind;
+ const c=care[kind],id=careId(d,kind);
  if(!c||!d.care?.[kind])return null;
  let task=d.tasks.find(t=>t.id===id);
  if(!task){

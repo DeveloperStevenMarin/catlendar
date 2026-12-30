@@ -1,30 +1,31 @@
-import {bedtime} from './play.js?v=100';
-import {RHYTHMS} from './needs.js?v=100';
-import {looks} from './look.js?v=100';
-import {lines,refreshToday} from './path.js?v=100';
-import {owner} from './connect.js?v=100';
-import {icons} from './icons.js?v=100';
-import {key,shift,uid,BASE,plan} from './model.js?v=100';
+import {hoursPanel} from './needs.js?v=110';
+import {restartPanel} from './restart.js?v=110';
+import {looks} from './look.js?v=110';
+import {lines,refreshToday} from './path.js?v=110';
+import {owner} from './connect.js?v=110';
+import {icons} from './icons.js?v=110';
+import {key,shift,uid,BASE,plan} from './model.js?v=110';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
 const idAttr=id=>'data-id="'+esc(id)+'"';
 const button=(action,label,id='',lock='')=>`<button data-action="${action}" ${idAttr(id)} ${lock}>${label}</button>`;
 const steps=s=>[...(s.routines||[]),...s.custom.map(t=>({...t,legacy:true,steps:[t.title]}))];
-export function settings(s,lock){
+export function settings(s,lock,more={}){
  const groups=steps(s).map(t=>`<article class="routine">
  <h3>${esc(t.title)}</h3><small>${esc(t.period)} · ${t.minutes} min por paso · ${t.daily?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ')}</small>
  ${t.steps.length>1?'<ol>'+t.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}
  <div class="controls">${button('edit-plan','Editar',t.id,lock)}${button('toggle-plan',t.paused?'Reactivar':'Pausar',t.id,lock)}${button('remove-plan','Eliminar',t.id,lock)}</div></article>`).join('');
  return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar mi espacio</h1></header>
  ${looks(s,esc(owner(s)),lock)}
- <section class="panel sleep-time"><label>Mi hora de dormir<input type="time" id="bedtime" value="${bedtime(s)}" ${lock}></label><p>Tu minino te lo recordará aquí media hora antes, mientras tengas la app abierta.</p>
- <label>Ritmo del minino<select id="rhythm" ${lock}>${Object.entries(RHYTHMS).map(([k,[name]])=>`<option value="${k}" ${k===(s.rhythm||'normal')?'selected':''}>${name}</option>`).join('')}</select></label><p>Cada cuánto vuelve a pedir cuidados. En Normal pide mimos cada 30 minutos, agua cada 45 y cepillo cada 2 horas.</p></section>
+ ${more.install||''}
+ ${hoursPanel(s,lock)}
  <section class="panel area-panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
  <div class="actions">${button('new-micro','Crear microtarea','',lock)}${button('new-plan','Crear rutina','',lock)}</div>
  <div class="goal-grid">${groups}</div></section>
  ${BASE.some(t=>s.goals.some(g=>g.id===t.goal))?`<section class="panel area-panel"><h2>Cuidados de todos los días</h2><p>Elige cuáles quieres recibir. Los pasos de tus sueños se cambian en Mis sueños.</p>
- ${BASE.filter(t=>s.goals.some(g=>g.id===t.goal)).map(t=>`<label class="line"><input type="checkbox" data-base="${t.id}" ${s.disabled.includes(t.id)?'':'checked'} ${lock}>${esc(t.title)} · ${t.minutes} min</label>`).join('')}</section>`:''}`;
+ ${BASE.filter(t=>s.goals.some(g=>g.id===t.goal)).map(t=>`<label class="line"><input type="checkbox" data-base="${t.id}" ${s.disabled.includes(t.id)?'':'checked'} ${lock}>${esc(t.title)} · ${t.minutes} min</label>`).join('')}</section>`:''}
+ ${restartPanel(more.copy,lock)}`;
 }
 export function planFields(s,id,multi,goal){
  const t=steps(s).find(t=>t.id===id);

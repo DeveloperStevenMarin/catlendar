@@ -82,13 +82,13 @@ test('Cada cuidado requiere confirmación y solo da huellitas una vez por día',
 import {saveCare,bedtimeMessage} from '../src/play.js';
 import {upgrade} from '../src/expansion.js';
 import {dailyLine,messages} from '../src/lines.js';
-test('750 fechas consecutivas, incluso el día bisiesto, reciben mensajes diferentes',()=>{
- const days=Array.from({length:750},(_,i)=>shift('2027-01-01',i));
+test('Muchas fechas consecutivas, incluso el día bisiesto, reciben mensajes diferentes',()=>{
+ const days=Array.from({length:messages.length},(_,i)=>shift('2027-01-01',i));
  assert(days.includes('2028-02-29'));
- assert.equal(new Set(days.map(dailyLine)).size,750);
- assert.equal(messages.length,750);
+ assert.equal(new Set(days.map(dailyLine)).size,messages.length);
+ assert(messages.length>950);assert.equal(new Set(messages).size,messages.length);
  assert(days.map(dailyLine).every(x=>!!x&&!/[<>]/.test(x)));
- assert.equal(dailyLine(days[0]),dailyLine(shift(days[0],750)));
+ assert.equal(dailyLine(days[0]),dailyLine(shift(days[0],messages.length)));
 });
 test('La rutina de sueño usa la hora preferida y la tarea espera confirmación',()=>{
  const s=fresh();s.pet={name:'Isis'};s.bedtime='21:15';

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {exi
 import {fresh,ensure,key,shift,counts,valid} from '../src/model.js';
 import {VOICES,voice,draw} from '../src/sounds.js';
 import {SONGS,score,buySong,hasSong,chord,midi} from '../src/music.js';
-import {needs,NEEDS,look,lasts,energy,wait} from '../src/needs.js';import {care} from '../src/treasures.js';
+import {needs,NEEDS,look,due,energy,wait,when,say,slot,times} from '../src/needs.js';import {care} from '../src/treasures.js';
 import {saveMood,removeMood,moods,moodList,MOOD_TASK} from '../src/moods.js';
 import {room} from '../src/room.js';import {kittenArt} from '../src/kittens.js';import {records} from '../src/turntable.js';
 const at=(h,m=0)=>new Date(2026,11,30,h,m);
@@ -28,21 +28,56 @@ test('Los discos se canjean una vez y respetan el saldo',()=>{
  s.coins=24;assert(!buySong(s,x.id));s.coins=30;assert(buySong(s,x.id));assert.equal(s.coins,5);assert(!buySong(s,x.id));assert(hasSong(s,x.id));assert(valid(s));
  assert(!records(s,'').includes('undefined'));
 });
-test('El minino muestra lo que le falta y se le pasa con cada cuidado',()=>{
- const s=fresh();s.pet={name:'Isis',color:'orange'};s.bedtime='22:30';const d=ensure(s,key());
- // Sin cuidar, todo le hace falta; el sueño solo aparece de noche.
- assert.equal(needs(s,d,at(12)).length,7);assert(!needs(s,d,at(20,59)).includes('tired'));assert.equal(needs(s,d,at(21))[0],'tired');assert.equal(needs(s,d,at(2))[0],'tired');
- for(const [k,x] of Object.entries(NEEDS)){
-  if(k==='tired'){d.care={sleep:true};assert(!needs(s,d,at(22)).includes(k));continue}
-  s.cared={[x.care]:at(12).toISOString()};const m=lasts(s,x.care);
-  assert(!needs(s,d,new Date(+at(12)+(m-1)*6e4)).includes(k));assert(needs(s,d,new Date(+at(12)+m*6e4)).includes(k),k);
-  assert.equal(energy(s,d,x.care,new Date(+at(12)+m*3e4)),.5);assert.equal(energy(s,d,x.care,at(11)),1);
- }
- s.cared={pet:at(12).toISOString()};s.rhythm='calm';assert(!needs(s,d,at(12,59)).includes('lonely'));s.rhythm='lively';assert(needs(s,d,at(12,15)).includes('lonely'));
- assert.equal(wait(44.2),'En 45 min');assert.equal(wait(120),'En 2 h');assert.equal(wait(95),'En 1 h 35');
- assert(Object.keys(look(Object.keys(NEEDS))).length===2);
- for(const color of ['orange','gray','cream','midnight','spots','pink'])for(const k of Object.keys(NEEDS)){const svg=kittenArt(color,{},false,look([k]));assert(!/undefined|NaN/.test(svg));if(Object.keys(look([k])).length)assert.notEqual(svg,kittenArt(color),color+k)}
- const html=room(s,'',String,at(12));assert(!/undefined|sound/.test(html));assert(html.includes('turntable'));
+test('Los cuidados siguen horarios humanos y se le pasan al hacerlos',()=>{
+ const s=fresh();s.pet={name:'Isis',color:'orange'};s.bedtime='22:30';const d=ensure(s,key()),did=(k,h,m)=>(s.cared??={})[k]=at(h,m).toISOString();
+ // Al amanecer solo tocan los de cada tanto; de noche, solo dormir.
+ assert.deepEqual(needs(s,d,at(6)),['thirsty','messy','bored']);assert.deepEqual(needs(s,d,at(22)),['tired']);assert.deepEqual(needs(s,d,at(2)),['tired']);
+ did('drink',9);assert(!due(s,d,'drink',at(9,44)));assert(due(s,d,'drink',at(9,45)));assert.equal(energy(s,d,'drink',new Date(+at(9)+22.5*6e4)),.5);assert.equal(when(s,d,'drink',at(9,10)),'En 35 min');
+ did('brush',9);assert(!due(s,d,'brush',at(10,29)));assert(due(s,d,'brush',at(10,30)));
+ // Tres comidas: hacerlo un poco antes cuenta, y cada horario pide lo suyo.
+ assert(!due(s,d,'eat',at(7,29)));assert(due(s,d,'eat',at(7,30)));did('eat',7,0);assert(!due(s,d,'eat',at(12)));assert(due(s,d,'eat',at(12,30)));assert(/almorzar/.test(say(s,'hungry',at(12,30))));did('eat',18,15);assert(!due(s,d,'eat',at(20)));assert.equal(when(s,d,'eat',at(20)),'Listo por hoy');
+ did('bath',7,5);assert(!due(s,d,'bath',at(12)));assert(/12:30|1:00/.test(when(s,d,'bath',at(8))));assert(due(s,d,'bath',at(21)));assert(/noche/.test(say(s,'dirty',at(21))));
+ assert(due(s,d,'walk',at(18)));did('walk',18);assert(!due(s,d,'walk',at(20)));
+ // Todo es configurable y acariciar nunca apura.
+ s.hours={drink:0,brush:30,eat:['09:00','malo'],bath:[],walk:['06:15']};assert(!due(s,d,'drink',at(23)));assert(due(s,d,'brush',at(9,30)));assert.deepEqual(times(s,'eat'),['09:00']);assert(!due(s,d,'bath',at(21)));assert.equal(when(s,d,'bath',at(9)),'Cuando quieras');assert(!due(s,d,'pet',at(12)));
+ assert.equal(wait(44.2),'En 45 min');assert.equal(wait(95),'En 1 h 35');assert.equal(Object.keys(look(Object.keys(NEEDS))).length,2);
+ for(const color of ['orange','gray','cream','midnight','spots','pink',START])for(const k of Object.keys(NEEDS)){const svg=kittenArt(color,{},false,look([k]));assert(!/undefined|NaN/.test(svg));if(Object.keys(look([k])).length)assert.notEqual(svg,kittenArt(color),color+k)}
+ for(const h of [3,6,12,20]){const html=room(s,'',String,at(h));assert(!/undefined|NaN/.test(html));assert(html.includes('turntable'))}
+});
+import {START,PARTS,parse,format,turn,clean,surprise,isMine} from '../src/design.js';import {saveCare} from '../src/play.js';import {careTask} from '../src/treasures.js';
+import {restarted} from '../src/restart.js';import {stageDone} from '../src/path.js';import {merge} from '../src/merge.js';import {nextLine,MEMORY} from '../src/lines.js';import {purrWave} from '../src/sounds.js';import {settings} from '../src/practice.js';import {readFileSync} from 'node:fs';
+test('El minino propio admite todas las piezas y nunca texto extraño',()=>{
+ let c=START;for(const k of Object.keys(PARTS))for(const _ of Object.keys(PARTS[k][1])){c=turn(c,k,1);for(const [a,l] of [[false,{}],[true,{}],[false,{face:'Triste',bust:true}],[false,{arms:true,messy:true}]])assert(!/undefined|NaN/.test(kittenArt(c,{},a,l)))}
+ assert.equal(c,START);assert.equal(clean('mio:"><script>,x'),format(parse('')));assert.equal(clean('gray'),'gray');for(let i=0;i<50;i++){const x=surprise();assert(isMine(x)&&clean(x)===x)}
+});
+test('Cada comida y cada skincare tienen su propia tarea y premio',()=>{
+ const s=fresh();s.pet={name:'Isis',color:START};const k=key(),d=ensure(s,k),h=new Date().getHours();
+ s.hours={eat:[String(h).padStart(2,'0')+':00']};const t=saveCare(s,'eat');assert.equal(t.id,'care-eat');
+ d.care.slots.eat=2;const n=careTask(d,'eat');assert.equal(n.id,'care-eat-2');assert.notEqual(n,t);assert.equal(careTask(d,'eat'),n);
+});
+test('El momento de pausa guarda cada registro con sus palabras',()=>{
+ const s=fresh(),k=key();assert(saveMood(s,k,'Bien',undefined,'primero <b>'));saveMood(s,k,'',undefined,'solo gratitud');assert.equal(saveMood(s,k,''),null);
+ const d=s.days[k];assert.deepEqual(d.moods.map(m=>m.note),['primero <b>','solo gratitud']);assert.equal(d.mood,'Bien');const html=moodList(d,x=>x.replaceAll('<','&lt;'));assert(html.includes('solo gratitud')&&!html.includes('primero <b>')&&html.includes('Un recuerdo'));
+});
+test('Las frases no vuelven hasta pasar muchas otras',()=>{
+ const s=fresh(),seen=[];for(let i=0;i<90;i++){const k=shift(key(),i);assert(nextLine(s,k));assert(!nextLine(s,k));seen.push(s.line.id);for(let j=0;j<5;j++){nextLine(s,k,true);seen.push(s.line.id)}}
+ assert.equal(new Set(seen).size,540);for(let i=0;i<900;i++)nextLine(s,key(),true);assert.equal(s.read.length,MEMORY);assert.equal(new Set(s.read).size,MEMORY);
+});
+test('Empezar de nuevo deja solo los sueños y ningún dispositivo revive lo borrado',()=>{
+ const s=fresh('Gie');s.pet={name:'Isis',color:'gray'};s.coins=90;s.color='rosa';s.habits=[{id:'h',logs:{}}];const old=structuredClone(s);ensure(s,key());stageDone(s,'visa','visa-e1');
+ const n=restarted(s);assert(valid(n));assert.equal(n.goals.length,13);assert(n.goals.every(g=>g.stages.every(e=>!e.done&&!e.rewarded&&e.steps.length)));assert.deepEqual([n.pet,n.coins,Object.keys(n.days).length,n.habits,n.color,n.owner],[null,0,0,undefined,'rosa','Gie']);
+ for(const m of [merge(old,s,n),merge(old,n,s),merge(null,s,n)])assert.deepEqual(m,n);
+ assert.equal(restarted(n,'2099-01-01').reset,'2099-01-01');assert(settings(n,'',{copy:true}).includes('Recuperar lo anterior'));
+});
+test('El ronroneo es parejo y se repite sin salto',()=>{
+ const rate=24000,w=purrWave(rate),step=rate/4,rms=[];for(let i=0;i+step<=w.length;i+=step){let e=0;for(let j=0;j<step;j++)e+=w[i+j]**2;rms.push(Math.sqrt(e/step))}
+ assert(Math.max(...rms)/Math.min(...rms)<1.35);assert(Math.abs(w[0]-w.at(-1))<.12);assert(w.every(x=>Math.abs(x)<=.86));
+});
+test('La app instalable incluye todos sus archivos',()=>{
+ const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),v=sw.match(/V='(\d+)'/)[1],js=sw.match(/const JS='([^']+)'/)[1].split(' ');
+ assert.deepEqual([...js].sort(),readdirSync(new URL('../src/',import.meta.url)).filter(f=>f.endsWith('.js')&&f!=='state.js').map(f=>f.slice(0,-3)).sort());
+ assert.equal([...html.matchAll(/\?v=(\d+)/g)].filter(m=>m[1]!==v).length,0);
+ const m=JSON.parse(readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8'));for(const i of m.icons)assert(existsSync(new URL('../'+i.src,import.meta.url)),i.src);assert(existsSync(new URL('../src/pwa/apple-180.png',import.meta.url)));
 });
 test('Cada estado de ánimo queda guardado y premia una vez al día',()=>{
  const s=fresh(),k=key(),total=counts(ensure(s,k)).total;

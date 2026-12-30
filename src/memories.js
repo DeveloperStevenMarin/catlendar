@@ -1,9 +1,9 @@
-import {icons} from './icons.js?v=100';
-import {careIcons} from './careicons.js?v=100';
-import {care} from './treasures.js?v=100';
-import {games} from './games.js?v=100';
-import {counts} from './model.js?v=100';
-import {moods,moodList,MOOD_TASK} from './moods.js?v=100';
+import {icons} from './icons.js?v=110';
+import {careIcons} from './careicons.js?v=110';
+import {care} from './treasures.js?v=110';
+import {games} from './games.js?v=110';
+import {counts} from './model.js?v=110';
+import {moods,moodList,MOOD_TASK} from './moods.js?v=110';
 export const memoryDays=s=>[...new Set([...Object.keys(s.days),...(s.habits||[]).flatMap(h=>Object.keys(h.logs))])].sort().reverse();
 const hour=at=>at?new Intl.DateTimeFormat('es-CO',{hour:'numeric',minute:'2-digit'}).format(new Date(at)):'';
 const EVENTS={adopt:e=>[icons.cat,'Adoptaste a '+e.what],friend:e=>[icons.cat,e.what+' llegó a la familia'],buy:e=>[icons.shop,'Nuevo en la casita: '+e.what],disc:e=>[icons.spark,'Nuevo disco: '+e.what],upgrade:e=>[icons.home,'Estrenaron '+e.what],stage:e=>[icons.crown,'Etapa lograda: '+e.what],close:e=>[icons.moon,'Cierre de la semana'+(e.what?': '+e.what:'')],medal:e=>[icons.crown,'Medalla: '+e.what]};
@@ -24,5 +24,5 @@ export function memory(s,k,{esc,fmt,evidence}){
 }
 export function totals(s){
  const days=Object.values(s.days),sum=f=>days.reduce((n,d)=>n+f(d),0);
- return [['Metas cumplidas',sum(d=>d.tasks.filter(t=>t.done).length)],['Cuidados',sum(d=>Object.keys(care).filter(k=>d.care?.[k]).length)],['Evidencias',sum(d=>d.evidence.length)],['Estados de ánimo',sum(d=>moods(d).length)]];
+ return [['Metas cumplidas',sum(d=>d.tasks.filter(t=>t.done).length)],['Cuidados',sum(d=>Object.keys(care).filter(k=>d.care?.[k]).length)],['Evidencias',sum(d=>d.evidence.length)],['Momentos de pausa',sum(d=>moods(d).length)]];
 }

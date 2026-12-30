@@ -32,7 +32,17 @@ El color del espacio (seis tonos), el tema oscuro y el nombre del saludo se elig
 
 La interfaz saluda a Angie. El repositorio público no contiene fotos del diario ni enlaces privados.
 
+## Aplicación instalable
+
+`manifest.webmanifest` y `sw.js` permiten instalarla y abrirla sin conexión. Al subir de versión hay que cambiar `?v=` en `src/` e `index.html` y `V` en `sw.js`. Ningún dato ni foto de la nube pasa por esa copia. En Android el icono usa el espacio que el navegador recuerda. En iPhone el icono no comparte memoria con Safari, así que la dirección conserva el enlace privado y no se carga el manifiesto: "Agregar a inicio" guarda esa dirección. Si aun así abriera sin espacio, la portada permite pegar el enlace.
+
+## Empezar de nuevo
+
+En Ajustes. Deja los sueños sin avances y borra lo demás de ese espacio (`src/restart.js`). El enlace no cambia, los otros dispositivos adoptan el reinicio y queda una copia en el dispositivo que lo hizo. Las fotos anteriores dejan de verse, pero siguen en la base de datos hasta borrarlas con la consulta de `supabase/revisar.sql`.
+
 ## Mi minino
+
+Además de los cinco mininos se puede crear uno propio con nueve partes (`src/design.js`).
 
 La casita reúne los cuidados, el vestuario y la tienda. Hay 60 objetos en 10 categorías. El catálogo muestra un paquete cerrado hasta reunir su precio en huellitas. El canje descuenta el saldo y coloca el objeto. Se puede volver a colocar gratis desde Mis objetos.
 
@@ -41,19 +51,19 @@ Cada cuidado sugiere una microtarea personal que requiere confirmación. Al comp
 
 ## Cuidados y mensajes diarios
 
-La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Ajustes.
+Hay casi mil frases originales (`src/lines.js` y `src/lines2.js`, siempre se añaden al final). Cada espacio recuerda las últimas 600 leídas y no las repite. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Ajustes.
 
 El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.
 
 ## Señales, sonidos y música
 
-Los cuidados se gastan con el tiempo y se repiten: mimos cada 30 minutos, agua 45, juego 60, comida 90, cepillo 120, paseo 150 y baño 180. Dormir es una vez por noche. El ritmo se cambia en Ajustes. Las huellitas de cada tarea personal siguen siendo una vez por día. El minino muestra lo que le falta: sed, hambre, sueño, pelitos despeinados o manchitas. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
+Los cuidados siguen un ritmo humano: agua cada 45 minutos, peinarse cada hora y media, estirarse cada hora, tres comidas, skincare tres veces y un paseo al día. Todo se configura en Ajustes. Cada comida y cada skincare tienen su propia tarea. Acariciar no apura: sirve para respirar o meditar 3, 5 o 10 minutos. De noche solo pide dormir. Los avisos se ven con la app abierta. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
 
 Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz, a veces con ronroneo, desde seis. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
 
 El tocadiscos tiene 22 discos, cinco gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
 
-"Mi momento de pausa" es la tarea principal de Mi día. Guarda cada estado de ánimo con su hora y da dos huellitas una vez por fecha.
+"Mi momento de pausa" es la tarea principal de Mi día. Guarda cada registro por separado, con su carita, su hora y su recuerdo o gratitud, y da dos huellitas una vez por fecha.
 
 ## Minijuegos, medallas y recuerdos
 

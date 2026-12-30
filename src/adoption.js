@@ -1,6 +1,7 @@
-import {kittenArt} from './kittens.js?v=100';
-import {icons} from './icons.js?v=100';
-import {CATS,YEAR_REWARDS,activeDays} from './collection.js?v=100';
+import {kittenArt} from './kittens.js?v=110';
+import {START,builder} from './design.js?v=110';
+import {icons} from './icons.js?v=110';
+import {CATS,YEAR_REWARDS,activeDays} from './collection.js?v=110';
 const coats=['orange','gray','cream','midnight','spots'];
 export function adoption(name='Angie'){
  return `<div class="welcome">
@@ -13,7 +14,9 @@ export function adoption(name='Angie'){
       <input type="radio" name="color" value="${coats[i]}" ${i===0?'checked':''}>
       ${kittenArt(coats[i])}
       <b>${cat.name}</b><small>${cat.description}</small>
-     </label>`).join('')}</div>
+     </label>`).join('')}
+     <label style="--tint:#eadcf3"><input type="radio" name="color" data-mine value="${START}"><span class="mine-art">${kittenArt(START)}</span><b>Crear el mío</b><small>Elige su pelaje, orejitas, ojos y más.</small></label></div>
+    <div class="mine">${builder(START,kittenArt,icons)}</div>
     <div class="naming">
      <label>Nombre del minino<input name="name" placeholder="Por ejemplo, Miel" required maxlength="40"></label>
     </div>

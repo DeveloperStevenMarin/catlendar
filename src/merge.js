@@ -1,7 +1,7 @@
 // Une los cambios de dos dispositivos a partir de la última versión que ambos conocían.
-import {SHOP} from './treasures.js?v=100';
-import {SONGS} from './songs.js?v=100';
-import {rewards} from './expansion.js?v=100';
+import {SHOP} from './treasures.js?v=110';
+import {SONGS} from './songs.js?v=110';
+import {rewards} from './expansion.js?v=110';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 // La base de datos puede cambiar el orden de las claves.
 export const stable=x=>Array.isArray(x)?'['+x.map(v=>v===undefined?'null':stable(v)).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join()+'}':JSON.stringify(x)??'undefined';
@@ -37,6 +37,8 @@ function join(base,mine,theirs,name){
  return mine;
 }
 export function merge(base,mine,theirs){
+ // Si un lado empezó de nuevo, manda el reinicio más reciente: lo borrado no vuelve.
+ if((mine.reset||'')!==(theirs.reset||''))return structuredClone((mine.reset||'')>(theirs.reset||'')?mine:theirs);
  const s=structuredClone(join(base??undefined,mine,theirs)),old=base||{};
  for(const k of ['coins','xp'])s[k]=mine[k]+theirs[k]-(old[k]||0);
  for(const k of Object.keys(s.cared||{}))s.cared[k]=[mine.cared?.[k],theirs.cared?.[k]].filter(Boolean).sort().at(-1);

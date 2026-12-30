@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Catlendar",
+  "short_name": "Catlendar",
+  "description": "Pequeñas patitas, grandes pasos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf5ee",
+  "theme_color": "#faf5ee",
+  "icons": [
+    {"src": "./src/pwa/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./src/pwa/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./src/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
