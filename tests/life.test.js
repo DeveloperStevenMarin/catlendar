@@ -96,7 +96,7 @@ test('Cada estado de ánimo queda guardado y premia una vez al día',()=>{
 });
 test('Icono: cada gatito de la casa tiene su manifiesto e iconos, y el creado a mano dibuja su carita',async()=>{
  const {COATS,badge}=await import('../src/face.js'),dir=new URL('../src/pwa/',import.meta.url),ids=new Set();
- for(const c of COATS){const m=JSON.parse(readFileSync(new URL(c+'.webmanifest',dir),'utf8'));ids.add(m.id);assert.equal(new URL(m.start_url,dir).href,new URL('../',import.meta.url).href);assert(m.icons.some(i=>i.purpose==='maskable'));for(const i of m.icons)assert(existsSync(new URL(i.src,dir)),c+i.src);assert(existsSync(new URL(c+'-180.png',dir)))}
+ for(const c of COATS){const m=JSON.parse(readFileSync(new URL(c+'.webmanifest',dir),'utf8'));ids.add(m.id);assert.equal(new URL(m.start_url,dir).href,new URL('../',import.meta.url).href);assert(m.icons.every(i=>!i.purpose));for(const i of m.icons)assert(existsSync(new URL(i.src,dir)),c+i.src);assert(existsSync(new URL(c+'-180.png',dir)))}
  assert.equal(ids.size,1);assert(badge('mio:noche,corazon,redondas,guino,verde,lengua,claras,larga,lentes').startsWith('<svg xmlns'));
  assert.notEqual(badge('gray'),badge('pink'));
 });

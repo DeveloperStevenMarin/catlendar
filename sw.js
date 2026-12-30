@@ -1,6 +1,6 @@
 // Guarda la app para abrirla sin conexión. Los datos y las fotos de la nube nunca pasan por aquí.
-const V='115',CACHE='catlendar-'+V;
-const JS='achievements adoption camera careicons cloud collection connect design diary expansion face furniture games icons install kittens lines lines2 look memories merge model moods music needs path play practice restart room songs sounds soundtest treasures turntable v2'.split(' ');
+const V='116',CACHE='catlendar-'+V;
+const JS='achievements adoption camera careicons cloud collection connect design diary expansion face furniture games icons install kittens lines lines2 look memories merge model moods music needs notices path play practice restart room songs sounds soundtest treasures turntable v2'.split(' ');
 const CSS='v2 room play life games'.split(' ');
 const SHELL=['./','./src/cat.svg','./src/meow.wav',...JS.map(x=>`./src/${x}.js?v=${V}`),...CSS.map(x=>`./src/${x}.css?v=${V}`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
@@ -17,4 +17,22 @@ self.addEventListener('fetch',e=>{
   e.respondWith(Promise.race([net,slow.then(r=>r||net)]).catch(async()=>await caches.match('./',{cacheName:CACHE})||Response.error()));return;
  }
  e.respondWith(caches.match(e.request,{cacheName:CACHE}).then(r=>r||fetch(e.request).then(x=>keep(e.request,x))));
+});
+// Avisos del minino. La señal llega vacía: el texto se pide con el código privado de este celular.
+const stored=k=>new Promise(ok=>{const r=indexedDB.open('catlendar-avisos',1);r.onupgradeneeded=()=>r.result.createObjectStore('x');r.onerror=()=>ok(null);r.onsuccess=()=>{const db=r.result,q=db.transaction('x').objectStore('x').get(k);q.onsuccess=()=>{db.close();ok(q.result)};q.onerror=()=>{db.close();ok(null)}}});
+// Con la app abierta maúlla ella y el aviso llega callado. Cerrada, suena el tono que tenga el celular: la web no permite elegir otro.
+async function meowing(){
+ const all=await self.clients.matchAll({type:'window'}),w=all.find(x=>x.visibilityState==='visible');if(!w)return false;
+ return new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=e=>ok(e.data===true);setTimeout(()=>ok(false),700);w.postMessage('aviso',[c.port2])});
+}
+async function notice(){
+ const [d,face]=await Promise.all([stored('device'),stored('face')]);let say=null;
+ try{const stop=new AbortController();setTimeout(()=>stop.abort(),8000);const r=await fetch(d.url+'/rest/v1/rpc/catlendar_notice',{method:'POST',signal:stop.signal,headers:{apikey:d.api,'Content-Type':'application/json',...(d.api.startsWith('eyJ')?{Authorization:'Bearer '+d.api}:{})},body:JSON.stringify({p_device:d.id})});if(r.ok)say=await r.json()}catch{}
+ const silent=await meowing();
+ await self.registration.showNotification(say?.title||'Catlendar',{body:say?.body||'Tu minino te espera con un cuidado.',icon:face||'./src/pwa/orange-192.png',badge:'./src/pwa/patita-96.png',tag:'catlendar-cuidado',renotify:true,silent,lang:'es'});
+}
+self.addEventListener('push',e=>e.waitUntil(notice()));
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async all=>{const w=all.find(x=>x.url.startsWith(self.registration.scope));if(w){w.postMessage('minino');return w.focus()}return self.clients.openWindow('./?ir=minino')}));
 });

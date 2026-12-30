@@ -4,6 +4,7 @@ export function setConfig(c){localStorage.setItem(CONFIG,JSON.stringify(c))}
 export function clearConfig(){localStorage.removeItem(CONFIG)}
 export function normalize(c){const url=new URL(c.url.trim());if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.pathname!=='/'||url.search||url.hash)throw Error('Usa la URL HTTPS de tu proyecto Supabase');const key=c.key.trim(),token=c.token.trim();if(!key||!/^([a-f0-9]{64})$/i.test(token))throw Error('Revisa la clave pública y la llave privada de 64 caracteres');return {url:url.origin,key,token:token.toLowerCase()}}
 async function rpc(c,name,body){const r=await fetch(c.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json',...(c.key.startsWith('eyJ')?{Authorization:'Bearer '+c.key}:{})},body:JSON.stringify({...body,p_token:c.token}),cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.message||'No se pudo conectar con la nube');return data}
+export const call=(name,body)=>rpc(config(),name,body);
 export const read=c=>rpc(c,'catlendar_read',{});
 export const write=(c,state,revision)=>rpc(c,'catlendar_save',{p_state:state,p_revision:revision});
 export const upload=(c,id,data)=>rpc(c,'catlendar_put_photo',{p_id:id,p_data:data});

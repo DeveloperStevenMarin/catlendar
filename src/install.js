@@ -1,7 +1,7 @@
 // Instalación como app. En iPhone el icono no comparte memoria con Safari: por eso abre con el enlace de cada persona.
-import {icons} from './icons.js?v=115';
+import {icons} from './icons.js?v=116';
 export const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Apple/.test(navigator.vendor||'');
-export const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+export const standalone=!!globalThis.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
 let ask=null;
 export function prepareInstall(refresh){
  // El manifiesto lo pone face.js con la carita del minino. En iPhone no hay: así el icono guarda la dirección con el enlace.

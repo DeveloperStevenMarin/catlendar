@@ -1,11 +1,11 @@
-import {PURRS} from './sounds.js?v=115';
-import {hoursPanel} from './needs.js?v=115';
-import {restartPanel} from './restart.js?v=115';
-import {looks} from './look.js?v=115';
-import {lines,refreshToday} from './path.js?v=115';
-import {owner} from './connect.js?v=115';
-import {icons} from './icons.js?v=115';
-import {key,shift,uid,BASE,plan} from './model.js?v=115';
+import {PURRS} from './sounds.js?v=116';
+import {hoursPanel} from './needs.js?v=116';
+import {restartPanel} from './restart.js?v=116';
+import {looks} from './look.js?v=116';
+import {lines,refreshToday} from './path.js?v=116';
+import {owner} from './connect.js?v=116';
+import {icons} from './icons.js?v=116';
+import {key,shift,uid,BASE,plan} from './model.js?v=116';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
@@ -21,6 +21,7 @@ export function settings(s,lock,more={}){
  ${looks(s,esc(owner(s)),lock)}
  ${more.install||''}
  ${hoursPanel(s,lock,PURRS)}
+ ${more.notices||''}
  <section class="panel area-panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
  <div class="actions">${button('new-micro','Crear microtarea','',lock)}${button('new-plan','Crear rutina','',lock)}</div>
  <div class="goal-grid">${groups}</div></section>
