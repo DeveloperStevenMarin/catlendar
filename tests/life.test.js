@@ -16,7 +16,7 @@ test('Todos los sonidos existen y no se repiten hasta agotar el grupo',()=>{
 test('El maullido cambia con los cuidados completados',()=>{
  const d=n=>({care:{...Object.fromEntries(Object.keys(care).slice(0,n).map(k=>[k,true])),last:'pet',asleep:false}});
  assert.deepEqual([0,2,3,5,6,8].map(n=>voice(d(n))),['pide','pide','juega','juega','feliz','feliz']);
- assert.equal(voice({care:{sleep:true,asleep:true}}),'ronroneo');assert.equal(voice({}),'pide');
+ assert.equal(voice({care:{sleep:true,asleep:true}}),'feliz');assert.equal(voice({}),'pide');
 });
 test('Las partituras son válidas y siete discos son gratis',()=>{
  assert.equal(SONGS.filter(x=>x.cost===0).length,7);assert.equal(new Set(SONGS.map(x=>x.id)).size,SONGS.length);

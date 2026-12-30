@@ -59,7 +59,7 @@ El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción c
 
 Los cuidados siguen un ritmo humano: agua cada 45 minutos, peinarse cada hora y media, estirarse cada hora, tres comidas, skincare tres veces y un paseo al día. Todo se configura en Ajustes. Cada comida y cada skincare tienen su propia tarea. Acariciar no apura: sirve para respirar o meditar 3, 5 o 10 minutos. De noche solo pide dormir. Los avisos se ven con la app abierta. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
 
-Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El ronroneo también es real: hay tres grabaciones para elegir en Ajustes, suena parejo y descansa por ratos. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz, a veces con ronroneo, desde seis. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
+Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El ronroneo también es real: hay tres grabaciones para elegir en Ajustes, suena parejo y descansa por ratos. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz desde seis. El ronroneo suena solo en los mimos con respiración. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
 
 El tocadiscos tiene 27 discos, siete gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
 

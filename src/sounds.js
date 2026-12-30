@@ -52,7 +52,8 @@ export function audio(){
  return context;
 }
 export const cares=d=>Object.entries(d?.care||{}).filter(([k,v])=>v===true&&k!=='asleep').length;
-export const voice=d=>d?.care?.asleep?'ronroneo':cares(d)<3?'pide':cares(d)<6?'juega':'feliz';
+// El ronroneo queda solo para los mimos: aquí siempre es un único maullido.
+export const voice=d=>d?.care?.asleep?'feliz':cares(d)<3?'pide':cares(d)<6?'juega':'feliz';
 // Baraja cada grupo: ningún sonido se repite hasta que hayan sonado todos.
 const decks={},last={};
 export function draw(name,random=Math.random){
@@ -103,10 +104,7 @@ export async function meow(d){
  try{
   const old=playing;playing=null;
   if(old)for(const p of old){p.volume.gain.setTargetAtTime(0,ctx.currentTime,.04);p.source.stop(ctx.currentTime+.25)}
-  if(name==='ronroneo')return soothe(8);
-  const first=await play(ctx,name);playing=[first];
-  // Cuando está bien cuidado, a veces termina ronroneando.
-  if(name==='feliz'&&Math.random()<.5)soothe(first.length+7,first.length*.7);
+  playing=[await play(ctx,name)];
  }catch{/* sin conexión el minino solo se mueve */}
 }
 // Sonidos de los minijuegos.

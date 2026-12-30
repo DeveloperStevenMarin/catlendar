@@ -1,6 +1,6 @@
-import {SHOP} from './treasures.js?v=119';
-import {isMine,draw} from './design.js?v=119';
-import {object} from './furniture.js?v=119';
+import {SHOP} from './treasures.js?v=120';
+import {isMine,draw} from './design.js?v=120';
+import {object} from './furniture.js?v=120';
 // Each companion has a coat, tail, expression and a signature detail.
 const palette={
  orange:['#f5b16d','#d97843','#874c38','#fff1cd'],

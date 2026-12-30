@@ -1,5 +1,5 @@
 // Instalación como app. En iPhone el icono no comparte memoria con Safari: por eso abre con el enlace de cada persona.
-import {icons} from './icons.js?v=119';
+import {icons} from './icons.js?v=120';
 export const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Apple/.test(navigator.vendor||'');
 export const standalone=!!globalThis.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
 let ask=null;
