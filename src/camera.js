@@ -1,5 +1,5 @@
 // Las evidencias se toman en el momento: no hay opción de elegir de la galería.
-import {icons} from './icons.js?v=122';
+import {icons} from './icons.js?v=123';
 export const cameraBox=()=>`<div class="camera"><div class="lens">${icons.photo}<p>Captura este momento con tu cámara</p></div>
  <p role="alert" class="form-error"></p><div class="actions"><button type="button" class="primary" data-camera="open">${icons.photo} Abrir cámara</button></div></div>`;
 export function camera(box,resize){

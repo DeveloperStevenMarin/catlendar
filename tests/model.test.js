@@ -46,8 +46,8 @@ import {care,careTask,SHOP,slots,equipped} from '../src/treasures.js';
 import {market,room} from '../src/room.js';
 test('Ningún nombre ni dibujo del catálogo se revela antes de reunir su precio',()=>{
  const s=fresh();s.pet={name:'Lulú',color:'spots'};
- assert.equal(SHOP.length,60);
- assert.equal(new Set(SHOP.map(i=>i.id)).size,60);
+ assert(SHOP.length>=110);
+ assert.equal(new Set(SHOP.map(i=>i.id)).size,SHOP.length);
  assert.equal(new Set(SHOP.map(i=>i.slot)).size,Object.keys(slots).length);
  for(const item of SHOP){
   s.coins=item.cost-1;

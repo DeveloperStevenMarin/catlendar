@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {fresh,ensure,complete,buy,key,shift,valid} from '../src/model.js';
 import {merge,pack,unpack,stable} from '../src/merge.js';
 import {saveMood,moods} from '../src/moods.js';import {saveCare} from '../src/play.js';
-import {award,MEDALS,medalPanel,streak} from '../src/achievements.js';
+import {award,MEDALS,medalPanel,medalBook,streak} from '../src/achievements.js';
 import {memory,totals} from '../src/memories.js';import {momentHistory} from '../src/moods.js';import {games,playground} from '../src/games.js';import {care,SHOP} from '../src/treasures.js';
 import {checkHabit} from '../src/practice.js';import {buySong,SONGS} from '../src/music.js';import {upgrade} from '../src/expansion.js';import {log} from '../src/diary.js';
 const today='2026-12-30',copy=structuredClone;
@@ -40,9 +40,9 @@ test('La copia base compacta se recupera igual y el orden de las claves no impor
 });
 test('Las medallas se ganan una vez y no se pierden',()=>{
  const s=start(),t=key();assert.equal(award(s,t).length,0);
- for(const k of Object.keys(care))saveCare(s,k);assert.deepEqual(award(s,t).map(m=>m.id).sort(),['completo','ronroneo']);assert.equal(award(s,t).length,0);
+ for(const k of Object.keys(care))saveCare(s,k);const before=s.coins,won=award(s,t);for(const id of ['completo','ronroneo','trio'])assert(won.some(m=>m.id===id),id);assert.equal(s.coins-before,won.reduce((n,m)=>n+m.prize,0));assert.equal(award(s,t).length,0);
  for(let i=1;i<7;i++)saveCare(s,'eat',shift(t,-i));assert.equal(streak(s,t),7);assert(award(s,t).some(m=>m.id==='semana'));
- s.days={};assert(medalPanel(s,t).includes('3 de '+MEDALS.length));assert(!/undefined|NaN/.test(medalPanel(s,t)));
+ s.days={};assert(medalPanel(s,t).includes(Object.keys(s.medals).length+' de '+MEDALS.length));for(const m of MEDALS)assert(medalBook(s,t).includes(m.name));assert.equal(new Set(MEDALS.map(m=>m.id)).size,MEDALS.length);assert(!/undefined|NaN/.test(medalPanel(s,t)));
 });
 test('Recuerdos muestra todo lo registrado, incluso días solo con hábitos',()=>{
  const s=start(),k=key(),d=ensure(s,k);s.habits[0].start='2020-01-01';complete(s,k,d.tasks[0].id,true);saveMood(s,k,'Genial');d.notes='<b>gracias</b>';
@@ -65,4 +65,14 @@ test('Un espacio nuevo empieza sin metas y crea las suyas con pasos diarios',()=
  assert.equal(s.goals.length,1);assert.equal(s.days[k].tasks.length,2);assert.equal(plan(s,shift(k,1)).tasks.length,2);assert(valid(s));
  for(let i=0;i<messages.length;i++)assert(!/Angie|Steven/.test(lineToday({line:{day:k,id:i}},k,'Nia')));
  const joined=merge(null,fresh('Nia'),start());assert.equal(joined.pet.name,'Lulú');
+});
+test('Los logros anteriores reciben sus huellitas y dos dispositivos no las cobran dos veces',()=>{
+ const s=start(),t=key();s.medals={semana:t};const n=s.coins;award(s,t);assert(s.coins-n>=15&&s.prizes.includes('semana'));
+ const base=start();delete base.prizes;const a=copy(base),b=copy(base);for(const x of [a,b]){saveCare(x,'pet',t);award(x,t)}
+ const u=merge(base,a,b);assert.equal(u.coins,a.coins);assert.deepEqual([...u.prizes].sort(),[...a.prizes].sort());
+});
+import {showcase} from '../src/showcase.js';import {KINDS as DRAWINGS} from '../src/objects.js';
+test('Cada objeto tiene dibujo propio y su vitrina',()=>{
+ const s=start();s.pet??={name:'Lulú',color:'gray'};s.coins=9999;
+ for(const i of SHOP){if(!['wall','floor','rug','window'].includes(i.slot))assert(DRAWINGS.includes(i.kind),i.kind);const h=showcase(s,i);assert(h.includes(i.name)&&!/undefined|NaN/.test(h),i.id)}
 });

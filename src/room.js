@@ -1,17 +1,17 @@
-import {bedtimeMessage,justCared} from './play.js?v=122';
-import {needs,look,NEEDS,energy,when,say} from './needs.js?v=122';
-import {sceneDeck,playerBar} from './turntable.js?v=122';
-import {expandPanel,addition,rooms} from './expansion.js?v=122';
-import {careIcons} from './careicons.js?v=122';
-import {medalPanel} from './achievements.js?v=122';
-import {lineToday} from './lines.js?v=122';
-import {icons} from './icons.js?v=122';
-import {kittenArt} from './kittens.js?v=122';
-import {interior,preview} from './furniture.js?v=122';
-import {care,careId,SHOP,available,slots,equipped} from './treasures.js?v=122';
-import {collection,trophy} from './adoption.js?v=122';
-import {owner} from './connect.js?v=122';
-import {plan,key} from './model.js?v=122';
+import {bedtimeMessage,justCared} from './play.js?v=123';
+import {needs,look,NEEDS,energy,when,say} from './needs.js?v=123';
+import {sceneDeck,playerBar} from './turntable.js?v=123';
+import {expandPanel,addition,rooms} from './expansion.js?v=123';
+import {careIcons} from './careicons.js?v=123';
+import {medalPanel} from './achievements.js?v=123';
+import {lineToday} from './lines.js?v=123';
+import {icons} from './icons.js?v=123';
+import {kittenArt} from './kittens.js?v=123';
+import {interior,preview} from './furniture.js?v=123';
+import {care,careId,SHOP,available,slots,equipped} from './treasures.js?v=123';
+import {collection,trophy} from './adoption.js?v=123';
+import {owner} from './connect.js?v=123';
+import {plan,key} from './model.js?v=123';
 
 const stats={eat:'Pancita',drink:'Agua',play:'Juego',pet:'Mimos'};
 const personalities={orange:'Juguetón',gray:'Soñador',cream:'Cariñoso',midnight:'Aventurero',spots:'Curioso',pink:'Dulce'};
@@ -32,6 +32,7 @@ export function room(s,lock,esc,now=new Date()){
  <div class="scene ${asleep?'lights-off':''} ${s.friend?'duo':''}">
  ${s.expansion&&['loft','garden'].includes(s.place)?addition(s.place):interior(s,last)}
  ${asleep?'<div class="night-glow"></div>':''}
+ ${s.expansion&&['loft','garden'].includes(s.place)?'':spots(s)}
  <div role="status" class="speech">${bubble}</div>
  <button class="cat-touch" data-action="stroke" aria-label="Acariciar a ${esc(s.pet.name)}" ${lock}>${kittenArt(s.pet.color,gear,asleep,mood)}</button>
  ${s.friend?`<button class="cat-touch second" data-action="stroke" aria-label="Acariciar a ${esc(s.friend.name)}" ${lock}>${kittenArt(s.friend.color,{},asleep,mood)}</button>`:''}
@@ -56,16 +57,20 @@ export function room(s,lock,esc,now=new Date()){
  </div></div>`;
 }
 
+// Los objetos de la sala se pueden tocar; los que aún son de la casa llevan a su sección de la tienda.
+const SPOTS={window:[150,54,100,77],rug:[120,232,136,36],left:[64,62,44,44],right:[323,62,44,44],decor:[18,190,53,53],toy:[315,201,52,52],bowl:[258,224,48,48]};
+const spots=s=>Object.entries(SPOTS).map(([k,[x,y,w,h]])=>{const i=equipped(s,k);return `<button class="spot" data-action="${i?'item':'market'}" data-id="${i?i.id:k}" aria-label="${i?'Ver '+i.name:'Elegir '+slots[k].toLowerCase()}" style="left:${x/4}%;top:${(y/2.81).toFixed(1)}%;width:${w/4}%;height:${(h/2.81).toFixed(1)}%"></button>`}).join('');
+
 export function market(s,category,lock){
  const items=SHOP.filter(i=>category==='all'||category===i.slot||category==='owned'&&s.owned.includes(i.id));
  return `<div class="market"><p class="eyebrow">LA CASITA DE ${s.pet.name.replaceAll('&','&amp;').replaceAll('<','&lt;')}</p>
  <div class="panel-title"><h2>Tienda</h2><span class="pill">${icons.paw} ${s.coins} huellitas</span></div>
- <p>Reúne las huellitas de cada paquete para descubrirlo. Los objetos que canjees serán tuyos para siempre.</p>
+ <p>Reúne las huellitas de cada paquete para descubrirlo. Toca un dibujo para verlo en grande con tu minino.</p>
  <label>Ver colección<select id="category">${Object.entries({all:'Todos los paquetes',owned:'Mis objetos',...slots}).map(([k,label])=>`<option value="${k}" ${k===category?'selected':''}>${label}</option>`).join('')}</select></label>
  <div class="packets">${items.map(i=>{
   if(!available(s,i))return `<article class="locked"><div class="mystery" aria-hidden="true">${preview(i)}</div>${icons.gift}<b>¿Qué será?</b><span>${icons.lock} ${i.cost} huellitas</span></article>`;
   const owned=s.owned.includes(i.id),on=equipped(s,i.slot)?.id===i.id;
-  return `<article>${preview(i)}<b>${i.name}</b>
+  return `<article><button class="look" data-action="item" data-id="${i.id}" aria-label="Ver ${i.name} en grande">${preview(i)}</button><b>${i.name}</b>
   <button data-action="${owned?'equip':'buy'}" data-id="${i.id}" ${lock}>${owned?(on?'Quitar':'Colocar'):'Canjear · '+i.cost+' huellitas'}</button></article>`;
  }).join('')||'<p>Aquí aparecerán tus objetos al canjearlos.</p>'}</div></div>`;
 }

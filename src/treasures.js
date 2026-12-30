@@ -9,51 +9,77 @@ const catalog={
   ['mint','Pañuelo de menta',8,'scarf','#67c4ae'],['berry','Boina de mora',47,'cap','#ae88b7'],
   ['pearl','Collar de perlas',62,'pearls','#fff9ed'],['sky','Lazo del cielo',85,'bow','#77b4e5'],
   ['forest','Boina del bosque',128,'cap','#699784'],['cherry','Pañuelo cereza',174,'scarf','#db5973'],
-  ['royal','Corona de amatista',370,'crown','#c69cf6']
+  ['royal','Corona de amatista',370,'crown','#c69cf6'],
+  ['sunhat','Gorrito de fresa',18,'berry','#f28a94'],['party','Gorrito de fiesta',28,'party','#8cc7e8'],
+  ['specs','Gafitas de lectura',40,'glasses','#c0667a'],['jingle','Cascabel dorado',56,'bell','#fbd067'],
+  ['winter','Bufanda de invierno',76,'knit','#7ea6d8'],['garland','Corona de margaritas',110,'wreath','#ffb3c4'],
+  ['chefhat','Gorro de chef',150,'chef','#fff7ec'],['wizard','Sombrero de hechicera',240,'witch','#8a75c9'],
+  ['halo','Aureola de angelito',620,'halo','#ffd873']
  ],
  wall:[
   ['oat','Rayas de vainilla',10,'stripe','#f8e5b7'],['sage','Salvia silvestre',22,'leaves','#d5e8d7'],
   ['blossom','Pétalos de sakura',48,'flowers','#f6d8e0'],['sea','Brisa azul',72,'stripe','#d2e6f6'],
   ['lavender','Flores de lavanda',120,'flowers','#e2d9f6'],['honey','Jardín de miel',185,'leaves','#ffe1ae'],
-  ['night','Constelaciones',320,'stars','#68638d']
+  ['night','Constelaciones',320,'stars','#68638d'],
+  ['picnic','Cuadros de picnic',15,'gingham','#f4b9b4'],['cloudy','Cielo de nubes',38,'clouds','#bfdcf2'],
+  ['paws','Camino de huellitas',60,'paws','#f3cfae'],['crush','Lluvia de corazones',95,'hearts','#f7bccb'],
+  ['pines','Bosque de pinos',150,'forest','#a9c9b2'],['rainbow','Arcoíris de algodón',240,'rainbow','#d9c5f0']
  ],
  window:[
   ['hills','Colinas verdes',14,'hills','#a4ddea'],['dusk','Atardecer de durazno',33,'sunset','#ffa788'],
   ['rain','Tarde de lluvia',58,'rain','#98b6cb'],['twilight','Luna sobre el mar',100,'night','#465283'],
-  ['snow','Invierno en los Alpes',165,'snow','#aabce5'],['aurora','Aurora boreal',420,'aurora','#39597b']
+  ['snow','Invierno en los Alpes',165,'snow','#aabce5'],['aurora','Aurora boreal',420,'aurora','#39597b'],
+  ['beach','Playa turquesa',46,'beach','#bfe8f2'],['sakura','Primavera en Kioto',135,'sakura','#cfe6f5'],
+  ['paris','Noche en París',290,'city','#4a4478'],['space','Paseo entre planetas',680,'space','#33305f']
  ],
  rug:[
   ['rose','Óvalo de fresa',6,'oval','#ea9a9f'],['flax','Lino con flecos',20,'woven','#e9bc84'],
   ['pond','Laguna turquesa',37,'oval','#80c1ca'],['daisy','Margarita gigante',78,'flower','#fff4da'],
-  ['carpet','Telar andino',140,'woven','#c87876'],['orchid','Pétalos de orquídea',260,'flower','#b590de']
+  ['carpet','Telar andino',140,'woven','#c87876'],['orchid','Pétalos de orquídea',260,'flower','#b590de'],
+  ['sweet','Corazón de felpa',52,'heart','#f59db0'],['nube','Nubecita esponjosa',98,'cloud','#fdf6f0'],
+  ['arc','Arcoíris redondo',190,'rainbow','#f9c79b'],['galaxy','Alfombra de galaxia',450,'galaxy','#5f5796']
  ],
  floor:[
   ['ash','Tablas de abedul',16,'wood','#f0d7ba'],['tile','Baldosas de menta',46,'tile','#aed6cf'],
-  ['walnut','Nogal cálido',80,'wood','#bc8465'],['lilac','Mosaico lila',155,'tile','#cbb6d9']
+  ['walnut','Nogal cálido',80,'wood','#bc8465'],['lilac','Mosaico lila',155,'tile','#cbb6d9'],
+  ['cafe','Ajedrez de caramelo',58,'check','#e9bd97'],['herring','Espiga de roble',105,'herring','#ddb48c'],
+  ['meadow','Pradera en casa',210,'grass','#a9d39b'],['rosy','Ajedrez de rosas',340,'check','#f2adbd']
  ],
  toy:[
   ['ball','Ovillo de lana',18,'yarn','#f392ac'],['fish','Pez de peluche',28,'fish','#77bada'],
   ['car','Carrito de carreras',44,'car','#e97061'],['duck','Patito de goma',74,'duck','#ffd572'],
-  ['fox','Zorrito de felpa',114,'bear','#e49559'],['whale','Pez de las profundidades',202,'fish','#7770bb']
+  ['fox','Zorrito de felpa',114,'bear','#e49559'],['whale','Pez de las profundidades',202,'fish','#7770bb'],
+  ['mouse','Ratoncito de tela',12,'mouse','#b9b3c4'],['wand','Varita de plumas',36,'feather','#f59db0'],
+  ['bunny','Conejito dormilón',90,'bunny','#fbe4d3'],['flutter','Mariposa mágica',145,'butterfly','#a78be0'],
+  ['train','Tren de madera',250,'train','#7fb4d6'],['rocket','Cohete a la luna',400,'rocket','#f0776c']
  ],
  decor:[
   ['plant','Plantita',25,'plant','#80b38b'],['bed','Camita de nube',45,'bed','#b9b1e8'],
   ['moon','Luna mágica',55,'moon','#ffcd69'],['cactus','Cactus del desierto',68,'cactus','#7ab495'],
-  ['house','Refugio de madera',160,'house','#d48864'],['teddy','Oso de miel',235,'bear','#daa969']
+  ['house','Refugio de madera',160,'house','#d48864'],['teddy','Oso de miel',235,'bear','#daa969'],
+  ['tower','Torre rascadora',82,'tower','#a8c9a0'],['tipi','Tipi de cuentos',125,'tent','#f3b69a'],
+  ['guitar','Guitarra de serenata',180,'guitar','#e39a5f'],['tank','Acuario de coral',275,'aquarium','#8fd0e4'],
+  ['pine','Arbolito de luces',330,'tree','#79b58a'],['scope','Telescopio de estrellas',550,'telescope','#8c86c8']
  ],
  left:[
   ['tales','Cuentos de bolsillo',4,'books','#7394bf'],['lily','Flores de mayo',24,'flowers','#ee94aa'],
   ['tea','Taza de té',51,'cup','#81b8ae'],['study','Birrete de graduación',92,'cap','#675989'],
-  ['trip','Recuerdo de viaje',175,'globe','#88c3e8'],['clock','Reloj de París',284,'clock','#c29864']
+  ['trip','Recuerdo de viaje',175,'globe','#88c3e8'],['clock','Reloj de París',284,'clock','#c29864'],
+  ['candle','Vela de vainilla',16,'candle','#fbe3b6'],['teapot','Tetera de lunares',70,'teapot','#f2a3b3'],
+  ['winterglobe','Bola de nieve',138,'snowglobe','#9fb8e0'],['trophy','Copa de las metas',480,'cupgold','#fbcf5f']
  ],
  right:[
   ['love','Retrato de corazón',9,'frame','#ec8996'],['sprout','Suculenta mini',27,'plant','#a8c775'],
   ['light','Lámpara de lectura',64,'lamp','#fbba78'],['memory','Cámara instantánea',104,'camera','#a6a6d0'],
-  ['bloom','Peonías',198,'flowers','#be7bc5'],['cabin','Casita soñada',350,'house','#db9294']
+  ['bloom','Peonías',198,'flowers','#be7bc5'],['cabin','Casita soñada',350,'house','#db9294'],
+  ['radio','Radio de la abuela',42,'radio','#8ecbc0'],['gem','Cristales de luna',132,'crystal','#b9a3ec'],
+  ['bottle','Barco en botella',255,'ship','#78bfd8']
  ],
  bowl:[
   ['lemon','Plato de limón',7,'bowl','#ffce65'],['coral','Plato de coral',32,'bowl','#ff9581'],
-  ['mintbowl','Porcelana del bosque',115,'bowl','#7db69f'],['gold','Platito dorado',500,'bowl','#e9ad39']
+  ['mintbowl','Porcelana del bosque',115,'bowl','#7db69f'],['gold','Platito dorado',500,'bowl','#e9ad39'],
+  ['fishy','Platito de pez',22,'fishbowl','#7dbfe0'],['ramen','Ramen calientito',66,'ramen','#e8766d'],
+  ['sushi','Barquito de sushi',170,'sushi','#b57e62'],['cake','Pastel de celebración',310,'cake','#f7a8bb']
  ]
 };
 export const SHOP=Object.entries(catalog).flatMap(([slot,rows])=>rows.map(([id,name,cost,kind,color])=>({id,name,cost,kind,color,slot}))).sort((a,b)=>a.cost-b.cost);

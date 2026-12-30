@@ -1,6 +1,6 @@
-import {SHOP} from './treasures.js?v=122';
-import {isMine,draw} from './design.js?v=122';
-import {object} from './furniture.js?v=122';
+import {SHOP} from './treasures.js?v=123';
+import {isMine,draw} from './design.js?v=123';
+import {object} from './furniture.js?v=123';
 // Each companion has a coat, tail, expression and a signature detail.
 const palette={
  orange:['#f5b16d','#d97843','#874c38','#fff1cd'],
@@ -21,6 +21,9 @@ const FACES={
  Difícil:(c,b,r)=>[line('M66 75l19 10-19 10',c,5.5)+line('M154 75l-19 10 19 10',r,5.5),line('M94 121q5-9 10 0t11 0 11 0','#714748',4)+'<path d="M176 42q-10 15 0 17 10-2 0-17Z" fill="#a9dcf5" stroke="#5e9fc6" stroke-width="2"/>']
 };
 export const kittenFace=(id,mood)=>kittenArt(id,{},false,{face:mood,bust:true}).replace('viewBox="0 0 220 190"','viewBox="6 4 208 150"').replace('class="kitty','class="mood-face kitty');
+// Dónde va cada prenda: en la cabeza o en el cuello.
+const WORN={bow:'translate(136 7) rotate(13 23 24) scale(1.12)',cap:'translate(75 -5) scale(1.45 1.1)',crown:'translate(76 -8) scale(1.4 1.08)',wreath:'translate(66 -6) scale(1.83 1.25)',witch:'translate(73 -23) scale(1.55 1.45)',party:'translate(86 -10) scale(1)',chef:'translate(77 -17) scale(1.4 1.3)',halo:'translate(77 -14) scale(1.4 1.1)',berry:'translate(75 -11) scale(1.45 1.22)',glasses:'translate(53.4 28.4) scale(2.357)'};
+const NECK={pearls:'translate(73 131) scale(1.55 1.1)',scarf:'translate(73 128) scale(1.55 1.05)',bell:'translate(73 126) scale(1.55 1.1)',knit:'translate(70 126) scale(1.67 1.1)'};
 // look: señales suaves de lo que le falta hoy (tired, thirsty, hungry, messy, dirty).
 export function kittenArt(id='orange',gear={},asleep=false,look={}){
  const item=SHOP.find(i=>i.slot==='accessory'&&i.id===gear.accessory);
@@ -52,7 +55,7 @@ export function kittenArt(id='orange',gear={},asleep=false,look={}){
  <g class="tail">${own?own.tail:`<path d="${tail}" stroke="${ink}" stroke-width="21" fill="none"/><path d="${tail}" stroke="${mark}" stroke-width="15" fill="none"/>`}</g>
  <path d="M65 116Q30 179 83 175H137Q190 179 155 116" stroke="${ink}" stroke-width="3" fill="${fur}"/>
  <ellipse cx="110" cy="152" rx="31" ry="22" fill="${bib}"/>
- ${own?own.feet:`<path class="foot left" d="M66 164q11-18 28 0v11H66Z" stroke="${ink}" stroke-width="3" fill="${bib}"/><path class="foot right" d="M126 164q11-18 28 0v11H126Z" stroke="${ink}" stroke-width="3" fill="${bib}"/>`}`}
+ ${look.arms?'':own?own.feet:`<path class="foot left" d="M66 164q11-18 28 0v11H66Z" stroke="${ink}" stroke-width="3" fill="${bib}"/><path class="foot right" d="M126 164q11-18 28 0v11H126Z" stroke="${ink}" stroke-width="3" fill="${bib}"/>`}`}
  <g class="head"><g transform="rotate(${look.bust?0:calico?6:soft?-6:sleep?-3:0} 110 93)">
  ${own?own.back:''}<path d="${own?own.head:'M34 75Q29 10 42 14L82 40Q110 31 138 40L178 14Q191 10 186 75C212 137 149 146 110 146S8 137 34 75Z'}" stroke="${ink}" stroke-width="3.5" fill="${fur}"/>
  ${spot}${own?own.front:'<path d="M43 31l22 18-22 12ZM177 31l-22 18 22 12Z" fill="#f5a7a5"/>'}
@@ -65,9 +68,9 @@ export function kittenArt(id='orange',gear={},asleep=false,look={}){
  <path d="M18 100l27 7m-26 11 25-2m158-16-27 7m26 11-25-2" stroke="${night?bib:ink}" stroke-width="2.8"/>
  ${own&&!item?own.extra:''}${soft?'<path d="M155 48h30m-15-15v30m-10-25 20 20m0-20-20 20" stroke="#f79ca8" stroke-width="10"/><circle cx="170" cy="48" r="7" fill="#ffe189"/>':''}
  ${id==='gray'&&!look.bust?'<path d="M60 137q50 20 100 0l-6 15q-44 17-88 0Z" fill="#87c4bd" stroke="#507972" stroke-width="2"/>':''}
- ${item&&['cap','crown','bow'].includes(item.kind)?`<g transform="${item.kind==='bow'?'translate(136 7) rotate(13 23 24) scale(1.12)':'translate(75 -5) scale(1.45 .97)'}">${object(item.kind,item.color)}</g>`:''}
+ ${WORN[item?.kind]?`<g transform="${WORN[item.kind]}">${object(item.kind,item.color)}</g>`:''}
  </g></g>
- ${own&&!item&&!look.bust?own.collar:''}${item&&['pearls','scarf'].includes(item.kind)?`<g transform="translate(73 131) scale(1.55 1.1)">${object(item.kind,item.color)}</g>`:''}
+ ${own&&!item&&!look.bust?own.collar:''}${NECK[item?.kind]?`<g transform="${NECK[item.kind]}">${object(item.kind,item.color)}</g>`:''}
  ${look.arms?`<g class="arms">${['M66 158Q18 150 22 104','M154 158Q202 150 198 104'].map((d,i)=>`<g class="arm-${i}"><path d="${d}" stroke="${ink}" stroke-width="29" fill="none"/><path d="${d}" stroke="${fur}" stroke-width="23" fill="none"/><circle cx="${i?198:22}" cy="100" r="13" fill="${bib}"/><path d="M${i?198:22} 104v-1m-6-6v-1m12 1v-1" stroke="#e58f92" stroke-width="5"/></g>`).join('')}</g>`:''}
  </svg>`;
 }

@@ -1,7 +1,7 @@
 // Guarda la app para abrirla sin conexión. Los datos y las fotos de la nube nunca pasan por aquí.
-const V='122',CACHE='catlendar-'+V;
-const JS='achievements adoption camera careicons cloud collection connect design diary expansion face furniture games icons install kittens lines lines2 look memories merge model moods music needs notices path pick play practice restart room scenes songs sounds soundtest treasures turntable v2'.split(' ');
-const CSS='v2 room play life games pick'.split(' ');
+const V='123',CACHE='catlendar-'+V;
+const JS='achievements adoption camera careicons cloud collection connect design diary expansion face furniture games icons install kittens lines lines2 look memories merge model moods music needs notices objects path pick play practice restart room scenes showcase songs sounds soundtest treasures turntable v2'.split(' ');
+const CSS='v2 room play life games showcase pick'.split(' ');
 const SHELL=['./','./src/cat.svg','./src/meow.wav',...JS.map(x=>`./src/${x}.js?v=${V}`),...CSS.map(x=>`./src/${x}.css?v=${V}`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>/^catlendar-\d+$/.test(k)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

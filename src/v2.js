@@ -1,38 +1,39 @@
-import {saveCare,repeat,bedtimeMessage,yourTurn} from './play.js?v=122';
-import {games,playground,startGame} from './games.js?v=122';
-import {award} from './achievements.js?v=122';
-import {memory,totals} from './memories.js?v=122';
-import {merge,pack,unpack} from './merge.js?v=122';
-import {log} from './diary.js?v=122';
-import {wear,curtain} from './face.js?v=122';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=122';
-import {picking,preparePickers} from './pick.js?v=122';
-import {preview} from './furniture.js?v=122';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=122';
-import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=122';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=122';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=122';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=122';
-import {records,sceneDeck,playerBar} from './turntable.js?v=122';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=122';
-import {lineToday,nextLine} from './lines.js?v=122';
-import {room,market} from './room.js?v=122';
-import {care,careTask} from './treasures.js?v=122';
-import {invitation,readLink,owner} from './connect.js?v=122';
-import {kittenArt} from './kittens.js?v=122';
-import {cameraBox,camera} from './camera.js?v=122';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=122';
-import {adoption,collection,trophy} from './adoption.js?v=122';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=122';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=122';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=122';
-import {restarted,restartForm} from './restart.js?v=122';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=122';
-import {tone,COLORS} from './look.js?v=122';
-import {icons,goalIcons} from './icons.js?v=122';
+import {saveCare,repeat,bedtimeMessage,yourTurn} from './play.js?v=123';
+import {games,playground,startGame} from './games.js?v=123';
+import {showcase,startShowcase} from './showcase.js?v=123';
+import {award,medalBook} from './achievements.js?v=123';
+import {memory,totals} from './memories.js?v=123';
+import {merge,pack,unpack} from './merge.js?v=123';
+import {log} from './diary.js?v=123';
+import {wear,curtain} from './face.js?v=123';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=123';
+import {picking,preparePickers} from './pick.js?v=123';
+import {preview} from './furniture.js?v=123';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=123';
+import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=123';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=123';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=123';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=123';
+import {records,sceneDeck,playerBar} from './turntable.js?v=123';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=123';
+import {lineToday,nextLine} from './lines.js?v=123';
+import {room,market} from './room.js?v=123';
+import {care,careTask,available} from './treasures.js?v=123';
+import {invitation,readLink,owner} from './connect.js?v=123';
+import {kittenArt} from './kittens.js?v=123';
+import {cameraBox,camera} from './camera.js?v=123';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=123';
+import {adoption,collection,trophy} from './adoption.js?v=123';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=123';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=123';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=123';
+import {restarted,restartForm} from './restart.js?v=123';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=123';
+import {tone,COLORS} from './look.js?v=123';
+import {icons,goalIcons} from './icons.js?v=123';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=122';
-import * as cloud from './cloud.js?v=122';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=123';
+import * as cloud from './cloud.js?v=123';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -70,7 +71,7 @@ function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeou
 function persist(){if(cfg&&ready&&role==='editor')planNotices(s);try{if(cfg)localStorage.setItem(CACHE,JSON.stringify({state:s,revision:rev,dirty,role,...(dirty?{base:pack(base,s)}:{})}));else localStorage.setItem(LOCAL,JSON.stringify(s));return true}catch{toast('No se pudo guardar en este dispositivo.');return false}}
 function changed(){
  if(readOnly())return;
- const won=award(s,key());if(won.length)setTimeout(()=>toast(won.length>1?'¡Ganaste '+won.length+' medallas!':'¡Medalla nueva: '+won[0].name+'!'),900);
+ const won=award(s,key()),paws=won.reduce((n,m)=>n+m.prize,0);if(won.length)setTimeout(()=>toast((won.length>1?'¡'+won.length+' logros nuevos!':'¡Logro nuevo: '+won[0].name+'!')+' +'+paws+' huellitas'),900);
  dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,450)}render()
 }
 // No interrumpe un juego, un formulario ni una nota a medio escribir.
@@ -195,12 +196,14 @@ const lock=()=>readOnly()?' disabled':'';
 const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag+'</p><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</header>';
 const pet=()=>{let p=s.pet||{name:'Tu minino',color:'orange'};let items=Object.values(s.equipped).map(id=>SHOP.find(x=>x.id===id)?.icon||'').join(' ');return '<div class="pet-art '+esc(p.color)+'"><span class="spark one">'+icons.spark+'</span><span class="spark two">'+icons.heart+'</span>'+kittenArt(p.color,s.equipped)+'<span class="pet-items">'+items+'</span>'+trophy(s,key())+'</div>'};
 const progress=(n,d)=>'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(d?Math.round(n/d*100):0)+'"><i style="width:'+(d?Math.min(100,n/d*100):0)+'%"></i></div>';
+// La barra del celular toma el color de fondo de la app, y se recuerda para la próxima apertura.
+function paintBar(){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=$('meta[name=theme-color]');if(m.content!==c)m.content=c;try{localStorage.setItem('catlendar:fondo',s.theme==='dark'?c:'')}catch{}}
 function render(){
  wear(s.pet?.color,apple);
  stale=false;choosePurr(s.purr);document.documentElement.dataset.color=outside?'coral':tone(s);
  if(outside){$('.shell').classList.add('adopting');$('#view').innerHTML=doorway();return}
  if(!ready){$('#view').innerHTML='<p class="empty">Preparando tu espacio…</p>';return}
- document.documentElement.dataset.theme=s.theme==='dark'?'dark':'light';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const gate=!s.pet&&!skippedAdoption&&!readOnly();
+ document.documentElement.dataset.theme=s.theme==='dark'?'dark':'light';paintBar();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const gate=!s.pet&&!skippedAdoption&&!readOnly();
  $('.shell').classList.toggle('adopting',gate);
  if(gate){$('#view').innerHTML=adoption(owner(s));return}
  if(page==='hoy'||page==='minino')if(!readOnly()&&nextLine(s,key()))quiet();
@@ -309,7 +312,7 @@ function stroke(b){
  }
  b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
  if(a==='reload')return location.reload();
  if(a==='phrase'){nextLine(s,key(),true);if(!readOnly())quiet();$('.daily-line p').textContent=lineToday(s,key(),owner(s));return}
  if(a==='install'){if(await install())toast('Catlendar ya está en tu celular');return render()}
@@ -415,12 +418,15 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
   const t=careTask(ensure(s,key()),id);if($('#dialog').open)$('#dialog').close();if(!t)return;if(!t.done)return markTask(t.id,true);
   repeat(s.days[key()],t,uid());changed();return evidencePrompt(t.id,key())
  }
+ if(a==='medals'&&s.pet)return openDialog(medalBook(s,key()));
+ if(a==='item'){const i=SHOP.find(x=>x.id===id);if(i&&s.pet&&available(s,i))openItem(i);return}
  if(a==='market'&&s.pet)return openDialog(market(s,id,lock()));
  if(a==='view-evidence'){const e=findEvidence(id);if(!e)return;openDialog('<h2>'+esc(e.title)+'</h2>'+(e.at?'<p class="muted">'+esc(new Intl.DateTimeFormat('es-CO',{dateStyle:'full',timeStyle:'short'}).format(new Date(e.at)))+'</p>':'')+'<p class="pre">'+esc(e.note)+'</p>'+(e.photo?'<p id="photo-view">Cargando foto…</p>':''));if(e.photo){const data=await getPhoto(id).catch(()=>null),v=$('#photo-view');if(v){if(data)v.innerHTML='<img class="photo" alt="Evidencia" src="'+esc(data)+'">';else v.textContent='No pude mostrar la foto ahora. Revisa tu conexión y vuelve a intentar.'}}return}
- if(a==='buy'){if(s.pet&&buy(s,id)){remember('buy',SHOP.find(x=>x.id===id).name);$('#dialog').close();changed();toast('¡Ya está en tu casita!')}return}
+ if(a==='buy'){if(s.pet&&buy(s,id)){remember('buy',SHOP.find(x=>x.id===id).name);changed();openItem(SHOP.find(x=>x.id===id),true)}return}
  if(a==='equip'){const i=SHOP.find(x=>x.id===id);if(i&&s.owned.includes(id)){if(s.equipped[i.slot]===id)delete s.equipped[i.slot];else s.equipped[i.slot]=id;$('#dialog').close();changed()}return}
  if(a==='retry'){if(!ready)return boot();return upToDate()}
 }
+function openItem(i,fresh=false){openDialog(showcase(s,i,{lock:lock(),esc,fresh}));startShowcase($('.vitrina'),s,i)}
 const remember=(type,what)=>log(ensure(s,key()),uid(),{type,what});
 // Cambia una parte del diseño y redibuja el minino sin mover la pantalla.
 function mixCat(b){
