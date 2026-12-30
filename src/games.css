@@ -148,11 +148,17 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 @media(max-width:480px){dialog:has(.game),dialog:has(.your-turn){padding:15px}.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.stage .kitty,.stage .kitty *,.fly i,.luna,.cat-touch.petted,.puff i,.love i{animation:none!important}.stage *{transition:none!important}.stage .kitty *,.stage .kitty,.bit,.cloud,.duck,.shooting{animation:none!important}.bit,.shooting{display:none}}
 @media(max-width:980px){.room-layout{display:flex;flex-direction:column;gap:16px;align-items:stretch}.house-column{display:contents}.expansion{order:3;margin-top:0}.room-tasks{order:2;margin-top:0}}
-/* Un color para cada espacio */
-html[data-owner=steven]{--accent:#34658f;--peach:#d9e6f2;--bg:#f3f6fa;--line:#d9e1ea}
-html[data-owner=nia]{--accent:#7d4a94;--peach:#eadcf3;--bg:#f8f4fb;--line:#e6dbec}
-html[data-theme=dark][data-owner=steven]{--accent:#9cc7ee;--peach:#2f465c;--bg:#1d2228;--card:#272e36;--line:#3d4955}
-html[data-theme=dark][data-owner=nia]{--accent:#d9b0ee;--peach:#4b3459;--bg:#231e28;--card:#2f2835;--line:#4b3f54}
+/* Colores a elegir en cada espacio */
+html[data-color=azul]{--accent:#34658f;--peach:#d9e6f2;--bg:#f3f6fa;--line:#d9e1ea}
+html[data-color=lila]{--accent:#7d4a94;--peach:#eadcf3;--bg:#f8f4fb;--line:#e6dbec}
+html[data-color=verde]{--accent:#3b6f4c;--peach:#d9ead9;--bg:#f4f8f2;--line:#d8e3d6}
+html[data-color=rosa]{--accent:#a63f6c;--peach:#f7dbe6;--bg:#fcf4f7;--line:#efdae2}
+html[data-color=miel]{--accent:#8a5a10;--peach:#f6e5bd;--bg:#fbf7ec;--line:#eadfc6}
+html[data-theme=dark][data-color=azul]{--accent:#9cc7ee;--peach:#2f465c;--bg:#1d2228;--card:#272e36;--line:#3d4955}
+html[data-theme=dark][data-color=lila]{--accent:#d9b0ee;--peach:#4b3459;--bg:#231e28;--card:#2f2835;--line:#4b3f54}
+html[data-theme=dark][data-color=verde]{--accent:#a3d5ae;--peach:#304a37;--bg:#1c231e;--card:#262f28;--line:#3c4a3f}
+html[data-theme=dark][data-color=rosa]{--accent:#f3a8c5;--peach:#573246;--bg:#271d22;--card:#33272d;--line:#523f48}
+html[data-theme=dark][data-color=miel]{--accent:#ecc474;--peach:#524022;--bg:#24201a;--card:#302a22;--line:#4d4436}
 .hello{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,var(--card),var(--peach) 70%);animation:arrive .4s ease-out;cursor:pointer}
 .hello.bye{opacity:0;transition:opacity .45s}
 .hello-card{text-align:center;padding:24px;position:relative;max-width:92vw}.hello .kitty{width:min(58vw,250px);max-width:none;animation:little-hop .9s .3s ease-out 2}
@@ -166,3 +172,21 @@ html[data-theme=dark][data-owner=nia]{--accent:#d9b0ee;--peach:#4b3459;--bg:#231
 .camera .actions{margin-top:10px}.camera .actions button{flex:1;margin:0;padding:12px}
 .new-dream{margin-bottom:16px}.goal button.step{border:1px solid var(--line);background:var(--card);padding:8px 12px;font-size:13px;margin-top:12px}.empty-dream p{margin-top:8px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.hello *,.hello{animation:none!important}}
+
+#dialog h2:focus{outline:none}
+.evidence-icon:has(img){padding:0;width:64px;height:64px;overflow:hidden;background:var(--peach)}.evidence-icon img{width:100%;height:100%;object-fit:cover;display:block}.evidence-icon img:not([src]){visibility:hidden}
+.cloud-mark{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.looks{margin-bottom:17px;display:grid;gap:14px;justify-items:start}.looks>label{width:100%;max-width:340px}
+.looks fieldset{border:0;padding:0;margin:0;min-width:0}.looks legend{font-size:13px;font-weight:650;padding:0;margin-bottom:9px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px 4px}.swatches label{display:grid;justify-items:center;gap:5px;width:48px;font-size:12px;cursor:pointer;position:relative}
+.swatches input{position:absolute;opacity:0;width:44px;height:44px;margin:0;cursor:pointer}.swatches i{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.swatches input:checked+i{box-shadow:0 0 0 3px var(--ink)}.swatches input:focus-visible+i{outline:3px solid var(--accent);outline-offset:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bar,var(--accent));flex-shrink:0}
+.path-panel ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}.path-panel li{display:flex;gap:11px;align-items:center;font-size:14px}.path-panel li small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.path-panel .dot{width:14px;height:14px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.month>b{font-size:11px;color:var(--muted);padding:4px 0}
+.month button{padding:6px 0;min-height:48px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);border-color:transparent}.month .today{border-color:var(--accent);color:var(--accent)}.month button span{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:30px}.month .dot{width:7px;height:7px}
+.calendar h2::first-letter{text-transform:uppercase}.calendar .muted{margin-bottom:10px}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:12px}.legend span{display:inline-flex;align-items:center;gap:5px}
+.road{margin-top:12px}.goal .road p{margin:0 0 9px;color:var(--ink)}.goal .road .hint{color:var(--accent)}.road>button{border:1px solid var(--line);background:var(--card)}.road button{font-size:13px;padding:8px 12px}.road summary{font-size:13px;padding:11px 0 4px;cursor:pointer}
+.road ol{margin:4px 0 0;padding-left:20px;display:grid;gap:9px;font-size:13px}.road li.done b{text-decoration:line-through;color:var(--muted)}.road li.now b{color:var(--accent)}.road li small{margin-top:2px;line-height:1.45}.road li button{margin-left:8px;padding:3px 8px;font-size:11px}
+.stage-edit{border:1px solid var(--line);border-radius:14px;padding:10px 12px}.stage-edit summary{font-size:14px;cursor:pointer}.stage-edit label{display:block;margin-top:10px}
+.week-sum{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.week-sum li{display:flex;justify-content:space-between;gap:10px}

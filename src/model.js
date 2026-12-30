@@ -1,4 +1,5 @@
-import {icons} from './icons.js?v=090';
+import {icons} from './icons.js?v=100';
+import {steps,prepare} from './path.js?v=100';
 export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
@@ -19,34 +20,27 @@ const t=(id,goal,title,minutes,period)=>({id,goal,title,minutes,period});
 export const BASE=[
 t('agua','salud','Tomar agua y preparar una comida variada',5,'Mañana'),
 t('piel','piel','Cuidado suave de la piel y protector solar',3,'Mañana'),
-t('ingles','lenguas','Practicar inglés (escuchar, hablar o leer)',10,'Mañana'),
 t('pausa','equilibrio','Pausa de bienestar: respirar, caminar o escribir',5,'Noche'),
 t('amor','pareja','Un gesto de cariño o conversación tranquila',5,'Noche')
 ];
-export const ROT=[
-[t('uni','universidad','Avanzar en una prioridad académica',25,'Tarde'),t('fr','lenguas','Practicar francés',10,'Tarde'),t('gym','actividad','Entrenar fuerza o adaptar según energía',25,'Tarde')],
-[t('estilo','empleo','Crear una idea de styling o espacio para el portafolio',20,'Tarde'),t('pt','lenguas','Practicar portugués',10,'Tarde'),t('marca','marcas','Definir una microentrega del proyecto de marcas',20,'Tarde')],
-[t('uni2','universidad','Repasar apuntes o colaborar con el equipo',25,'Tarde'),t('it','lenguas','Practicar italiano',10,'Tarde'),t('run','actividad','Caminar o correr a ritmo cómodo',25,'Tarde')],
-[t('visa','visa','Consultar un requisito oficial o revisar un documento',15,'Tarde'),t('fr2','lenguas','Practicar francés',10,'Tarde'),t('marca2','marcas','Avanzar en un prototipo o métrica del proyecto',20,'Tarde')],
-[t('trabajo','empleo','Actualizar portafolio o explorar una oportunidad',20,'Tarde'),t('pt2','lenguas','Practicar portugués',10,'Tarde'),t('gym2','actividad','Entrenar o elegir una sesión de movilidad',25,'Tarde')],
-[t('ahorro','casa','Revisar presupuesto y registrar ahorro si es posible',15,'Tarde'),t('carro','carro','Revisar una opción o costo del carro soñado',10,'Tarde'),t('it2','lenguas','Practicar italiano',10,'Tarde')],
-[t('viaje','viajes','Explorar un destino o voluntariado responsable',15,'Tarde'),t('plan','universidad','Planear la semana y una prioridad académica',10,'Tarde'),t('descanso','actividad','Descanso activo o paseo tranquilo',10,'Tarde')]
-];
-export {SHOP,buy} from './treasures.js?v=090';
+export {SHOP,buy} from './treasures.js?v=100';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
 export const weekStart=k=>shift(k,-((fromKey(k).getDay()+6)%7));
 export const uid=()=>crypto.randomUUID();
 // Las metas sugeridas son las de Angie; los demás espacios empiezan en blanco.
-export const fresh=(owner='Angie')=>({version:2,owner,pet:null,goals:owner==='Angie'?GOALS.map(g=>({...g})):[],days:{},coins:0,xp:0,owned:[],equipped:{},theme:'light',custom:[],disabled:[],created:key()});
+export function fresh(owner){
+ const s={version:2,owner:owner||'Angie',pet:null,goals:[],days:{},coins:0,xp:0,owned:[],equipped:{},theme:'light',custom:[],disabled:[],created:key()};
+ prepare(s);return s;
+}
 export function plan(state,k){
  const day=state.days[k];if(day)return day;
  const active=g=>g==='personal'||state.goals.some(x=>x.id===g&&x.active!==false);
  const weekday=fromKey(k).getDay();
  const routines=(state.routines||[]).filter(r=>!r.paused&&r.start<=k&&r.weekdays.includes(weekday))
   .flatMap(r=>r.steps.map((title,i)=>({id:i?r.id+'-'+i:r.id,routine:r.id,group:r.multi?r.title:'',title,period:r.period,minutes:r.minutes,goal:r.goal})));
- const tasks=[...BASE,...ROT[(fromKey(k).getDay()+6)%7],...routines,...state.custom.filter(x=>!x.paused&&(x.daily||x.weekdays?.includes(weekday)))].filter(x=>active(x.goal)&&!state.disabled.includes(x.id)).map(x=>({...x,done:false,rewarded:false,skipped:false}));
+ const tasks=[...BASE,...steps(state,k),...routines,...state.custom.filter(x=>!x.paused&&(x.daily||x.weekdays?.includes(weekday)))].filter(x=>active(x.goal)&&!state.disabled.includes(x.id)).map(x=>({...x,done:false,rewarded:false,skipped:false}));
  return {tasks,notes:'',mood:'',evidence:[]};
 }
 export function ensure(state,k){return state.days[k]??=plan(state,k)}

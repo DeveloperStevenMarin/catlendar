@@ -1,7 +1,7 @@
 // Une los cambios de dos dispositivos a partir de la última versión que ambos conocían.
-import {SHOP} from './treasures.js?v=090';
-import {SONGS} from './songs.js?v=090';
-import {rewards} from './expansion.js?v=090';
+import {SHOP} from './treasures.js?v=100';
+import {SONGS} from './songs.js?v=100';
+import {rewards} from './expansion.js?v=100';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 // La base de datos puede cambiar el orden de las claves.
 export const stable=x=>Array.isArray(x)?'['+x.map(v=>v===undefined?'null':stable(v)).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join()+'}':JSON.stringify(x)??'undefined';
@@ -47,6 +47,10 @@ export function merge(base,mine,theirs){
  for(const h of mine.habits||[])for(const [k,l] of Object.entries(h.logs)){
   const find=x=>x?.habits?.find(y=>y.id===h.id)?.logs[k]?.rewarded;
   if(l.rewarded&&find(theirs)&&!find(old))s.coins-=3;
+ }
+ for(const g of mine.goals)for(const e of g.stages||[]){
+  const find=x=>x?.goals?.find(y=>y.id===g.id)?.stages?.find(y=>y.id===e.id)?.rewarded;
+  if(e.rewarded&&find(theirs)&&!find(old))s.coins-=10;
  }
  const twice=(list,items)=>{for(const id of mine[list]||[])if(theirs[list]?.includes(id)&&!old[list]?.includes(id))s.coins+=items.find(x=>x.id===id)?.cost||0};
  twice('owned',SHOP);twice('records',SONGS);

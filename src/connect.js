@@ -15,4 +15,4 @@ export function invitation(){
  return {...project,...link};
 }
 // Los espacios creados antes de tener nombre son de Angie.
-export const owner=s=>clean(s.owner)||'Angie';
+export const owner=s=>clean(s.nick)||clean(s.owner)||'Angie';

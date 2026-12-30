@@ -1,5 +1,5 @@
 // Los cuidados se gastan con el tiempo. Son señales para notar, nunca castigos: se van al repetir cada cuidado.
-import {bedtime} from './play.js?v=090';
+import {bedtime} from './play.js?v=100';
 // Minutos que dura cada cuidado. Dormir es una vez por noche.
 export const LASTS={pet:30,drink:45,play:60,eat:90,brush:120,walk:150,bath:180};
 export const RHYTHMS={calm:['Tranquilo',2],normal:['Normal',1],lively:['Juguetón',.5]};

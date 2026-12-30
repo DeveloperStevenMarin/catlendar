@@ -1,10 +1,10 @@
-import {icons} from './icons.js?v=090';
-import {kittenArt} from './kittens.js?v=090';
-import {care,careTask} from './treasures.js?v=090';
-import {toys} from './careicons.js?v=090';
-import {games} from './games.js?v=090';
-import {log} from './diary.js?v=090';
-import {ensure,key} from './model.js?v=090';
+import {icons} from './icons.js?v=100';
+import {kittenArt} from './kittens.js?v=100';
+import {care,careTask} from './treasures.js?v=100';
+import {toys} from './careicons.js?v=100';
+import {games} from './games.js?v=100';
+import {log} from './diary.js?v=100';
+import {ensure,key} from './model.js?v=100';
 export const bedtime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s.bedtime)?s.bedtime:'22:30';
 let caredAt=0;
 export const justCared=(now=Date.now())=>now-caredAt<20000;

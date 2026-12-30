@@ -1,7 +1,10 @@
-import {bedtime} from './play.js?v=090';
-import {RHYTHMS} from './needs.js?v=090';
-import {icons} from './icons.js?v=090';
-import {key,shift,uid,BASE,ROT,plan} from './model.js?v=090';
+import {bedtime} from './play.js?v=100';
+import {RHYTHMS} from './needs.js?v=100';
+import {looks} from './look.js?v=100';
+import {lines,refreshToday} from './path.js?v=100';
+import {owner} from './connect.js?v=100';
+import {icons} from './icons.js?v=100';
+import {key,shift,uid,BASE,plan} from './model.js?v=100';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
@@ -13,15 +16,15 @@ export function settings(s,lock){
  <h3>${esc(t.title)}</h3><small>${esc(t.period)} · ${t.minutes} min por paso · ${t.daily?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ')}</small>
  ${t.steps.length>1?'<ol>'+t.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}
  <div class="controls">${button('edit-plan','Editar',t.id,lock)}${button('toggle-plan',t.paused?'Reactivar':'Pausar',t.id,lock)}${button('remove-plan','Eliminar',t.id,lock)}</div></article>`).join('');
- return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar rutina</h1>
- ${button('theme',s.theme==='dark'?icons.spark+' Tema claro':icons.moon+' Tema oscuro')}</header>
+ return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar mi espacio</h1></header>
+ ${looks(s,esc(owner(s)),lock)}
  <section class="panel sleep-time"><label>Mi hora de dormir<input type="time" id="bedtime" value="${bedtime(s)}" ${lock}></label><p>Tu minino te lo recordará aquí media hora antes, mientras tengas la app abierta.</p>
  <label>Ritmo del minino<select id="rhythm" ${lock}>${Object.entries(RHYTHMS).map(([k,[name]])=>`<option value="${k}" ${k===(s.rhythm||'normal')?'selected':''}>${name}</option>`).join('')}</select></label><p>Cada cuánto vuelve a pedir cuidados. En Normal pide mimos cada 30 minutos, agua cada 45 y cepillo cada 2 horas.</p></section>
  <section class="panel area-panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
  <div class="actions">${button('new-micro','Crear microtarea','',lock)}${button('new-plan','Crear rutina','',lock)}</div>
  <div class="goal-grid">${groups}</div></section>
- ${[...BASE,...ROT.flat()].some(t=>s.goals.some(g=>g.id===t.goal))?`<section class="panel area-panel"><h2>Rutina sugerida</h2><p>Elige qué misiones quieres recibir cada día.</p>
- ${[BASE,...ROT].map(x=>x.filter(t=>s.goals.some(g=>g.id===t.goal))).map((tasks,i)=>!tasks.length?'':`<details><summary>${['Todos los días','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]}</summary>${tasks.map(t=>`<label class="line"><input type="checkbox" data-base="${t.id}" ${s.disabled.includes(t.id)?'':'checked'} ${lock}>${esc(t.title)} · ${t.minutes} min</label>`).join('')}</details>`).join('')}</section>`:''}`;
+ ${BASE.some(t=>s.goals.some(g=>g.id===t.goal))?`<section class="panel area-panel"><h2>Cuidados de todos los días</h2><p>Elige cuáles quieres recibir. Los pasos de tus sueños se cambian en Mis sueños.</p>
+ ${BASE.filter(t=>s.goals.some(g=>g.id===t.goal)).map(t=>`<label class="line"><input type="checkbox" data-base="${t.id}" ${s.disabled.includes(t.id)?'':'checked'} ${lock}>${esc(t.title)} · ${t.minutes} min</label>`).join('')}</section>`:''}`;
 }
 export function planFields(s,id,multi,goal){
  const t=steps(s).find(t=>t.id===id);
@@ -96,17 +99,19 @@ export function goalFields(areas){
  return `<label>¿Qué sueñas lograr?<input name="title" required maxlength="120" placeholder="Correr mi primera carrera"></label>
  <label>¿Por qué es importante para ti?<textarea name="description" maxlength="500"></textarea></label>
  <label>Área<select name="area">${areas.map(a=>`<option value="${a[0]}">${a[2]}</option>`).join('')}</select></label>
- <label>Primeros pasos, uno por línea<textarea name="steps" maxlength="600" placeholder="Caminar 15 minutos&#10;Estirar antes de dormir"></textarea></label>
+ <label>Etapas del camino, una por línea (opcional)<textarea name="stages" maxlength="900" placeholder="Correr 1 km&#10;Correr 3 km&#10;Mi primera carrera"></textarea></label>
+ <p>Con etapas, la app te propondrá un paso de esta meta en Mi día.</p>
+ <label>Hábitos fijos, uno por línea (opcional)<textarea name="steps" maxlength="600" placeholder="Caminar 15 minutos&#10;Estirar antes de dormir"></textarea></label>
  <div class="pair"><label>Momento<select name="period">${periods.map(p=>`<option>${p}</option>`).join('')}</select></label>
  <label>Minutos por paso<input type="number" required min="1" max="120" name="minutes" value="10"></label></div>
  <fieldset><legend>Repetir los días</legend><div class="days">${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="weekday" value="${i}" checked>${weekdays[i]}</label>`).join('')}</div></fieldset>`;
 }
 export function saveGoal(s,fd){
- const get=k=>String(fd.get(k)||'').trim(),title=get('title'),list=get('steps').split('\n').map(x=>x.trim()).filter(Boolean),days=fd.getAll('weekday').map(Number);
+ const get=k=>String(fd.get(k)||'').trim(),title=get('title'),list=lines(get('steps'),5,'pasos'),stages=lines(get('stages'),10,'etapas'),days=fd.getAll('weekday').map(Number);
  if(!title||title.length>120)throw Error('Escribe una meta de hasta 120 caracteres.');
- if(list.length>5||list.some(x=>x.length>100))throw Error('Escribe hasta 5 pasos de 100 caracteres.');
  if(list.length&&!days.length)throw Error('Elige al menos un día para tus pasos.');
- const id=uid();s.goals.push({id,area:get('area'),title,description:get('description')});
+ const id=uid();s.goals.push({id,area:get('area'),title,description:get('description'),...(stages.length?{stages:stages.map(title=>({id:uid(),title,steps:[]}))}:{})});
+ if(stages.length&&s.focus&&s.focus.length<3)s.focus.push(id);
  const ids=list.map(step=>{const r={id:uid(),title:step,multi:false,steps:[step],goal:id,period:get('period'),minutes:Math.min(120,Math.max(1,Number(get('minutes'))||10)),weekdays:days,paused:false,start:key()};(s.routines??=[]).push(r);return r.id});
- updateToday(s,ids);return id;
+ updateToday(s,ids);refreshToday(s);return id;
 }
