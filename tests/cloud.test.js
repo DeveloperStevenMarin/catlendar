@@ -30,8 +30,8 @@ test('La misma tarea, hábito o compra en ambos lados se cuenta una vez',()=>{
 });
 test('Quitar algo en un dispositivo no lo revive el otro',()=>{
  const base=start();saveMood(base,today,'Bien');base.owned=['bow'];base.equipped={accessory:'bow'};base.disabled=['agua'];
- const a=copy(base),b=copy(base);a.days[today].moods=[];delete a.equipped.accessory;a.disabled=[];b.days[today].notes='hola';
- const s=merge(base,a,b);assert.equal(s.days[today].moods.length,0);assert.deepEqual(s.equipped,{});assert.deepEqual(s.disabled,[]);assert.equal(s.days[today].notes,'hola');
+ const a=copy(base),b=copy(base);a.days[today].moods=[];delete a.equipped.accessory;a.disabled=[];a.cared={pet:'2026-12-30T10:00:00Z'};b.cared={pet:'2026-12-30T11:00:00Z'};b.days[today].notes='hola';
+ const s=merge(base,a,b);assert.equal(s.days[today].moods.length,0);assert.deepEqual(s.equipped,{});assert.deepEqual(s.disabled,[]);assert.equal(s.cared.pet,'2026-12-30T11:00:00Z');assert.equal(s.days[today].notes,'hola');
 });
 test('La copia base compacta se recupera igual y el orden de las claves no importa',()=>{
  const base=start();for(let i=1;i<9;i++)ensure(base,shift(today,-i));const s=copy(base);complete(s,today,s.days[today].tasks[0].id,true);ensure(s,shift(today,1));
@@ -52,4 +52,18 @@ test('Recuerdos muestra todo lo registrado, incluso días solo con hábitos',()=
  for(const x of [d.tasks[1].title,'Genial','&lt;b>gracias','Bañar','2 veces · 9 burbujas','Lacito rosa','Redes'])assert(html.includes(x),x);
  assert(show(shift(k,-3)).includes('día difícil'));assert(!/undefined|NaN/.test(html));assert.equal(totals(s)[1][1],1);
  for(const kind of Object.keys(care)){assert(games[kind]);assert(!playground(s,kind).includes('undefined'))}
+});
+import {readLink,owner} from '../src/connect.js';import {saveGoal} from '../src/practice.js';import {plan} from '../src/model.js';import {phrase,messages} from '../src/lines.js';
+test('Cada enlace dice de quién es y no acepta nombres peligrosos',()=>{
+ const k='a1'.repeat(32);assert.deepEqual(readLink('#angie/'+k),{token:k,name:'Angie'});assert.deepEqual(readLink('#acceso='+k),{token:k,name:''});
+ assert.equal(readLink('#angie/'+k.slice(1)),null);assert.equal(readLink('#'),null);assert(!/[<>"&]/.test(readLink('#%3Cimg%20src%22%3E/'+k).name));
+ assert.equal(owner({}),'Angie');assert.equal(owner({owner:'<b>Nia</b>'}).includes('<'),false);
+});
+test('Un espacio nuevo empieza sin metas y crea las suyas con pasos diarios',()=>{
+ const s=fresh('Nia'),k=key();assert.equal(s.goals.length,0);assert.equal(plan(s,k).tasks.length,0);assert.equal(fresh().goals.length,13);
+ const fd=new FormData();for(const [a,b] of Object.entries({title:'Correr 5 km',area:'bienestar',steps:'Caminar\nEstirar',minutes:10,period:'Mañana'}))fd.set(a,b);
+ assert.throws(()=>saveGoal(s,fd));for(let i=0;i<7;i++)fd.append('weekday',i);ensure(s,k);saveGoal(s,fd);
+ assert.equal(s.goals.length,1);assert.equal(s.days[k].tasks.length,2);assert.equal(plan(s,shift(k,1)).tasks.length,2);assert(valid(s));
+ for(let i=0;i<messages.length;i++)assert(!/Angie|Steven/.test(phrase(k,i,'Nia')));
+ const joined=merge(null,fresh('Nia'),start());assert.equal(joined.pet.name,'Lulú');
 });

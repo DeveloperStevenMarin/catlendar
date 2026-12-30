@@ -15,7 +15,11 @@ GitHub Pages, rama main y raíz (/), o GitHub Actions si se configura como fuent
 
 ## Accesos privados
 
-La apertura inicial usa un enlace personal con el fragmento `#acceso=<llave>`. Cada navegador recuerda su rol. El sitio sin enlace ni conexión previa funciona localmente. La primera conexión de edición puede inicializar un espacio vacío con el historial del mismo navegador. Si ya hay datos compartidos, la app pregunta si se unen los locales. Sin enlace, una tarjeta en Mi día, Rutina y Recuerdos permite pegarlo.
+Hay un espacio por persona y cada uno se abre con su enlace, `#nombre/<llave>`. El navegador lo recuerda. Sin enlace, la página publicada solo muestra una portada; en localhost se puede probar sin nube. Los enlaces anteriores con `#acceso=<llave>` siguen funcionando. Cada espacio guarda su copia local por separado. Si hay avances hechos sin enlace, la app pregunta antes de unirlos.
+
+`supabase/enlaces.sql` crea los espacios que falten y muestra sus enlaces en el SQL Editor. Las llaves nunca se guardan en el repositorio. Los espacios nuevos empiezan sin metas y cada persona crea las suyas en Mis sueños.
+
+Las evidencias se toman con la cámara dentro de la app (`src/camera.js`), sin opción de galería.
 
 Cuando dos dispositivos guardan a la vez, `src/merge.js` une los cambios a partir de la última versión común: conserva tareas, ánimos, notas y evidencias de ambos y cuenta una sola vez las huellitas repetidas. Sin conexión los cambios quedan en el dispositivo y se suben al volver. Si los datos locales se dañan, se aparta una copia (`catlendar:v2:copia-…`) antes de escribir.
 
@@ -41,7 +45,7 @@ El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción c
 
 ## Señales, sonidos y música
 
-El minino muestra lo que le falta en el día según la hora: sed, hambre, sueño, pelitos despeinados o manchitas. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
+Los cuidados se gastan con el tiempo y se repiten: mimos cada 30 minutos, agua 45, juego 60, comida 90, cepillo 120, paseo 150 y baño 180. Dormir es una vez por noche. El ritmo se cambia en Rutina. Las huellitas de cada tarea personal siguen siendo una vez por día. El minino muestra lo que le falta: sed, hambre, sueño, pelitos despeinados o manchitas. Cada señal se quita con su cuidado y ninguna descuenta huellitas (`src/needs.js`).
 
 Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz, a veces con ronroneo, desde seis. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
 

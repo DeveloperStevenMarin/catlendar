@@ -49,7 +49,7 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 .walk .print{width:32px}.walk .puddle{width:66px;z-index:1}
 /* Ovillo */
 .stage.play{background:radial-gradient(circle at 50% 120%,#f2c28c 45%,#ffe9cf 46%)}
-.play .actor{width:30%;max-width:130px;transition:transform .2s cubic-bezier(.2,.9,.4,1.2)}
+.play .actor{width:30%;max-width:130px;}
 .stage>.ball{width:54px;height:54px;z-index:3}.ball svg{display:block;width:100%}
 .play .trail{inset:0;pointer-events:none}.trail svg{width:100%;height:100%}.trail polyline{fill:none;stroke:#f392ac;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 /* Pescaditos */
@@ -75,6 +75,54 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 .stage>.luna{right:5%;top:6%;width:62px;height:62px;opacity:.28;transition:opacity .6s}.luna .icon{width:100%;height:100%}.stage>.luna.ready{opacity:1;animation:call 1.1s ease-in-out infinite alternate}
 @keyframes call{to{transform:scale(1.16);filter:drop-shadow(0 0 9px #ffe69a)}}
 .stage.happy.sleep .actor .kitty{animation:none}
+/* Movimientos del minino */
+.actor .head,.actor .foot,.actor .tail{transform-box:fill-box}
+.actor .head{transform-origin:50% 88%;transition:rotate .35s ease-out,translate .2s;rotate:var(--lean,0deg)}
+.actor .eyes{translate:var(--ex,0) var(--ey,0);transition:translate .12s}
+.actor .foot{transform-origin:50% 100%;transition:transform .12s}
+.actor .two{display:none}.actor.alt .one{display:none}.actor.alt .two{display:block}
+.walk .leap .foot.left{transform:translate(-13px,-5px) rotate(-30deg)}.walk .leap .foot.right{transform:translate(13px,-5px) rotate(30deg)}
+.crouch .foot.left{transform:translateX(-9px)}.crouch .foot.right{transform:translateX(9px)}
+.crouch .tail{animation:wag .12s linear infinite alternate}.crouch .head{translate:0 9px}.leap .head{translate:0 -5px}
+.run .foot.left{animation:trot .26s ease-in-out infinite}.run .foot.right{animation:trot .26s ease-in-out -.13s infinite}.run .tail{animation:wag .3s ease-in-out infinite alternate}
+.shake .kitty{animation:shiver .12s linear 5!important}.hop .kitty{animation:little-hop .42s ease-out!important}.spin .kitty{animation:flip .42s ease-out!important}
+.munch .head{animation:chew .19s ease-in-out 2}.sip .head{animation:lap .22s ease-in-out infinite}
+.purring .kitty{animation:purring .09s linear infinite alternate!important}.purring .tail{animation:sway 1.1s ease-in-out infinite}
+.pat-left .foot.left,.pat-left .head{animation:pat-l .3s ease-out}.pat-right .foot.right,.pat-right .head{animation:pat-r .3s ease-out}
+.fluffy .kitty{animation:fluffy .9s cubic-bezier(.3,1.5,.5,1)!important}
+/* Al saltar estira las dos patas hacia el ovillo */
+.play .alt .foot{transform:translateY(5px) scaleY(.8)}.arms>g{transform-box:fill-box;transform-origin:50% 100%}
+.leap .arms>g{animation:reach .27s ease-out both}.fall .arm-0{animation:swat-l .3s ease-out}.fall .arm-1{animation:swat-r .3s ease-out}
+@keyframes reach{from{transform:scaleY(.25)}to{transform:scaleY(1.45)}}
+@keyframes swat-l{30%{transform:rotate(38deg) scaleY(1.45)}}@keyframes swat-r{30%{transform:rotate(-38deg) scaleY(1.45)}}
+@keyframes trot{50%{transform:translate(4px,-15px) rotate(-14deg)}}
+@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
+@keyframes shiver{25%{transform:translateX(-7px) rotate(-6deg)}75%{transform:translateX(7px) rotate(6deg)}}
+@keyframes little-hop{40%{transform:translateY(-15%) scale(.94,1.08)}78%{transform:scale(1.08,.9)}}
+@keyframes flip{to{transform:rotate(360deg)}}
+@keyframes chew{50%{transform:translateY(7px) scale(1.05,.93)}}
+@keyframes lap{50%{transform:translateY(9px) rotate(5deg)}}
+@keyframes purring{from{transform:translateX(-.7px)}to{transform:translateX(.7px)}}
+@keyframes pat-l{45%{transform:translate(-9px,-15px) rotate(-9deg)}}
+@keyframes pat-r{45%{transform:translate(9px,-15px) rotate(9deg)}}
+@keyframes fluffy{35%{transform:scale(1.17)}60%{transform:scale(.96)}}
+.bit{width:9px;height:9px;margin:-4px;border-radius:50%;pointer-events:none;z-index:5;animation:scatter .7s ease-out both}
+.bit.dust{background:#fffaf0c9;width:13px;height:13px}.bit.drop-bit{background:#74c4ea;border:1px solid #fff;border-radius:50% 50% 50% 12%}
+.bit.hair{background:#e3a071;height:4px;width:15px}.bit.thread{background:#f392ac;height:4px;width:17px}.bit.crumb{background:#6fb2d1}
+.bit.star{background:#ffd451;width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@keyframes scatter{0%{transform:translate(0,0) scale(.4)}55%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 22px)) rotate(200deg) scale(.7);opacity:0}}
+.stage .shadow{left:0;top:0;height:12px;border-radius:50%;background:#5b3a2a2e;z-index:0;pointer-events:none}
+.walk .cloud{left:0;top:14%;width:74px;height:22px;border-radius:20px;background:#fffc;box-shadow:18px -11px 0 -2px #fffc,38px -4px 0 -4px #fffc;animation:drift 19s linear infinite}.walk .cloud.far{top:30%;scale:.65;animation-duration:31s;animation-delay:-14s}
+@keyframes drift{from{transform:translateX(460px)}to{transform:translateX(-130px)}}
+.bath .duck{width:44px;right:17%;top:58%;z-index:2;animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px) rotate(9deg)}}
+.eat .worn{z-index:4}
+.puff.zzz{color:#e6e9ff}.puff.zzz i{font-size:25px;animation-duration:1.1s}
+.sleep .shooting{left:8%;top:12%;width:90px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff);animation:shoot 1s ease-in both}@keyframes shoot{from{transform:rotate(18deg) translateX(-60px);opacity:0}30%{opacity:1}to{transform:rotate(18deg) translateX(300px);opacity:0}}
+/* Energía de los cuidados */
+.care-controls .energy{display:block;width:72%;height:5px;margin-top:auto;border-radius:5px;background:linear-gradient(90deg,#62a583 calc(var(--full)*100%),var(--line) 0)}
+.care-controls button{padding-bottom:9px}
+.hero .pet-note{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;background:var(--card);border-radius:4px 16px 16px 16px;padding:9px 12px}
+.sleep-time select{width:auto}
 /* Ahora te toca a ti */
 .your-turn{text-align:center;padding:4px 0 8px}.your-turn .tiny{width:170px;margin:0 auto 10px}.your-turn .pill{display:inline-block;margin-bottom:12px}
 .your-turn h2{margin-bottom:8px}.done-task{color:#3d7a5f;font-weight:700}html[data-theme=dark] .done-task{color:#a4d8bd}
@@ -93,11 +141,28 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 #cloud-state{font-size:13px;color:#3d7a5f;font-weight:700;margin-bottom:12px}#cloud-state:empty{display:none}#cloud-state.waiting{color:var(--accent)}html[data-theme=dark] #cloud-state:not(.waiting){color:#a4d8bd}
 #sync:empty{display:none}
 .totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:17px}.totals article{padding:13px 6px;text-align:center;border:1px solid var(--line);border-radius:17px;background:var(--card)}.totals strong{display:block;font-size:24px}.totals span{font-size:12px;color:var(--muted)}
-.connect{margin:17px 0}.connect h2 .icon{color:var(--accent)}.connect form{display:grid;gap:10px;margin-top:12px}.connect button{justify-self:start}
 .timeline blockquote{margin:9px 0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--bg);border-radius:0 13px 13px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
 .timeline summary{font-size:14px;padding:10px 0 6px}
 .memory-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.memory-list li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}.memory-list li>span:not(.sample){flex:1;min-width:0}.memory-list small{display:block;font-size:12px;color:var(--muted)}.memory-list time{font-size:12px;color:var(--muted);white-space:nowrap}
 .memory-list li>.icon,.memory-list li>.sample{width:21px;height:21px;flex-shrink:0;color:var(--accent)}
 @media(max-width:480px){dialog:has(.game),dialog:has(.your-turn){padding:15px}.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start}}
-@media(prefers-reduced-motion:reduce){.stage .kitty,.stage .kitty *,.fly i,.luna,.cat-touch.petted,.puff i,.love i{animation:none!important}.stage *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.stage .kitty,.stage .kitty *,.fly i,.luna,.cat-touch.petted,.puff i,.love i{animation:none!important}.stage *{transition:none!important}.stage .kitty *,.stage .kitty,.bit,.cloud,.duck,.shooting{animation:none!important}.bit,.shooting{display:none}}
 @media(max-width:980px){.room-layout{display:flex;flex-direction:column;gap:16px;align-items:stretch}.house-column{display:contents}.expansion{order:3;margin-top:0}.room-tasks{order:2;margin-top:0}}
+/* Un color para cada espacio */
+html[data-owner=steven]{--accent:#34658f;--peach:#d9e6f2;--bg:#f3f6fa;--line:#d9e1ea}
+html[data-owner=nia]{--accent:#7d4a94;--peach:#eadcf3;--bg:#f8f4fb;--line:#e6dbec}
+html[data-theme=dark][data-owner=steven]{--accent:#9cc7ee;--peach:#2f465c;--bg:#1d2228;--card:#272e36;--line:#3d4955}
+html[data-theme=dark][data-owner=nia]{--accent:#d9b0ee;--peach:#4b3459;--bg:#231e28;--card:#2f2835;--line:#4b3f54}
+.hello{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,var(--card),var(--peach) 70%);animation:arrive .4s ease-out;cursor:pointer}
+.hello.bye{opacity:0;transition:opacity .45s}
+.hello-card{text-align:center;padding:24px;position:relative;max-width:92vw}.hello .kitty{width:min(58vw,250px);max-width:none;animation:little-hop .9s .3s ease-out 2}
+.hello p{margin-top:18px;color:var(--accent);font-weight:700}.hello h1{font-size:clamp(34px,9vw,56px);margin-top:6px}
+.hello i{position:absolute;width:20px;height:20px;background:var(--accent);opacity:.5;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 1.1s ease-in-out infinite alternate}
+.hello i:nth-child(1){left:6%;top:18%}.hello i:nth-child(2){right:5%;top:10%;width:30px;height:30px;animation-delay:-.5s}.hello i:nth-child(3){right:12%;top:52%;width:14px;height:14px;animation-delay:-.8s}
+@keyframes arrive{from{opacity:0}}@keyframes twinkle{from{transform:scale(.4) rotate(0)}to{transform:scale(1.1) rotate(45deg)}}
+.doorway{max-width:470px;margin:8vh auto 0;text-align:center}.doorway .kitty{width:210px;margin-bottom:22px}.doorway h1{margin:8px 0 14px}.doorway>p:not(.eyebrow){line-height:1.6}.doorway button{margin-top:24px}
+.lens{aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--peach);color:var(--accent);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:0 14px}
+.lens .icon{width:44px;height:44px}.lens video,.lens img{width:100%;height:100%;object-fit:contain;background:#1c1719}.lens:has(video),.lens:has(img){padding:0;display:block}.lens .mirror{transform:scaleX(-1)}
+.camera .actions{margin-top:10px}.camera .actions button{flex:1;margin:0;padding:12px}
+.new-dream{margin-bottom:16px}.goal button.step{border:1px solid var(--line);background:var(--card);padding:8px 12px;font-size:13px;margin-top:12px}.empty-dream p{margin-top:8px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.hello *,.hello{animation:none!important}}

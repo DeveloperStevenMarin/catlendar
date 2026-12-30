@@ -1,4 +1,4 @@
-import {icons} from './icons.js?v=080';
+import {icons} from './icons.js?v=090';
 export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
@@ -32,16 +32,17 @@ export const ROT=[
 [t('ahorro','casa','Revisar presupuesto y registrar ahorro si es posible',15,'Tarde'),t('carro','carro','Revisar una opción o costo del carro soñado',10,'Tarde'),t('it2','lenguas','Practicar italiano',10,'Tarde')],
 [t('viaje','viajes','Explorar un destino o voluntariado responsable',15,'Tarde'),t('plan','universidad','Planear la semana y una prioridad académica',10,'Tarde'),t('descanso','actividad','Descanso activo o paseo tranquilo',10,'Tarde')]
 ];
-export {SHOP,buy} from './treasures.js?v=080';
+export {SHOP,buy} from './treasures.js?v=090';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
 export const weekStart=k=>shift(k,-((fromKey(k).getDay()+6)%7));
 export const uid=()=>crypto.randomUUID();
-export const fresh=()=>({version:2,pet:null,goals:GOALS.map(g=>({...g})),days:{},coins:0,xp:0,owned:[],equipped:{},theme:'light',custom:[],disabled:[],created:key()});
+// Las metas sugeridas son las de Angie; los demás espacios empiezan en blanco.
+export const fresh=(owner='Angie')=>({version:2,owner,pet:null,goals:owner==='Angie'?GOALS.map(g=>({...g})):[],days:{},coins:0,xp:0,owned:[],equipped:{},theme:'light',custom:[],disabled:[],created:key()});
 export function plan(state,k){
  const day=state.days[k];if(day)return day;
- const active=g=>state.goals.some(x=>x.id===g&&x.active!==false);
+ const active=g=>g==='personal'||state.goals.some(x=>x.id===g&&x.active!==false);
  const weekday=fromKey(k).getDay();
  const routines=(state.routines||[]).filter(r=>!r.paused&&r.start<=k&&r.weekdays.includes(weekday))
   .flatMap(r=>r.steps.map((title,i)=>({id:i?r.id+'-'+i:r.id,routine:r.id,group:r.multi?r.title:'',title,period:r.period,minutes:r.minutes,goal:r.goal})));

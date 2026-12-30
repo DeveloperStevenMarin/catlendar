@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {exi
 import {fresh,ensure,key,shift,counts,valid} from '../src/model.js';
 import {VOICES,voice,draw} from '../src/sounds.js';
 import {SONGS,score,buySong,hasSong,chord,midi} from '../src/music.js';
-import {needs,NEEDS,look} from '../src/needs.js';import {care} from '../src/treasures.js';
+import {needs,NEEDS,look,lasts,energy,wait} from '../src/needs.js';import {care} from '../src/treasures.js';
 import {saveMood,removeMood,moods,moodList,MOOD_TASK} from '../src/moods.js';
 import {room} from '../src/room.js';import {kittenArt} from '../src/kittens.js';import {records} from '../src/turntable.js';
 const at=(h,m=0)=>new Date(2026,11,30,h,m);
@@ -30,11 +30,18 @@ test('Los discos se canjean una vez y respetan el saldo',()=>{
 });
 test('El minino muestra lo que le falta y se le pasa con cada cuidado',()=>{
  const s=fresh();s.pet={name:'Isis',color:'orange'};s.bedtime='22:30';const d=ensure(s,key());
- assert.deepEqual(needs(s,d,at(5,30)),[]);
- assert.deepEqual(needs(s,d,at(9)),['thirsty','messy']);assert.deepEqual(needs(s,d,at(12)),['hungry','thirsty','messy']);
- assert(!needs(s,d,at(20,59)).includes('tired'));assert.equal(needs(s,d,at(21))[0],'tired');assert.equal(needs(s,d,at(2))[0],'tired');
- for(const [k,x] of Object.entries(NEEDS)){const before=needs(s,d,at(22));assert(before.includes(k));d.care={...d.care,[x.care]:true};assert(!needs(s,d,at(22)).includes(k))}
- for(const color of ['orange','gray','cream','midnight','spots','pink'])for(const k of Object.keys(NEEDS)){const svg=kittenArt(color,{},false,look([k]));assert(!/undefined|NaN/.test(svg));if(k!=='bored')assert.notEqual(svg,kittenArt(color),color+k)}
+ // Sin cuidar, todo le hace falta; el sueño solo aparece de noche.
+ assert.equal(needs(s,d,at(12)).length,7);assert(!needs(s,d,at(20,59)).includes('tired'));assert.equal(needs(s,d,at(21))[0],'tired');assert.equal(needs(s,d,at(2))[0],'tired');
+ for(const [k,x] of Object.entries(NEEDS)){
+  if(k==='tired'){d.care={sleep:true};assert(!needs(s,d,at(22)).includes(k));continue}
+  s.cared={[x.care]:at(12).toISOString()};const m=lasts(s,x.care);
+  assert(!needs(s,d,new Date(+at(12)+(m-1)*6e4)).includes(k));assert(needs(s,d,new Date(+at(12)+m*6e4)).includes(k),k);
+  assert.equal(energy(s,d,x.care,new Date(+at(12)+m*3e4)),.5);assert.equal(energy(s,d,x.care,at(11)),1);
+ }
+ s.cared={pet:at(12).toISOString()};s.rhythm='calm';assert(!needs(s,d,at(12,59)).includes('lonely'));s.rhythm='lively';assert(needs(s,d,at(12,15)).includes('lonely'));
+ assert.equal(wait(44.2),'En 45 min');assert.equal(wait(120),'En 2 h');assert.equal(wait(95),'En 1 h 35');
+ assert(Object.keys(look(Object.keys(NEEDS))).length===2);
+ for(const color of ['orange','gray','cream','midnight','spots','pink'])for(const k of Object.keys(NEEDS)){const svg=kittenArt(color,{},false,look([k]));assert(!/undefined|NaN/.test(svg));if(Object.keys(look([k])).length)assert.notEqual(svg,kittenArt(color),color+k)}
  const html=room(s,'',String,at(12));assert(!/undefined|sound/.test(html));assert(html.includes('turntable'));
 });
 test('Cada estado de ánimo queda guardado y premia una vez al día',()=>{

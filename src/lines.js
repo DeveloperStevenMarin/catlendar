@@ -230,7 +230,7 @@ Empieza por el ejercicio que sí conoces.
 Tu libreta puede ser un laboratorio de ideas.
 Acércate a quien comparte tu interés.
 Cada entrega te entrena para la siguiente.
-Puedes estar orgullosa de estudiar algo difícil.
+Puedes sentir orgullo por estudiar algo difícil.
 Comparte la tarea y reconoce el aporte del equipo.
 Organiza una conversación que haga avanzar el proyecto.
 Estudiar con alguien puede abrir otra perspectiva.
@@ -500,7 +500,7 @@ Un día raro también termina.
 Suelta por un momento lo que está fuera de tus manos.
 Escucha lo que necesitas antes de decidir.
 Tu tranquilidad merece un lugar en la agenda.
-Una decisión puede esperar a que estés lista.
+Una decisión puede esperar a que llegue su momento.
 Descansar de las noticias también está bien.
 Tu voz interior puede aprender paciencia.
 Trata esta duda con un poco de curiosidad.
@@ -750,10 +750,11 @@ Disfruta la parte del camino que ya reconoces.
 Un día bien vivido tiene muchas formas.
 Angie, mañana hay otra página para tus sueños.`.split('\n');
 
-export const dailyLine=date=>phrase(date,0);
+export const dailyLine=(date,name)=>phrase(date,0,typeof name==='string'?name:'Angie');
 // extra cambia al tocar "Otra frase".
-export function phrase(date,extra){
+export function phrase(date,extra,name='Angie'){
  const [y,m,d]=date.split('-').map(Number);
  const index=(Date.UTC(y,m-1,d)-Date.UTC(2026,11,30))/86400000;
- return messages[((index*31+extra*97)%messages.length+messages.length)%messages.length];
+ const line=messages[((index*31+extra*97)%messages.length+messages.length)%messages.length];
+ return name==='Angie'?line:line.replaceAll('Angie',name).replaceAll('Steven','alguien especial');
 }

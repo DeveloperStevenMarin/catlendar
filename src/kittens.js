@@ -1,5 +1,5 @@
-import {SHOP} from './treasures.js?v=080';
-import {object} from './furniture.js?v=080';
+import {SHOP} from './treasures.js?v=090';
+import {object} from './furniture.js?v=090';
 // Each companion has a coat, tail, expression and a signature detail.
 const palette={
  orange:['#f5b16d','#d97843','#874c38','#fff1cd'],
@@ -51,8 +51,8 @@ export function kittenArt(id='orange',gear={},asleep=false,look={}){
  <g class="tail"><path d="${tail}" stroke="${ink}" stroke-width="21" fill="none"/><path d="${tail}" stroke="${mark}" stroke-width="15" fill="none"/></g>
  <path d="M65 116Q30 179 83 175H137Q190 179 155 116" stroke="${ink}" stroke-width="3" fill="${fur}"/>
  <ellipse cx="110" cy="152" rx="31" ry="22" fill="${bib}"/>
- <path d="M66 164q11-18 28 0v11H66ZM126 164q11-18 28 0v11H126Z" stroke="${ink}" stroke-width="3" fill="${bib}"/>`}
- <g transform="rotate(${look.bust?0:calico?6:soft?-6:sleep?-3:0} 110 93)">
+ <path class="foot left" d="M66 164q11-18 28 0v11H66Z" stroke="${ink}" stroke-width="3" fill="${bib}"/><path class="foot right" d="M126 164q11-18 28 0v11H126Z" stroke="${ink}" stroke-width="3" fill="${bib}"/>`}
+ <g class="head"><g transform="rotate(${look.bust?0:calico?6:soft?-6:sleep?-3:0} 110 93)">
  <path d="M34 75Q29 10 42 14L82 40Q110 31 138 40L178 14Q191 10 186 75C212 137 149 146 110 146S8 137 34 75Z" stroke="${ink}" stroke-width="3.5" fill="${fur}"/>
  ${spot}<path d="M43 31l22 18-22 12ZM177 31l-22 18 22 12Z" fill="#f5a7a5"/>
  <ellipse cx="110" cy="115" rx="33" ry="23" fill="${bib}"/>
@@ -65,7 +65,8 @@ export function kittenArt(id='orange',gear={},asleep=false,look={}){
  ${soft?'<path d="M155 48h30m-15-15v30m-10-25 20 20m0-20-20 20" stroke="#f79ca8" stroke-width="10"/><circle cx="170" cy="48" r="7" fill="#ffe189"/>':''}
  ${id==='gray'&&!look.bust?'<path d="M60 137q50 20 100 0l-6 15q-44 17-88 0Z" fill="#87c4bd" stroke="#507972" stroke-width="2"/>':''}
  ${item&&['cap','crown','bow'].includes(item.kind)?`<g transform="${item.kind==='bow'?'translate(136 7) rotate(13 23 24) scale(1.12)':'translate(75 -5) scale(1.45 .97)'}">${object(item.kind,item.color)}</g>`:''}
- </g>
+ </g></g>
  ${item&&['pearls','scarf'].includes(item.kind)?`<g transform="translate(73 131) scale(1.55 1.1)">${object(item.kind,item.color)}</g>`:''}
+ ${look.arms?`<g class="arms">${['M66 158Q18 150 22 104','M154 158Q202 150 198 104'].map((d,i)=>`<g class="arm-${i}"><path d="${d}" stroke="${ink}" stroke-width="29" fill="none"/><path d="${d}" stroke="${fur}" stroke-width="23" fill="none"/><circle cx="${i?198:22}" cy="100" r="13" fill="${bib}"/><path d="M${i?198:22} 104v-1m-6-6v-1m12 1v-1" stroke="#e58f92" stroke-width="5"/></g>`).join('')}</g>`:''}
  </svg>`;
 }
