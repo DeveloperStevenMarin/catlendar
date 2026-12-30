@@ -1,51 +1,47 @@
 # Catlendar 🐾
 **Pequeñas patitas, grandes pasos.**
 
-MVP de calendario, hábitos, motivación y diario personal. Mascota: Milo. Interfaz responsive, tema claro/oscuro y textos en español. Sin dependencias ni servicios externos; el estado se guarda en `localStorage` y puede exportarse/importarse en JSON.
+Rutina diaria de microtareas para metas a largo plazo, con un minino que se adopta, se nombra y crece cuando la persona se cuida. Interfaz en español, adaptable a celular y con tema claro u oscuro. Sin dependencias.
+
+## Cómo funciona
+
+- **Mi día:** una microtarea por meta, agrupadas en mañana, tarde y noche. Cada una tiene una versión mini para los días difíciles. Completarlas alimenta, mima o divierte al minino.
+- **Evidencias:** foto o nota en cualquier microtarea.
+- **Metas:** avance, álbum de evidencias y edición de las microtareas. Con siete, hay una por día de la semana.
+- **Historial:** calendario con lo hecho, evidencias, ánimo y diario de cada día.
+- El minino nunca enferma ni se enoja: no hay castigos por descansar.
 
 ## Desarrollo
 
-Requiere Node.js 18+.
+Requiere Node.js 18 o superior.
 
 ```bash
-npm run dev
+npm run dev     # http://localhost:5173
 npm test
-npm run build
+npm run build   # genera dist/
 ```
 
-Abrir `http://localhost:5173`. El build estático se genera en `dist/`. No requiere instalar paquetes. El servidor de desarrollo escucha solo en localhost.
+## Guardado en la nube
 
-## GitHub y despliegues
+La app usa [Supabase](https://supabase.com). Sin configurarla, guarda solo en el dispositivo.
 
-Crear un repositorio privado `catlendar` en GitHub. Desde esta carpeta:
+1. Crea un proyecto y, en **Authentication > Users**, la cuenta de quien usará la app.
+2. Desactiva el registro de cuentas nuevas en la configuración de Authentication.
+3. Ejecuta `supabase/schema.sql` en **SQL Editor**.
+4. Pon la URL y la clave **publishable** en `src/config.js`. Nunca uses ahí una clave `secret` o `service_role`.
 
-```bash
-git init -b main
-git add .
-git commit -m "feat: initial Catlendar MVP"
-git remote add origin https://github.com/TU_USUARIO/catlendar.git
-git push -u origin main
-```
+Cada cambio se guarda primero en el dispositivo y luego en la nube; sin conexión, espera. Si dos dispositivos cambian el mismo día, se combinan. Las reglas de la base limitan cada cuenta a sus propios datos y fotos, y la app no puede borrar días del historial.
 
-Para un Site que admita aplicaciones estáticas: comando de build `npm run build`, carpeta de salida `dist`, Node 18+. La integración exacta depende del proveedor y permisos del Site. Para actualizaciones, mantener el mismo Site y desplegar un commit identificado de `main`; verificar build, datos y acceso privado antes de publicar. No hay despliegue automático configurado.
+## Privacidad
 
-## Arquitectura
+Este repositorio y su página son públicos. Las metas personales no deben subirse: viven en la cuenta privada, y la carpeta `private/` está excluida de Git. En `localhost`, la app toma la rutina inicial de `private/plan.json` si existe.
 
-- `index.html`: estructura semántica.
-- `src/app.js`: interacciones, renderizado, persistencia.
-- `src/state.js`: modelo de datos versionado, validación y cálculos independientes.
-- `src/styles.css`: tokens de tema y diseño adaptable.
-- `src/cat.svg`: mascota vectorial original.
-- `tests/`: pruebas unitarias de calendario, progreso y copias.
-- `scripts/`: servidor de desarrollo y compilación estática.
+## Código
 
-## Alcance y límites
+- `src/state.js`: datos, cálculos, combinación de cambios y migración desde la versión 1.
+- `src/store.js`, `src/cloud.js`, `src/photos.js`: guardado local, nube y fotos.
+- `src/cat.js`: dibujos. `src/app.js`: interfaz. `src/plan.js`: rutina genérica inicial.
 
-El almacenamiento es local a un navegador y origen. No incluye cuentas, sincronización, cifrado propio, notificaciones, ni base de datos remota. Eliminar datos del navegador o cambiar de dominio puede perder el acceso a los registros; exportar una copia antes de migraciones. Las huellitas representan tareas completadas y hábitos marcados, no una puntuación de salud ni de valor personal. Eliminar tareas resta sus huellitas; eliminar hábitos mantiene sus registros históricos. La fecha inicial se toma al cargar la página.
+## Despliegue
 
-## Evolución propuesta
-
-- React + TypeScript, componentes y pruebas de integración, si el equipo lo prefiere.
-- PWA instalable, notificaciones optativas y accesibles.
-- Cuentas privadas y sincronización con API/DB; migración explícita desde JSON local.
-- Mascotas desbloqueables, personalización, vistas semanales y estadísticas de hábitos sin castigos.
+Cada cambio en `main` se prueba y publica en GitHub Pages.
