@@ -15,7 +15,9 @@ GitHub Pages, rama main y raíz (/), o GitHub Actions si se configura como fuent
 
 ## Accesos privados
 
-La apertura inicial usa un enlace personal con el fragmento `#acceso=<llave>`. Cada navegador recuerda su rol. El sitio sin enlace ni conexión previa funciona localmente. La primera conexión de edición puede inicializar un espacio vacío con el historial del mismo navegador. Si ya hay datos compartidos, se conservan los locales por separado. Los cambios simultáneos entre editores se detectan mediante revisiones y no se mezclan automáticamente.
+La apertura inicial usa un enlace personal con el fragmento `#acceso=<llave>`. Cada navegador recuerda su rol. El sitio sin enlace ni conexión previa funciona localmente. La primera conexión de edición puede inicializar un espacio vacío con el historial del mismo navegador. Si ya hay datos compartidos, la app pregunta si se unen los locales. Sin enlace, una tarjeta en Mi día, Rutina y Recuerdos permite pegarlo.
+
+Cuando dos dispositivos guardan a la vez, `src/merge.js` une los cambios a partir de la última versión común: conserva tareas, ánimos, notas y evidencias de ambos y cuenta una sola vez las huellitas repetidas. Sin conexión los cambios quedan en el dispositivo y se suben al volver. Si los datos locales se dañan, se aparta una copia (`catlendar:v2:copia-…`) antes de escribir.
 
 Los enlaces conceden acceso al historial y las fotos. Guárdalos en privado y usa navegadores de confianza. La clave pública de src/connect.js identifica el proyecto y las funciones de supabase/schema.sql verifican el permiso individual. Las tablas privadas mantienen RLS y no admiten acceso directo del cliente. Las fotos se guardan aparte del estado JSON. Para revocar un enlace hay que reemplazar su hash en la base de datos.
 
@@ -33,7 +35,7 @@ Cada cuidado sugiere una microtarea personal que requiere confirmación. Al comp
 
 ## Cuidados y mensajes diarios
 
-La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los cuatro minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina.
+La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina.
 
 El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.
 
@@ -46,3 +48,9 @@ Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. 
 El tocadiscos tiene 22 discos, cinco gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
 
 "Mi momento de pausa" es la tarea principal de Mi día. Guarda cada estado de ánimo con su hora y da dos huellitas una vez por fecha.
+
+## Minijuegos, medallas y recuerdos
+
+Cada cuidado tiene su minijuego en `src/games.js`: mimos con respiración guiada y ronroneo, agua, pescaditos, ovillo, nudos, burbujas, carrera por el parque y luciérnagas. Ninguno se pierde. Al terminar, la app recuerda la tarea personal de ese cuidado. En los mimos, completar las tres respiraciones marca la tarea como hecha.
+
+Las 15 medallas de `src/achievements.js` se calculan con lo registrado y no se pierden. Recuerdos (`src/memories.js`) reúne por día ánimos, notas, tareas con hora, cuidados, hábitos, evidencias, canjes y medallas.

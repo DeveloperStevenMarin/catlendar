@@ -35,7 +35,7 @@ test('El minino muestra lo que le falta y se le pasa con cada cuidado',()=>{
  assert(!needs(s,d,at(20,59)).includes('tired'));assert.equal(needs(s,d,at(21))[0],'tired');assert.equal(needs(s,d,at(2))[0],'tired');
  for(const [k,x] of Object.entries(NEEDS)){const before=needs(s,d,at(22));assert(before.includes(k));d.care={...d.care,[x.care]:true};assert(!needs(s,d,at(22)).includes(k))}
  for(const color of ['orange','gray','cream','midnight','spots','pink'])for(const k of Object.keys(NEEDS)){const svg=kittenArt(color,{},false,look([k]));assert(!/undefined|NaN/.test(svg));if(k!=='bored')assert.notEqual(svg,kittenArt(color),color+k)}
- const html=room(s,'',()=>'',String,at(12));assert(!/undefined|sound/.test(html));assert(html.includes('turntable'));
+ const html=room(s,'',String,at(12));assert(!/undefined|sound/.test(html));assert(html.includes('turntable'));
 });
 test('Cada estado de ánimo queda guardado y premia una vez al día',()=>{
  const s=fresh(),k=key(),total=counts(ensure(s,k)).total;

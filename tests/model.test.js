@@ -59,7 +59,7 @@ test('Ningún nombre ni dibujo del catálogo se revela antes de reunir su precio
   assert.equal(s.coins,0);
   assert.equal(equipped(s,item.slot),item);
   assert(market(s,'owned','').includes('<b>'+item.name+'</b>'));
-  const html=room(s,'',()=>'',String);
+  const html=room(s,'',String);
   assert(!html.includes('undefined'));
  }
 });

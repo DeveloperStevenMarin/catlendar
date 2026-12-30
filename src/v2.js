@@ -1,102 +1,161 @@
-import {games,playground,startGame,saveCare,bedtimeMessage} from './play.js?v=070';
-import {meow} from './sounds.js?v=070';
-import {needs} from './needs.js?v=070';
-import {MOOD_TASK,moodPanel,moodList,moods,saveMood,removeMood} from './moods.js?v=070';
-import {playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=070';
-import {records,sceneDeck,playerBar} from './turntable.js?v=070';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=070';
-import {dailyLine} from './lines.js?v=070';
-import {room,market} from './room.js?v=070';
-import {care,careTask} from './treasures.js?v=070';
-import {invitation} from './connect.js?v=070';
-import {kittenArt} from './kittens.js?v=070';
-import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=070';
-import {adoption,collection,trophy} from './adoption.js?v=070';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=070';
-import {icons,goalIcons} from './icons.js?v=070';
+import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=080';
+import {games,playground,startGame} from './games.js?v=080';
+import {award} from './achievements.js?v=080';
+import {memory,memoryDays,totals} from './memories.js?v=080';
+import {merge,pack,unpack} from './merge.js?v=080';
+import {log} from './diary.js?v=080';
+import {meow} from './sounds.js?v=080';
+import {needs} from './needs.js?v=080';
+import {MOOD_TASK,moodPanel,moods,saveMood,removeMood} from './moods.js?v=080';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=080';
+import {records,sceneDeck,playerBar} from './turntable.js?v=080';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=080';
+import {phrase} from './lines.js?v=080';
+import {room,market} from './room.js?v=080';
+import {care,careTask} from './treasures.js?v=080';
+import {invitation} from './connect.js?v=080';
+import {kittenArt} from './kittens.js?v=080';
+import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=080';
+import {adoption,collection,trophy} from './adoption.js?v=080';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=080';
+import {icons,goalIcons} from './icons.js?v=080';
 let skippedAdoption=false;
-import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=070';
-import * as cloud from './cloud.js?v=070';
+import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=080';
+import * as cloud from './cloud.js?v=080';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
-const safeRead=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-const LOCAL='catlendar:v2',CACHE='catlendar:cloud-cache-v2';
+const LOCAL='catlendar:v2',CACHE='catlendar:cloud-cache-v2',UNITE='catlendar:unir';
+// Si lo guardado está dañado, se aparta una copia antes de escribir encima.
+function safeRead(k,fine=()=>true){
+ let raw=null;
+ try{raw=localStorage.getItem(k);const x=JSON.parse(raw);if(x===null||fine(x))return x}catch{}
+ try{if(raw){localStorage.setItem(k+':copia-'+Date.now(),raw);localStorage.removeItem(k)}}catch{}
+ return null;
+}
 const incoming=invitation(),saved=cloud.config();
-let cfg=incoming||saved,cache=cfg&&saved?.token===cfg.token?safeRead(CACHE):null,local=safeRead(LOCAL);
-let s=cfg?(valid(cache?.state)?cache.state:fresh()):valid(local)?local:migrate(safeRead('catlendar:v1'));
-let rev=cache?.revision??0, dirty=!!cache?.dirty, role=cfg?cache?.role||'pending':'local', ready=!cfg, syncing=false, again=false, conflict=false;
-let page='hoy',day=key(),week=key(),toastTimer,saveTimer;
+let cfg=incoming||saved,cache=cfg&&saved?.token===cfg.token?safeRead(CACHE,x=>valid(x.state)):null;
+const local=safeRead(LOCAL,valid),older=safeRead('catlendar:v1');
+let s=cfg?(cache?.state||fresh()):local||migrate(older);
+let rev=cache?.revision??0,dirty=!!cache?.dirty,role=cfg?cache?.role||'pending':'local',ready=!cfg,syncing=false,again=false;
+// base es la última versión que este dispositivo y la nube tenían en común.
+let base=dirty?unpack(cache.base,s):cache?structuredClone(s):null,stale=false;
+let page='hoy',day=key(),week=key(),extra=0,shown=30,toastTimer,saveTimer,stopGame;
 const readOnly=()=>role==='viewer'||role==='pending'||!ready;
-const status=t=>$('#sync').textContent=t;
+// Solo se avisa cuando algo todavía no llegó a la nube.
+let notice='';
+function status(t=''){notice=t;$('#sync').textContent=t;const box=$('#cloud-state');if(box)box.outerHTML=cloudState()}
+const OFFLINE='Sin conexión. Tus cambios están a salvo aquí y se subirán solos.';
+const trouble=e=>e instanceof TypeError||navigator.onLine===false?OFFLINE:'Aún no se pudo guardar en la nube: '+e.message;
+const cloudState=()=>'<p id="cloud-state" class="'+(dirty||notice?'waiting':'')+'">'+(cfg?(notice?esc(notice):dirty?'Guardando en la nube…':icons.check+' Todo guardado en la nube'):'')+'</p>';
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3800)}
-function persist(){try{if(cfg)localStorage.setItem(CACHE,JSON.stringify({state:s,revision:rev,dirty,role}));else localStorage.setItem(LOCAL,JSON.stringify(s));return true}catch{toast('No se pudo guardar en este dispositivo.');return false}}
-function changed(){if(readOnly())return;dirty=!!cfg;persist();if(cfg){status('Cambios pendientes de sincronizar…');clearTimeout(saveTimer);saveTimer=setTimeout(sync,450)}render()}
-async function sync(){if(!cfg||!ready||conflict||role!=='editor'||!dirty)return;if(syncing){again=true;return}syncing=true;status('Guardando en la nube…');try{const snapshot=structuredClone(s);for(const d of Object.values(snapshot.days)){for(const e of d.evidence){if(e.photo&&!e.uploaded){const data=await cloud.localPhoto(e.id);if(!data)throw Error('No se encuentra una foto pendiente en este dispositivo');await cloud.upload(cfg,e.id,data);e.uploaded=true;const current=Object.values(s.days).flatMap(x=>x.evidence).find(x=>x.id===e.id);if(current)current.uploaded=true}}}const result=await cloud.write(cfg,snapshot,rev);rev=result.revision;dirty=JSON.stringify(s)!==JSON.stringify(snapshot);persist();status(dirty?'Cambios pendientes…':'Guardado en la nube');if(dirty)again=true}catch(e){dirty=true;persist();conflict=/conflicto/i.test(e.message);if(conflict)showConflict();else status('Guardado localmente · reintentando');toast(e.message)}finally{syncing=false;if(again&&!conflict){again=false;setTimeout(sync,250)}}}
-function showConflict(){
- status('Hay cambios pendientes en este navegador.');
- openDialog('<h2>Hay cambios en otro dispositivo</h2><p>Conservamos tu copia local. Si decides cargar la versión compartida, se descartarán tus cambios pendientes.</p>'+btn('Usar la versión compartida','recover'));
+function persist(){try{if(cfg)localStorage.setItem(CACHE,JSON.stringify({state:s,revision:rev,dirty,role,...(dirty?{base:pack(base,s)}:{})}));else localStorage.setItem(LOCAL,JSON.stringify(s));return true}catch{toast('No se pudo guardar en este dispositivo.');return false}}
+function changed(){
+ if(readOnly())return;
+ const won=award(s,key());if(won.length)setTimeout(()=>toast(won.length>1?'¡Ganaste '+won.length+' medallas!':'¡Medalla nueva: '+won[0].name+'!'),900);
+ dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,450)}render()
+}
+// No interrumpe un juego, un formulario ni una nota a medio escribir.
+const busy=()=>$('#dialog').open||document.activeElement?.id==='note';
+function refreshView(){if(busy())stale=true;else render()}
+function settle(){if(stale&&!busy())render()}
+async function uploadPhotos(snapshot){
+ for(const d of Object.values(snapshot.days))for(const e of d.evidence)if(e.photo&&!e.uploaded){
+  // Si este navegador ya no tiene la foto, el resto del día se guarda igual.
+  const data=await cloud.localPhoto(e.id).catch(()=>null);if(!data)continue;
+  await cloud.upload(cfg,e.id,data);e.uploaded=true;
+  const current=findEvidence(e.id);if(current)current.uploaded=true;
+ }
+}
+async function sync(){
+ if(!cfg||!ready||role!=='editor'||!dirty)return;
+ if(syncing){again=true;return}
+ syncing=true;
+ try{
+  const snapshot=structuredClone(s);await uploadPhotos(snapshot);
+  try{
+   const result=await cloud.write(cfg,snapshot,rev);
+   rev=result.revision;base=snapshot;dirty=JSON.stringify(s)!==JSON.stringify(snapshot);
+  }catch(e){
+   if(!/conflicto/i.test(e.message))throw e;
+   // Otro dispositivo guardó primero: se unen los dos avances y se vuelve a guardar.
+   const r=await cloud.read(cfg);if(!valid(r.state))throw Error('Formato incompatible');
+   s=merge(base,s,r.state);base=structuredClone(r.state);rev=r.revision;dirty=true;refreshView();
+  }
+  persist();status();if(dirty)again=true;
+ }catch(e){dirty=true;persist();status(trouble(e))}
+ finally{syncing=false;if(again){again=false;setTimeout(sync,250)}}
 }
 async function refresh(){
- if(!cfg||syncing||dirty||conflict||$('#dialog').open||document.activeElement?.id==='note')return;
+ if(!cfg||syncing||dirty||busy())return;
  if(!ready)return boot();
  try{
   const r=await cloud.read(cfg);
-  if(dirty||syncing||conflict||$('#dialog').open)return;
-  if(r.state&&valid(r.state)&&r.revision>rev){s=r.state;rev=r.revision;role=r.role;persist();render()}
-  status('Sincronizado');
- }catch{status('Sin conexión · reintentando')}
+  if(dirty||syncing||busy())return;
+  if(r.state&&valid(r.state)&&r.revision>rev){s=r.state;base=structuredClone(s);rev=r.revision;role=r.role;persist();render()}
+  status();
+ }catch(e){status(trouble(e))}
 }
+const hasProgress=x=>valid(x)&&(!!x.pet||Object.values(x.days).some(d=>d.notes||d.evidence.length||d.tasks.some(t=>t.done)));
+function archive(){try{const raw=localStorage.getItem(LOCAL);if(raw)localStorage.setItem(LOCAL+':archivo',raw);localStorage.removeItem(LOCAL);localStorage.removeItem(UNITE)}catch{}}
+// Las medallas que ya se habían ganado antes de existir este panel.
+const celebrate=()=>{if(!readOnly()&&award(s,key()).length)changed()};
 let opening=false;
 async function boot(){
- if(!cfg){status('Solo en este navegador');render();return}
+ if(!cfg){status();render();celebrate();return}
  if(opening)return;
  opening=true;
  try{
   const r=await cloud.read(cfg);
   if(r.state&&!valid(r.state))throw Error('Formato incompatible');
   if(!['editor','viewer'].includes(r.role))throw Error('Acceso inválido');
-  if(incoming&&saved?.token!==incoming.token&&safeRead(CACHE)?.dirty)throw Error('Hay cambios pendientes. Abre el enlace anterior para sincronizarlos.');
+  if(incoming&&saved&&saved.token!==incoming.token&&safeRead(CACHE)?.dirty)throw Error('Hay cambios pendientes. Abre el enlace anterior para sincronizarlos.');
   if(incoming)cloud.setConfig(cfg);
   role=r.role;ready=true;
   if(dirty&&role==='editor'){
-   if(r.revision!==rev){conflict=true;showConflict()}else sync()
+   if(r.revision!==rev&&r.state){s=merge(base,s,r.state);base=structuredClone(r.state)}
+   rev=r.revision;persist();sync();
   }else{
-   const seed=!r.state&&role==='editor'&&(valid(local)||safeRead('catlendar:v1')?.version===1);
-   s=r.state||(seed?(valid(local)?local:migrate(safeRead('catlendar:v1'))):fresh());
-   rev=r.revision;dirty=!!seed;persist();status('Sincronizado');
+   const first=local||(older?.version===1?migrate(older):null),seed=!r.state&&role==='editor'&&!!first;
+   s=r.state||(seed?first:fresh());base=r.state?structuredClone(s):null;rev=r.revision;dirty=seed;
+   if(persist()&&seed)archive();
    if(seed)sync();
+   else if(incoming&&role==='editor'&&hasProgress(local))try{localStorage.setItem(UNITE,'1')}catch{}
   }
-  render();
+  status();render();celebrate();
+  if(role==='editor'&&hasProgress(local)&&localStorage.getItem(UNITE)&&!$('#dialog').open)openDialog('<h2>Encontré recuerdos en este dispositivo</h2><p>Hay '+Object.keys(local.days).length+' días guardados solo aquí, de cuando la app se abrió sin tu enlace privado. ¿Los unimos a tu historial de la nube?</p><div class="turn-actions">'+btn('Unir todo','unite','class="primary"')+btn('Dejarlos aparte','keep-apart','class="secondary"')+'</div>');
  }catch(e){
-  ready=valid(cache?.state)&&role!=='pending';render();status('Sin conexión · reintentando');
-  if(!ready)$('#view').innerHTML='<section class="panel"><h2>No se pudo abrir el enlace</h2><p>'+esc(e.message)+'</p>'+btn('Reintentar','retry')+'</section>';
+  ready=valid(cache?.state)&&role!=='pending';render();status(trouble(e));
+  if(!ready)$('#view').innerHTML='<section class="panel"><h2>No se pudo abrir el enlace</h2><p>'+esc(e instanceof TypeError?'Revisa tu conexión a internet.':e.message)+'</p>'+'<div class="actions">'+btn('Reintentar','retry')+(saved?'':btn('Volver','reload'))+'</div></section>';
  }finally{opening=false}
 }
+// Sin el enlace privado la app no sabe a qué historial guardar.
+const connectCard=()=>cfg?'':'<section class="panel connect"><h2>'+icons.lock+' Guarda tus recuerdos en la nube</h2><p>Este navegador todavía no está unido a tu historial. Pega aquí tu enlace privado y todo lo que hagas quedará guardado, también lo que ya avanzaste.</p><form data-form="connect"><label>Mi enlace privado<input name="link" required autocomplete="off" placeholder="https://…#acceso=…"></label><p role="alert" class="form-error"></p><button class="primary" type="submit">Conectar</button></form></section>';
 const area=id=>AREAS.find(a=>a[0]===id)||['',icons.paw,'Personal'];
 const goal=id=>s.goals.find(g=>g.id===id)||{title:'Personal',area:'bienestar'};
 const btn=(label,action,extra='')=>'<button data-action="'+action+'" '+extra+'>'+label+'</button>';
 const lock=()=>readOnly()?' disabled':'';
-const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag+'</p><h1>'+title+'</h1><p>'+sub+'</p></header>';
+const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag+'</p><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</header>';
 const pet=()=>{let p=s.pet||{name:'Tu minino',color:'orange'};let items=Object.values(s.equipped).map(id=>SHOP.find(x=>x.id===id)?.icon||'').join(' ');return '<div class="pet-art '+esc(p.color)+'"><span class="spark one">'+icons.spark+'</span><span class="spark two">'+icons.heart+'</span>'+kittenArt(p.color,s.equipped)+'<span class="pet-items">'+items+'</span>'+trophy(s,key())+'</div>'};
 const progress=(n,d)=>'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(d?Math.round(n/d*100):0)+'"><i style="width:'+(d?Math.min(100,n/d*100):0)+'%"></i></div>';
 function render(){
+ stale=false;
  if(!ready){$('#view').innerHTML='<p class="empty">Preparando tu espacio…</p>';return}
  document.documentElement.dataset.theme=s.theme==='dark'?'dark':'light';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const gate=!s.pet&&!skippedAdoption&&!readOnly();
  $('.shell').classList.toggle('adopting',gate);
  if(gate){$('#view').innerHTML=adoption();return}
- let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock());if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body}
-function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const list=d.tasks.filter(t=>t.id!==MOOD_TASK);const groups=[...new Set(list.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita',dailyLine(day))+(current?bedtimeMessage(s,d):'')+moodPanel(d,{esc,current,lock:future?' disabled':lock()})+
-'<section class="hero"><div><p class="eyebrow">'+icons.heart+' JUNTOS, PASO A PASO</p><h2>'+(s.pet?'Un día con '+name:'Adopta un compañero de sueños')+'</h2><p>'+(s.pet?'Cada pequeño esfuerzo cuenta. Descansar también es avanzar.':'Elige a tu minino, ponle nombre y construyan recuerdos juntos.')+'</p>'+(s.pet?'<span class="pill">Nivel '+level(s)+' · '+s.coins+' huellitas</span>':btn('Adoptar mi minino','adopt','class="primary"'+lock()))+'</div>'+pet()+'</section>'+
+ let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock())+connectCard();if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body}
+function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const list=d.tasks.filter(t=>t.id!==MOOD_TASK);const groups=[...new Set(list.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita','')+(current?bedtimeMessage(s,d):'')+
+'<section class="hero"><div><p class="eyebrow">'+icons.heart+' JUNTOS, PASO A PASO</p><h2>'+(s.pet?'Un día con '+name:'Adopta un compañero de sueños')+'</h2><blockquote class="daily-line"><p>'+phrase(day,extra)+'</p>'+btn(icons.spark+' Otra frase','phrase')+'</blockquote>'+(s.pet?'<span class="pill">Nivel '+level(s)+' · '+s.coins+' huellitas</span>':btn('Adoptar mi minino','adopt','class="primary"'+lock()))+'</div>'+pet()+'</section>'+moodPanel(d,{esc,current,color:s.pet?.color,lock:future?' disabled':lock()})+
 '<div class="metrics"><article><span>'+icons.spark+' Misiones</span><strong>'+c.done+' / '+c.total+'</strong>'+progress(c.done,c.total)+'</article><article><span>'+icons.paw+' Huellitas</span><strong>'+s.coins+'</strong><small>Para tu minino</small></article><article><span>'+icons.leaf+' Crecimiento</span><strong>Nivel '+level(s)+'</strong>'+progress(s.xp%15,15)+'</article></div>'+
 '<div class="columns"><section class="panel"><div class="panel-title"><div><p class="eyebrow">MI RUTINA</p><h2>'+esc(fmt(day))+'</h2></div><div class="controls">'+btn(icons.prev,'day-prev','aria-label="Día anterior"')+btn('Hoy','day-today')+btn(icons.next,'day-next','aria-label="Día siguiente"')+'</div></div><p class="muted">Completa, adapta o descansa. Cada misión aporta 2 huellitas la primera vez.</p>'+
 (groups.length?groups.map(period=>'<h3 class="period">'+esc(period)+'</h3>'+list.filter(t=>t.period===period).map(t=>task(t,d,future)).join('')).join(''):'<p class="empty">Un espacio libre para ti.</p>')+(!future?btn('+ Agregar microtarea','add-task','class="secondary"'+lock()):'')+'</section>'+
-'<div class="stack"><section class="panel"><p class="eyebrow">MI ÁLBUM</p><h2>Evidencias del día</h2>'+evidenceList(d.evidence)+(!future?btn('+ Guardar recuerdo','evidence','class="secondary"'+lock()):'')+'</section></div></div>'}
+'<div class="stack"><section class="panel"><p class="eyebrow">MI ÁLBUM</p><h2>Evidencias del día</h2>'+evidenceList(d.evidence)+(!future?btn('+ Guardar recuerdo','evidence','class="secondary"'+lock()):'')+'</section></div></div>'+connectCard()}
 function task(t,d,future){if(t.id===MOOD_TASK)return '<article class="mission '+(t.done?'done':'')+'"><label><span><strong>'+esc(t.title)+'</strong><small>'+moods(d).map(m=>esc(m.mood)).join(' · ')+'</small></span></label><div class="mission-actions"><button data-page="hoy">Ver en Mi día</button></div></article>';const proofs=d.evidence.filter(e=>e.task===t.id);const g=goal(t.goal),a=area(g.area),disabled=future?' disabled':lock();return '<article class="mission '+(t.done?'done':t.skipped?'skipped':'')+'"><label><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+disabled+'><span><strong>'+(t.group?esc(t.group)+' · ':'')+esc(t.title)+'</strong><small>'+'<span class="emblem '+a[0]+'">'+(goalIcons[g.id]||a[1])+'</span> '+esc(g.title)+' · '+Number(t.minutes)+' min'+(t.skipped?' · descanso':'')+'</small></span></label><div class="mission-actions">'+(proofs.length?btn(icons.check+' Ver evidencia'+(proofs.length>1?'s':''),'proofs','data-id="'+esc(t.id)+'" class="saved"'):'')+btn(icons.photo+(proofs.length?' Otra':t.done?' Falta evidencia':' Evidencia'),'evidence','class="'+(t.done&&!proofs.length?'pending':'')+'" data-id="'+esc(t.id)+'"'+disabled)+btn(t.skipped?'Retomar':'Pausar','skip','data-id="'+esc(t.id)+'"'+disabled)+'</div></article>'}
 function evidenceList(es){return es.length?'<div class="evidence-list">'+es.map(e=>'<article><button class="evidence-icon" aria-label="Ver evidencia" data-action="view-evidence" data-id="'+esc(e.id)+'">'+(e.photo?icons.photo:icons.note)+'</button><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.note||'Recuerdo guardado')+'</p></div></article>').join('')+'</div>':'<p class="empty">Tus pequeños logros tendrán un lugar aquí.</p>'}
 function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+AREAS.map(a=>'<section class="panel area-panel dream '+a[0]+'"><h2>'+a[1]+' '+a[2]+'</h2><div class="goal-grid">'+s.goals.filter(g=>g.area===a[0]).map(g=>{const p=goalStats(s,g.id);return '<article class="goal"><div class="panel-title"><h3>'+(goalIcons[g.id]||a[1])+' '+esc(g.title)+'</h3><button aria-label="Editar sueño" data-action="edit-goal" data-id="'+esc(g.id)+'"'+lock()+'>'+icons.brush+'</button></div><p>'+esc(g.description)+'</p>'+progress(p.done,p.total)+'<small>'+p.done+' acciones · '+p.evidence+' recuerdos'+(g.active===false?' · en pausa':'')+'</small></article>'}).join('')+'</div></section>').join('')}
-function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=Object.keys(s.days).sort().reverse();return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section><section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.map(k=>{const d=s.days[k],c=counts(d);return '<article class="timeline"><div class="panel-title"><button data-action="open-day" data-id="'+esc(k)+'">'+esc(fmt(k))+' · '+esc(k)+'</button><span class="pill">'+c.done+' / '+c.total+'</span></div>'+moodList(d,esc)+'<p>'+esc(d.notes||'')+'</p>'+evidenceList(d.evidence)+'</article>'}).join(''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
+function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=memoryDays(s);return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+cloudState()+connectCard()+'<div class="totals">'+totals(s).map(([k,n])=>'<article><strong>'+n+'</strong><span>'+k+'</span></article>').join('')+'</div>'+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section>'+'<section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.slice(0,shown).map(k=>memory(s,k,{esc,fmt,evidence:evidenceList})).join('')+(keys.length>shown?btn('Ver días anteriores','more-days','class="secondary"'):''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
 function kitten(){
- if(s.pet)return room(s,lock(),task,esc);
+ if(s.pet)return room(s,lock(),esc);
  return heading('MI MININO','Hola, Angie','Elige a tu compañero para empezar a decorar su casita.')+'<section class="hero">'+btn('Adoptar','adopt','class="primary"'+lock())+pet()+'</section>';
 }
 function taskDay(){return page==='minino'?key():day}
@@ -133,22 +192,38 @@ function showMusic(){
  if($('.player'))$('.player').outerHTML=playerBar(s);
  if($('.turntable'))$('.turntable').outerHTML=sceneDeck(s);
 }
-function openDialog(html){$('#dialog > button').textContent='Cerrar';$('#dialog').scrollTop=0;$('#dialog-body').innerHTML=html;$('#dialog').showModal()}
+function openDialog(html){$('#dialog > button').textContent='Cerrar';$('#dialog-body').innerHTML=html;if(!$('#dialog').open)$('#dialog').showModal();$('#dialog').scrollTop=0}
 const field=(label,name,value='',type='text')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" required></label>';
 function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+kind+'">'+body+'<button class="primary" type="submit">Guardar</button></form>')}
 function goalOptions(){return s.goals.filter(g=>g.active!==false).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')}
 function findEvidence(id){return Object.values(s.days).flatMap(d=>d.evidence).find(e=>e.id===id)}
-function finishCare(id){
- if(readOnly()||!saveCare(s,id))return;
- if($('#dialog').open)$('#dialog').close();
+function finishCare(id,score=null){
+ stopGame?.();stopGame=null;if(readOnly())return;
+ const before=s.games?.[id]?.best||0,t=saveCare(s,id,key(),score);if(!t)return;
+ // En los mimos la respiración ocurre dentro del juego: la tarea personal queda hecha.
+ const earned=id==='pet'&&score!==null&&!t.done&&complete(s,key(),t.id,true);
+ openDialog(yourTurn(s,s.days[key()],id,{score,record:score>before,earned},esc));
  changed();
- const scene=$('.scene');
- scene?.classList.add('react-'+id);
- if(scene&&scene.getBoundingClientRect().top<0)scene.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ $('.scene')?.classList.add('react-'+id);
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','records','disc','disc-stop','retry','recover','theme'].includes(a)){}else if(readOnly())return;
+function stroke(b){
+ meow(plan(s,key()));
+ const scene=b.closest('.scene'),box=b.getBoundingClientRect(),from=scene.getBoundingClientRect();
+ for(let i=0;i<4;i++){
+  const h=document.createElement('span');h.className='love h'+i%3;h.innerHTML='<i>'+icons.heart+'</i>';
+  h.style.left=box.left-from.left+box.width*(.2+Math.random()*.6)+'px';h.style.top=box.top-from.top+box.height*(.1+Math.random()*.3)+'px';h.style.animationDelay=i*90+'ms';
+  scene.append(h);setTimeout(()=>h.remove(),1500);
+ }
+ b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
+}
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','records','disc','disc-stop','retry','reload','theme','phrase','more-days','stroke'].includes(a)){}else if(readOnly())return;
+ if(a==='reload')return location.reload();
+ if(a==='phrase'){extra++;$('.daily-line p').textContent=phrase(day,extra);return}
+ if(a==='more-days'){shown+=30;return render()}
+ if(a==='unite'){s=merge(null,s,local);archive();$('#dialog').close();changed();return toast('Tus recuerdos ya están juntos')}
+ if(a==='keep-apart'){archive();return $('#dialog').close()}
  if(a==='close')return $('#dialog').close();
- if(a==='day-prev'||a==='day-next'||a==='day-today'){day=a==='day-today'?key():shift(day,a==='day-prev'?-1:1);return render()}
+ if(a==='day-prev'||a==='day-next'||a==='day-today'){extra=0;day=a==='day-today'?key():shift(day,a==='day-prev'?-1:1);return render()}
  if(a==='week-prev'||a==='week-next'||a==='week-today'){week=a==='week-today'?key():shift(week,a==='week-prev'?-7:7);return render()}
  if(a==='open-day'){day=id;page='hoy';return render()}
  if(a==='theme'){s.theme=s.theme==='dark'?'light':'dark';if(!readOnly())changed();else render();return}
@@ -181,18 +256,15 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='disc-stop'){stopSong();return showMusic()}
  if(a==='disc-buy'){
   if(!buySong(s,id))return;
+  remember('disc',SONGS.find(x=>x.id===id).name);
   changed();showMusic();toast('¡Disco nuevo en tu colección!');
   return playSong(id,showMusic);
  }
  if(a==='save-note'){ensure(s,day).notes=$('#note').value;changed();return toast('Recuerdo guardado')}
  if(a==='evidence')return evidencePrompt(id||'',taskDay());
  if(a==='proofs')return openDialog('<h2>Evidencias</h2>'+evidenceList(plan(s,taskDay()).evidence.filter(e=>e.task===id)));
- if(a==='care'&&s.pet&&Object.hasOwn(care,id)){
-  if(id==='pet')meow(plan(s,key()));
-  if(Object.hasOwn(games,id)){
-   openDialog(playground(s,id));startGame($('.game'),finishCare);return
-  }
-  return finishCare(id)
+ if(a==='care'&&s.pet&&Object.hasOwn(games,id)){
+  stopGame?.();openDialog(playground(s,id));stopGame=startGame($('.game'),s,finishCare);return
  }
  if(a==='quick-care'&&Object.hasOwn(games,id))return finishCare(id);
  if(a==='wake'){const d=ensure(s,key());if(d.care){d.care.asleep=false;d.care.last=null;changed()}return}
@@ -205,20 +277,20 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
   return
  }
  if(a==='build'&&id!=='friend'){
-  if(upgrade(s,id)){$('#dialog').close();changed();window.scrollTo(0,0);toast('¡Estrenamos un espacio!')}
+  if(upgrade(s,id)){remember('upgrade',rewards.find(r=>r.id===id).name);$('#dialog').close();changed();window.scrollTo(0,0);toast('¡Estrenamos un espacio!')}
   return
  }
  if(a==='care-done'&&s.pet&&Object.hasOwn(care,id)){
-  const t=careTask(ensure(s,key()),id);if(t&&!t.done)markTask(t.id,true);return
+  const t=careTask(ensure(s,key()),id);if($('#dialog').open)$('#dialog').close();if(t&&!t.done)markTask(t.id,true);return
  }
  if(a==='market'&&s.pet)return openDialog(market(s,id,lock()));
  if(a==='view-evidence'){const e=findEvidence(id);if(!e)return;openDialog('<h2>'+esc(e.title)+'</h2><p class="pre">'+esc(e.note)+'</p>'+(e.photo?'<p id="photo-view">Cargando foto…</p>':''));if(e.photo){try{let data=await cloud.localPhoto(id);if(!data&&cfg)data=await cloud.download(cfg,id);const v=$('#photo-view');if(v&&typeof data==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data)){v.innerHTML='<img class="photo" alt="Evidencia" src="'+esc(data)+'">'}else if(v)v.textContent='Foto no disponible en este dispositivo.'}catch{if($('#photo-view'))$('#photo-view').textContent='No se pudo recuperar la foto.'}}return}
- if(a==='buy'){if(s.pet&&buy(s,id)){$('#dialog').close();changed();toast('¡Ya está en tu casita!')}return}
+ if(a==='buy'){if(s.pet&&buy(s,id)){remember('buy',SHOP.find(x=>x.id===id).name);$('#dialog').close();changed();toast('¡Ya está en tu casita!')}return}
  if(a==='equip'){const i=SHOP.find(x=>x.id===id);if(i&&s.owned.includes(id)){if(s.equipped[i.slot]===id)delete s.equipped[i.slot];else s.equipped[i.slot]=id;$('#dialog').close();changed()}return}
  if(a==='retry'){if(!ready)return boot();if(dirty)return sync();return refresh()}
- if(a==='recover'){if(!confirm('¿Descartar los cambios locales pendientes y cargar la versión de la nube?'))return;const r=await cloud.read(cfg);if(!valid(r.state))throw Error('No hay datos compatibles en la nube');s=r.state;rev=r.revision;dirty=false;conflict=false;role=r.role;ready=true;persist();$('#dialog').close();render();status('Guardado en la nube');return}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}else if(b.dataset.action)action(b.dataset.action,b.dataset.id,b.dataset.value).catch(e=>toast(e.message))});
+const remember=(type,what)=>log(ensure(s,key()),uid(),{type,what});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}else if(b.dataset.action)(b.dataset.action==='stroke'?Promise.resolve(stroke(b)):action(b.dataset.action,b.dataset.id,b.dataset.value)).catch(e=>toast(e.message))});
 document.addEventListener('input',e=>{if(e.target.id==='volume')return setVolume(e.target.value);if(e.target.id==='note'&&!readOnly()&&day<=key()){ensure(s,day).notes=e.target.value;dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,650)}}});
 document.addEventListener('change',e=>{if(e.target.dataset.base&&!readOnly()){
  const id=e.target.dataset.base;
@@ -237,6 +309,11 @@ if(e.target.id==='friend-color'){$('#friend-art').innerHTML=kittenArt(e.target.v
 if(e.target.id==='category'){$('#dialog-body').innerHTML=market(s,e.target.value,lock());$('#dialog').scrollTop=0;return}
 if(e.target.dataset.task)markTask(e.target.dataset.task,e.target.checked);});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f),v=n=>String(fd.get(n)||'').trim(),kind=f.dataset.form,submit=f.querySelector('[type=submit]');submit.disabled=true;try{
+ if(kind==='connect'){
+  const token=(v('link').match(/(?:^|acceso=)([a-f0-9]{64})(?![a-f0-9])/i)||[])[1];
+  if(!token)throw Error('Ese enlace no parece completo. Cópialo de nuevo desde el mensaje donde lo guardaste.');
+  location.hash='acceso='+token.toLowerCase();return;
+ }
  if(readOnly())return;
  if(kind==='friend'){
   if(!upgrade(s,'friend',{name:v('name'),color:v('color')})){
@@ -246,12 +323,13 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
   }
   window.scrollTo(0,0);
  }
+ if(kind==='friend')remember('friend',v('name'));
  if(kind==='plan')savePlan(s,fd);
  if(kind==='habit'){
   if(!v('title')||!v('instead'))throw Error('Completa ambos campos.');
   (s.habits??=[]).push({id:uid(),title:v('title'),instead:v('instead'),start:key(),logs:{}});
  }
- if(kind==='adopt'){if(!v('name')||v('name').length>40)throw Error('Elige un nombre de hasta 40 caracteres');s.pet={name:v('name'),color:v('color')};page='minino';window.scrollTo(0,0)}
+ if(kind==='adopt'){if(!v('name')||v('name').length>40)throw Error('Elige un nombre de hasta 40 caracteres');if(!s.pet)remember('adopt',v('name'));s.pet={name:v('name'),color:v('color')};page='minino';window.scrollTo(0,0)}
  if(kind==='add-task'){if(!v('title')||v('title').length>120)throw Error('Escribe una microtarea de hasta 120 caracteres');const t={id:uid(),title:v('title'),goal:v('goal'),minutes:Number(v('minutes')),period:v('period'),daily:true};ensure(s,day).tasks.push({...t,done:false,rewarded:false,skipped:false})}
  if(kind==='edit-goal'){const g=goal(v('id'));if(!v('title')||v('title').length>120)throw Error('Título inválido');g.title=v('title');g.description=v('description');g.active=fd.has('active')}
  if(kind==='evidence'){if(!v('title')||v('title').length>240)throw Error('Escribe un título de hasta 240 caracteres');const id=uid(),photo=fd.get('photo'),has=!!photo?.size;if(!has&&!v('note'))throw Error('Agrega una nota o foto');if(has)await cloud.storePhoto(id,await cloud.resizePhoto(photo));ensure(s,v('date')).evidence.push({id,task:v('task'),title:v('title'),note:v('note'),photo:has,uploaded:false})}
@@ -259,6 +337,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
  }catch(err){if(f.querySelector('.form-error'))f.querySelector('.form-error').textContent=err.message;else toast(err.message)}finally{submit.disabled=false}});
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#acceso='))location.reload()});
 window.addEventListener('online',()=>!ready?boot():dirty?sync():refresh());window.addEventListener('focus',()=>!ready?boot():dirty?sync():refresh());setInterval(()=>!ready?boot():dirty?sync():refresh(),30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveTimer);sync()}});
+$('#dialog').addEventListener('close',()=>setTimeout(settle,0));document.addEventListener('focusout',()=>setTimeout(settle,0));
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icons[el.dataset.icon]);
 const wants=()=>s.pet?needs(s,plan(s,key())).join():'';
 let lastWants='';

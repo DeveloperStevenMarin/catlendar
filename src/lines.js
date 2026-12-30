@@ -750,8 +750,10 @@ Disfruta la parte del camino que ya reconoces.
 Un día bien vivido tiene muchas formas.
 Angie, mañana hay otra página para tus sueños.`.split('\n');
 
-export function dailyLine(date){
+export const dailyLine=date=>phrase(date,0);
+// extra cambia al tocar "Otra frase".
+export function phrase(date,extra){
  const [y,m,d]=date.split('-').map(Number);
  const index=(Date.UTC(y,m-1,d)-Date.UTC(2026,11,30))/86400000;
- return messages[((index*31)%messages.length+messages.length)%messages.length];
+ return messages[((index*31+extra*97)%messages.length+messages.length)%messages.length];
 }

@@ -1,5 +1,5 @@
 // Qué le falta hoy al minino. Son señales para notar, nunca castigos: se van con cada cuidado.
-import {bedtime} from './play.js?v=070';
+import {bedtime} from './play.js?v=080';
 export const NEEDS={
  tired:{care:'sleep',text:'Uaaah… ya tengo sueñito.'},
  hungry:{care:'eat',text:'Mi pancita está haciendo ruiditos…'},

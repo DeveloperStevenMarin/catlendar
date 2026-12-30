@@ -42,8 +42,9 @@ dialog:has(.records){width:min(94vw,560px)}
 .mood-faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
 .mood-faces button{padding:10px 2px;display:grid;justify-items:center;gap:5px;font-size:clamp(11px,3vw,14px);background:var(--bg);transition:transform .15s}
 .mood-faces button:active{transform:scale(.94)}
-.mood-face{width:clamp(36px,10vw,50px);height:auto;display:block}
+.mood-badge{display:grid;place-items:center;width:clamp(50px,14vw,72px);aspect-ratio:1;border-radius:50%;background:var(--feel)}
+.kitty.mood-face{width:88%;max-width:none;height:auto;display:block;animation:none}
 .mood-log{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:7px}
 .mood-log li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:20px;background:var(--peach);font-size:13px;color:var(--ink)}
-.mood-log .mood-face{width:24px}.mood-log button{border:0;background:none;padding:2px 6px;min-height:32px;min-width:32px;font-size:17px}
+.mood-log .mood-badge{width:32px}.mood-log .mood-face *{animation:none}.mood-log button{border:0;background:none;padding:2px 6px;min-height:32px;min-width:32px;font-size:17px}
 @media(prefers-reduced-motion:reduce){.kitty,.kitty *,.deck *,.vinyl *,.notes{animation:none!important}}

@@ -1,6 +1,6 @@
-import {bedtime} from './play.js?v=070';
-import {icons} from './icons.js?v=070';
-import {key,shift,uid,BASE,ROT,plan} from './model.js?v=070';
+import {bedtime} from './play.js?v=080';
+import {icons} from './icons.js?v=080';
+import {key,shift,uid,BASE,ROT,plan} from './model.js?v=080';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
@@ -63,7 +63,7 @@ export function checkHabit(s,id,value,today=key()){
  const h=s.habits?.find(h=>h.id===id&&!h.archived);
  if(!h||!['win','retry'].includes(value)||today<h.start)return false;
  const prev=h.logs[today],earned=value==='win'&&!prev?.rewarded;
- h.logs[today]={value,rewarded:earned||!!prev?.rewarded};
+ h.logs[today]={value,at:new Date().toISOString(),rewarded:earned||!!prev?.rewarded};
  if(earned)s.coins+=3;
  return earned;
 }
