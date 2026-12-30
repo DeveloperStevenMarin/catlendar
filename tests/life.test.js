@@ -3,7 +3,7 @@ import {fresh,ensure,key,shift,counts,valid} from '../src/model.js';
 import {VOICES,voice,draw} from '../src/sounds.js';
 import {SONGS,score,buySong,hasSong,chord,midi} from '../src/music.js';
 import {needs,NEEDS,look,due,energy,wait,when,say,slot,times} from '../src/needs.js';import {care} from '../src/treasures.js';
-import {saveMood,removeMood,moods,moodList,MOOD_TASK} from '../src/moods.js';
+import {saveMood,momentHistory,moods,moodList,MOOD_TASK} from '../src/moods.js';
 import {room} from '../src/room.js';import {kittenArt} from '../src/kittens.js';import {records} from '../src/turntable.js';
 const at=(h,m=0)=>new Date(2026,11,30,h,m);
 test('Todos los sonidos existen y no se repiten hasta agotar el grupo',()=>{
@@ -45,7 +45,7 @@ test('Los cuidados siguen horarios humanos y se le pasan al hacerlos',()=>{
  for(const h of [3,6,12,20]){const html=room(s,'',String,at(h));assert(!/undefined|NaN/.test(html));assert(html.includes('turntable'))}
 });
 import {START,PARTS,parse,format,turn,clean,surprise,isMine} from '../src/design.js';import {saveCare} from '../src/play.js';import {careTask} from '../src/treasures.js';
-import {restarted} from '../src/restart.js';import {stageDone} from '../src/path.js';import {merge} from '../src/merge.js';import {nextLine,MEMORY} from '../src/lines.js';import {purrWave} from '../src/sounds.js';import {settings} from '../src/practice.js';import {readFileSync} from 'node:fs';
+import {restarted} from '../src/restart.js';import {stageDone} from '../src/path.js';import {merge} from '../src/merge.js';import {nextLine,MEMORY} from '../src/lines.js';import {settings} from '../src/practice.js';import {readFileSync} from 'node:fs';
 test('El minino propio admite todas las piezas y nunca texto extraño',()=>{
  let c=START;for(const k of Object.keys(PARTS))for(const _ of Object.keys(PARTS[k][1])){c=turn(c,k,1);for(const [a,l] of [[false,{}],[true,{}],[false,{face:'Triste',bust:true}],[false,{arms:true,messy:true}]])assert(!/undefined|NaN/.test(kittenArt(c,{},a,l)))}
  assert.equal(c,START);assert.equal(clean('mio:"><script>,x'),format(parse('')));assert.equal(clean('gray'),'gray');for(let i=0;i<50;i++){const x=surprise();assert(isMine(x)&&clean(x)===x)}
@@ -69,9 +69,10 @@ test('Empezar de nuevo deja solo los sueños y ningún dispositivo revive lo bor
  for(const m of [merge(old,s,n),merge(old,n,s),merge(null,s,n)])assert.deepEqual(m,n);
  assert.equal(restarted(n,'2099-01-01').reset,'2099-01-01');assert(settings(n,'',{copy:true}).includes('Recuperar lo anterior'));
 });
-test('El ronroneo es parejo y se repite sin salto',()=>{
- const rate=24000,w=purrWave(rate),step=rate/4,rms=[];for(let i=0;i+step<=w.length;i+=step){let e=0;for(let j=0;j<step;j++)e+=w[i+j]**2;rms.push(Math.sqrt(e/step))}
- assert(Math.max(...rms)/Math.min(...rms)<1.35);assert(Math.abs(w[0]-w.at(-1))<.12);assert(w.every(x=>Math.abs(x)<=.86));
+test('Los momentos de pausa no se pueden borrar y quedan en su historial',()=>{
+ const base=fresh(),k=key();saveMood(base,k,'Bien',undefined,'uno');base.days[shift(k,-1)]={tasks:[],evidence:[],notes:'de antes'};const a=structuredClone(base),b=structuredClone(base);
+ a.days[k].moods=[];saveMood(b,k,'Genial',undefined,'dos');for(const m of [merge(base,a,b),merge(base,b,a)])assert.deepEqual(m.days[k].moods.map(x=>x.note).sort(),['dos','uno']);
+ const html=momentHistory(b,{esc:String,fmt:String},7);assert(/uno/.test(html)&&/dos/.test(html)&&/de antes/.test(html)&&!/mood-remove/.test(html+moodList(b.days[k],String)));
 });
 test('La app instalable incluye todos sus archivos',()=>{
  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),v=sw.match(/V='(\d+)'/)[1],js=sw.match(/const JS='([^']+)'/)[1].split(' ');
@@ -84,7 +85,6 @@ test('Cada estado de ánimo queda guardado y premia una vez al día',()=>{
  assert.equal(saveMood(s,k,'Bien'),true);assert.equal(saveMood(s,k,'Triste'),false);assert.equal(saveMood(s,k,'<b>'),null);
  const d=s.days[k];assert.deepEqual(moods(d).map(m=>m.mood),['Bien','Triste']);assert.equal(d.mood,'Triste');assert.equal(s.coins,2);
  assert.equal(counts(d).total,total+1);assert(d.tasks.find(t=>t.id===MOOD_TASK).done);assert(d.moods[0].at);
- for(const m of [...d.moods])removeMood(s,k,m.id);assert.equal(d.mood,'');assert(!d.tasks.find(t=>t.id===MOOD_TASK).done);
  saveMood(s,k,'Genial');assert.equal(s.coins,2);
  const old=shift(k,-1);ensure(s,old).mood='Neutral';assert.equal(moods(s.days[old]).length,1);saveMood(s,old,'Bien');
  assert.deepEqual(moods(s.days[old]).map(m=>[m.mood,m.at]),[['Neutral',null],['Bien',null]]);

@@ -1,10 +1,11 @@
-import {hoursPanel} from './needs.js?v=110';
-import {restartPanel} from './restart.js?v=110';
-import {looks} from './look.js?v=110';
-import {lines,refreshToday} from './path.js?v=110';
-import {owner} from './connect.js?v=110';
-import {icons} from './icons.js?v=110';
-import {key,shift,uid,BASE,plan} from './model.js?v=110';
+import {PURRS} from './sounds.js?v=111';
+import {hoursPanel} from './needs.js?v=111';
+import {restartPanel} from './restart.js?v=111';
+import {looks} from './look.js?v=111';
+import {lines,refreshToday} from './path.js?v=111';
+import {owner} from './connect.js?v=111';
+import {icons} from './icons.js?v=111';
+import {key,shift,uid,BASE,plan} from './model.js?v=111';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
@@ -19,7 +20,7 @@ export function settings(s,lock,more={}){
  return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar mi espacio</h1></header>
  ${looks(s,esc(owner(s)),lock)}
  ${more.install||''}
- ${hoursPanel(s,lock)}
+ ${hoursPanel(s,lock,PURRS)}
  <section class="panel area-panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
  <div class="actions">${button('new-micro','Crear microtarea','',lock)}${button('new-plan','Crear rutina','',lock)}</div>
  <div class="goal-grid">${groups}</div></section>

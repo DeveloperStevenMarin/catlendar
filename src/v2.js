@@ -1,33 +1,33 @@
-import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=110';
-import {games,playground,startGame} from './games.js?v=110';
-import {award} from './achievements.js?v=110';
-import {memory,memoryDays,totals} from './memories.js?v=110';
-import {merge,pack,unpack} from './merge.js?v=110';
-import {log} from './diary.js?v=110';
-import {meow} from './sounds.js?v=110';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=110';
-import {MOOD_TASK,moodPanel,moods,saveMood,removeMood} from './moods.js?v=110';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=110';
-import {records,sceneDeck,playerBar} from './turntable.js?v=110';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=110';
-import {lineToday,nextLine} from './lines.js?v=110';
-import {room,market} from './room.js?v=110';
-import {care,careTask} from './treasures.js?v=110';
-import {invitation,readLink,owner} from './connect.js?v=110';
-import {kittenArt} from './kittens.js?v=110';
-import {cameraBox,camera} from './camera.js?v=110';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=110';
-import {adoption,collection,trophy} from './adoption.js?v=110';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=110';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=110';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=110';
-import {restarted,restartForm} from './restart.js?v=110';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=110';
-import {tone,COLORS} from './look.js?v=110';
-import {icons,goalIcons} from './icons.js?v=110';
+import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=111';
+import {games,playground,startGame} from './games.js?v=111';
+import {award} from './achievements.js?v=111';
+import {memory,memoryDays,totals} from './memories.js?v=111';
+import {merge,pack,unpack} from './merge.js?v=111';
+import {log} from './diary.js?v=111';
+import {meow,choosePurr,tryPurr,PURRS} from './sounds.js?v=111';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=111';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=111';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=111';
+import {records,sceneDeck,playerBar} from './turntable.js?v=111';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=111';
+import {lineToday,nextLine} from './lines.js?v=111';
+import {room,market} from './room.js?v=111';
+import {care,careTask} from './treasures.js?v=111';
+import {invitation,readLink,owner} from './connect.js?v=111';
+import {kittenArt} from './kittens.js?v=111';
+import {cameraBox,camera} from './camera.js?v=111';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=111';
+import {adoption,collection,trophy} from './adoption.js?v=111';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=111';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=111';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=111';
+import {restarted,restartForm} from './restart.js?v=111';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=111';
+import {tone,COLORS} from './look.js?v=111';
+import {icons,goalIcons} from './icons.js?v=111';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=110';
-import * as cloud from './cloud.js?v=110';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=111';
+import * as cloud from './cloud.js?v=111';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -53,7 +53,7 @@ let outside=!cfg&&!['localhost','127.0.0.1'].includes(location.hostname);
 let rev=cache?.revision??0,dirty=!!cache?.dirty,role=cfg?cache?.role||'pending':'local',ready=!cfg,syncing=false,again=false;
 // base es la última versión que este dispositivo y la nube tenían en común.
 let base=dirty?unpack(cache.base,s):cache?structuredClone(s):null,stale=false;
-let page='hoy',day=key(),week=key(),month=key().slice(0,7),shown=30,toastTimer,saveTimer,stopGame,lens=null;
+let page='hoy',day=key(),week=key(),month=key().slice(0,7),shown=30,momentsShown=7,toastTimer,saveTimer,stopGame,lens=null;
 const readOnly=()=>role==='viewer'||role==='pending'||!ready;
 // Solo se avisa cuando algo todavía no llegó a la nube.
 let notice='';
@@ -190,7 +190,7 @@ const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag
 const pet=()=>{let p=s.pet||{name:'Tu minino',color:'orange'};let items=Object.values(s.equipped).map(id=>SHOP.find(x=>x.id===id)?.icon||'').join(' ');return '<div class="pet-art '+esc(p.color)+'"><span class="spark one">'+icons.spark+'</span><span class="spark two">'+icons.heart+'</span>'+kittenArt(p.color,s.equipped)+'<span class="pet-items">'+items+'</span>'+trophy(s,key())+'</div>'};
 const progress=(n,d)=>'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(d?Math.round(n/d*100):0)+'"><i style="width:'+(d?Math.min(100,n/d*100):0)+'%"></i></div>';
 function render(){
- stale=false;document.documentElement.dataset.color=outside?'coral':tone(s);
+ stale=false;choosePurr(s.purr);document.documentElement.dataset.color=outside?'coral':tone(s);
  if(outside){$('.shell').classList.add('adopting');$('#view').innerHTML=doorway();return}
  if(!ready){$('#view').innerHTML='<p class="empty">Preparando tu espacio…</p>';return}
  document.documentElement.dataset.theme=s.theme==='dark'?'dark':'light';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const gate=!s.pet&&!skippedAdoption&&!readOnly();
@@ -226,7 +226,7 @@ const watcher=new IntersectionObserver(all=>{for(const x of all)if(x.isIntersect
 const showPhotos=()=>{watcher.disconnect();document.querySelectorAll('[data-photo]:not([src])').forEach(x=>watcher.observe(x))};
 function evidenceList(es){return es.length?'<div class="evidence-list">'+es.map(e=>'<article><button class="evidence-icon" aria-label="Ver evidencia" data-action="view-evidence" data-id="'+esc(e.id)+'">'+(e.photo?'<img alt="" data-photo="'+esc(e.id)+'"'+(seen.has(e.id)?' src="'+esc(seen.get(e.id))+'"':'')+'>':icons.note)+'</button><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.note||'Recuerdo guardado')+'</p>'+(e.photo&&cfg?'<small class="cloud-mark">'+(e.uploaded?icons.check+' Foto en la nube':lost.has(e.id)?'La foto se quedó en otro dispositivo o enlace':'Subiendo la foto…')+'</small>':'')+'</div></article>').join('')+'</div>':'<p class="empty">Tus pequeños logros tendrán un lugar aquí.</p>'}
 function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+'<div class="actions new-dream">'+btn(icons.spark+' Crear una meta','new-goal',lock())+'</div>'+pathPanel(s,lock())+(s.goals.length?calendar(s,month):'')+(s.goals.length?'':'<section class="panel empty-dream"><h2>Tu primer sueño empieza aquí</h2><p>Escribe algo que quieras lograr y uno o dos pasos pequeños para empezar. Aparecerán en Mi día los días que elijas.</p></section>')+AREAS.filter(a=>s.goals.some(g=>g.area===a[0])).map(a=>'<section class="panel area-panel dream '+a[0]+'"><h2>'+a[1]+' '+a[2]+'</h2><div class="goal-grid">'+s.goals.filter(g=>g.area===a[0]).map(g=>{const p=goalStats(s,g.id);return '<article class="goal"><div class="panel-title"><h3>'+(goalIcons[g.id]||a[1])+' '+esc(g.title)+'</h3><button aria-label="Editar sueño" data-action="edit-goal" data-id="'+esc(g.id)+'"'+lock()+'>'+icons.brush+'</button></div><p>'+esc(g.description)+'</p>'+progress(p.done,p.total)+'<small>'+p.done+(p.done===1?' acción · ':' acciones · ')+p.evidence+(p.evidence===1?' recuerdo':' recuerdos')+(g.active===false?' · en pausa':'')+(focus(s).includes(g)?' · en foco':'')+'</small>'+road(s,g,lock())+btn('+ Paso diario','new-step','class="step" data-id="'+esc(g.id)+'"'+lock())+'</article>'}).join('')+'</div></section>').join('')}
-function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=memoryDays(s);return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+cloudState()+'<div class="totals">'+totals(s).map(([k,n])=>'<article><strong>'+n+'</strong><span>'+k+'</span></article>').join('')+'</div>'+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section>'+'<section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.slice(0,shown).map(k=>memory(s,k,{esc,fmt,evidence:evidenceList})).join('')+(keys.length>shown?btn('Ver días anteriores','more-days','class="secondary"'):''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
+function history(){const rows=weekly(s,week),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),keys=memoryDays(s);return heading('HUELLAS EN EL TIEMPO','Recuerdos y progreso','Cada registro cuenta una parte de tu historia.')+cloudState()+'<div class="totals">'+totals(s).map(([k,n])=>'<article><strong>'+n+'</strong><span>'+k+'</span></article>').join('')+'</div>'+'<section class="panel"><div class="panel-title"><h2>Resumen semanal</h2><div class="controls">'+btn(icons.prev,'week-prev')+btn('Esta semana','week-today')+btn(icons.next,'week-next')+'</div></div><p class="muted">'+esc(fmt(rows[0].date))+' – '+esc(fmt(rows[6].date))+' · '+done+' de '+total+' misiones registradas</p><div class="week-chart">'+rows.map(r=>'<button class="week-day" data-action="open-day" data-id="'+r.date+'"><span class="bar-track"><i style="height:'+(r.total?Math.max(4,r.done/r.total*100):0)+'%"></i></span><strong>'+r.done+'</strong><small>'+esc(fmt(r.date))+'</small></button>').join('')+'</div></section>'+momentHistory(s,{esc,fmt},momentsShown)+'<section class="panel area-panel"><h2>Mi línea del tiempo</h2>'+(keys.length?keys.slice(0,shown).map(k=>memory(s,k,{esc,fmt,evidence:evidenceList})).join('')+(keys.length>shown?btn('Ver días anteriores','more-days','class="secondary"'):''):'<p class="empty">Aún no hay días registrados.</p>')+'</section>'}
 function kitten(){
  if(s.pet)return room(s,lock(),esc);
  return heading('MI MININO','Hola, '+owner(s),'Elige a tu compañero para empezar a decorar su casita.')+'<section class="hero">'+btn('Adoptar','adopt','class="primary"'+lock())+pet()+'</section>';
@@ -294,7 +294,7 @@ function stroke(b){
  }
  b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','view-evidence','proofs','market','records','disc','disc-stop','retry','reload','stay','theme','phrase','more-days','stroke'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','moments','more-moments','hear-purr','view-evidence','proofs','market','records','disc','disc-stop','retry','reload','stay','theme','phrase','more-days','stroke'].includes(a)){}else if(readOnly())return;
  if(a==='reload')return location.reload();
  if(a==='phrase'){nextLine(s,key(),true);if(!readOnly())quiet();$('.daily-line p').textContent=lineToday(s,key(),owner(s));return}
  if(a==='install'){if(await install())toast('Catlendar ya está en tu celular');return render()}
@@ -354,7 +354,9 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  }
  if(a==='skip'){const t=ensure(s,taskDay()).tasks.find(x=>x.id===id);if(t){t.skipped=!t.skipped;t.done=false;changed()}return}
  if(a==='mood'){if(day>key())return;const w=writing();w.mood=w.mood===value?'':value;if(day===key())keepDraft();document.querySelectorAll('[data-action=mood]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value===w.mood));return}
- if(a==='mood-remove'){removeMood(s,day,id);return changed()}
+ if(a==='moments'){page='historial';render();$('#moments')?.scrollIntoView();return}
+ if(a==='more-moments'){momentsShown+=20;const at=window.scrollY;render();return window.scrollTo(0,at)}
+ if(a==='hear-purr')return tryPurr($('#purr').value);
  if(a==='records')return openDialog(records(s,lock()));
  if(a==='disc'){if(hasSong(s,id))await playSong(id,showMusic);return}
  if(a==='disc-stop'){stopSong();return showMusic()}
@@ -423,6 +425,7 @@ if(e.target.id==='bedtime'&&!readOnly()&&e.target.value){
 }
 if(e.target.name==='tone'&&!readOnly()&&Object.hasOwn(COLORS,e.target.value)){s.color=e.target.value;changed();$('[name=tone]:checked')?.focus({preventScroll:true});return}
 if(e.target.id==='nick'&&!readOnly()){s.nick=e.target.value.trim();changed();return toast('Hola, '+owner(s))}
+if(e.target.id==='purr'){if(Object.hasOwn(PURRS,e.target.value)){if(!readOnly()){s.purr=e.target.value;quiet()}tryPurr(e.target.value)}return}
 if(e.target.dataset.every&&!readOnly()){(s.hours??={})[e.target.dataset.every]=Number(e.target.value);quiet();return toast('Horario guardado')}
 if(e.target.dataset.hour&&Object.hasOwn(HOURS,e.target.dataset.hour)&&!readOnly()){const k=e.target.dataset.hour;(s.hours??={})[k]=[...document.querySelectorAll('[data-hour='+k+']')].map(x=>x.value).filter(Boolean).sort();quiet();return toast('Horario guardado')}
 if(e.target.id==='friend-color'){$('#friend-art').innerHTML=kittenArt(e.target.value);return}

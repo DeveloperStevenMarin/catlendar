@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin conexión. Los datos y las fotos de la nube nunca pasan por aquí.
-const V='110',CACHE='catlendar-'+V;
+const V='111',CACHE='catlendar-'+V;
 const JS='achievements adoption camera careicons cloud collection connect design diary expansion furniture games icons install kittens lines lines2 look memories merge model moods music needs path play practice restart room songs sounds treasures turntable v2'.split(' ');
 const CSS='v2 room play life games'.split(' ');
 const SHELL=['./','./manifest.webmanifest','./src/cat.svg','./src/meow.wav','./src/pwa/icon-192.png',...JS.map(x=>`./src/${x}.js?v=${V}`),...CSS.map(x=>`./src/${x}.css?v=${V}`)];

@@ -13,8 +13,11 @@ Licencia [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.es):
 
 `meow.wav` ya formaba parte de Catlendar.
 
-## Ronroneo
-No es una grabación: `src/sounds.js` lo genera en el navegador.
+## Ronroneo (Wikimedia Commons, dominio público)
+Recortados, limpiados y nivelados.
+- `ronroneo-suave`: File:Purring cat.oga, de Mysid
+- `ronroneo-cercano`: File:Whiskers' purr edit.ogg, de Adam Cuerden, editado por X!
+- `ronroneo-profundo`: File:Purring cat bertie.ogg, de jim_mowatt
 
 ## Música
 Las melodías no son grabaciones: `src/music.js` las interpreta con el navegador. Son composiciones originales de Catlendar o arreglos propios de obras en dominio público.

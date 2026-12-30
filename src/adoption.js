@@ -1,7 +1,7 @@
-import {kittenArt} from './kittens.js?v=110';
-import {START,builder} from './design.js?v=110';
-import {icons} from './icons.js?v=110';
-import {CATS,YEAR_REWARDS,activeDays} from './collection.js?v=110';
+import {kittenArt} from './kittens.js?v=111';
+import {START,builder} from './design.js?v=111';
+import {icons} from './icons.js?v=111';
+import {CATS,YEAR_REWARDS,activeDays} from './collection.js?v=111';
 const coats=['orange','gray','cream','midnight','spots'];
 export function adoption(name='Angie'){
  return `<div class="welcome">

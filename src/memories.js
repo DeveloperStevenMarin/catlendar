@@ -1,9 +1,9 @@
-import {icons} from './icons.js?v=110';
-import {careIcons} from './careicons.js?v=110';
-import {care} from './treasures.js?v=110';
-import {games} from './games.js?v=110';
-import {counts} from './model.js?v=110';
-import {moods,moodList,MOOD_TASK} from './moods.js?v=110';
+import {icons} from './icons.js?v=111';
+import {careIcons} from './careicons.js?v=111';
+import {care} from './treasures.js?v=111';
+import {games} from './games.js?v=111';
+import {counts} from './model.js?v=111';
+import {moods,moodList,MOOD_TASK} from './moods.js?v=111';
 export const memoryDays=s=>[...new Set([...Object.keys(s.days),...(s.habits||[]).flatMap(h=>Object.keys(h.logs))])].sort().reverse();
 const hour=at=>at?new Intl.DateTimeFormat('es-CO',{hour:'numeric',minute:'2-digit'}).format(new Date(at)):'';
 const EVENTS={adopt:e=>[icons.cat,'Adoptaste a '+e.what],friend:e=>[icons.cat,e.what+' llegó a la familia'],buy:e=>[icons.shop,'Nuevo en la casita: '+e.what],disc:e=>[icons.spark,'Nuevo disco: '+e.what],upgrade:e=>[icons.home,'Estrenaron '+e.what],stage:e=>[icons.crown,'Etapa lograda: '+e.what],close:e=>[icons.moon,'Cierre de la semana'+(e.what?': '+e.what:'')],medal:e=>[icons.crown,'Medalla: '+e.what]};
@@ -18,7 +18,7 @@ export function memory(s,k,{esc,fmt,evidence}){
  const special=events.filter(e=>EVENTS[e.type]).map(e=>{const [icon,text]=EVENTS[e.type](e);return row(icon,esc(text),e.at)});
  const any=tasks.length||cared.length||habits.length||special.length||d.notes||d.evidence.length||moods(d).length;
  return `<article class="timeline"><div class="panel-title"><button data-action="open-day" data-id="${esc(k)}">${esc(fmt(k))} · ${esc(k)}</button><span class="pill">${c.done} / ${c.total}</span></div>
- ${moodList(d,esc,null,s.pet?.color)}${d.notes?`<blockquote>${esc(d.notes)}</blockquote>`:''}${d.evidence.length?evidence(d.evidence):''}
+ ${moodList(d,esc,s.pet?.color)}${d.notes?`<blockquote>${esc(d.notes)}</blockquote>`:''}${d.evidence.length?evidence(d.evidence):''}
  ${group('Lo que logré',tasks)}${group('Con '+esc(s.pet?.name||'mi minino'),cared)}${group('Hábitos',habits)}${group('Momentos especiales',special)}
  ${any?'':'<p class="empty">Un día de descanso.</p>'}</article>`;
 }

@@ -31,7 +31,7 @@ test('La misma tarea, hábito o compra en ambos lados se cuenta una vez',()=>{
 test('Quitar algo en un dispositivo no lo revive el otro',()=>{
  const base=start();saveMood(base,today,'Bien');base.owned=['bow'];base.equipped={accessory:'bow'};base.disabled=['agua'];
  const a=copy(base),b=copy(base);a.days[today].moods=[];delete a.equipped.accessory;a.disabled=[];a.cared={pet:'2026-12-30T10:00:00Z'};b.cared={pet:'2026-12-30T11:00:00Z'};b.days[today].notes='hola';
- const s=merge(base,a,b);assert.equal(s.days[today].moods.length,0);assert.deepEqual(s.equipped,{});assert.deepEqual(s.disabled,[]);assert.equal(s.cared.pet,'2026-12-30T11:00:00Z');assert.equal(s.days[today].notes,'hola');
+ const s=merge(base,a,b);assert.equal(s.days[today].moods.length,base.days[today].moods.length);assert.deepEqual(s.equipped,{});assert.deepEqual(s.disabled,[]);assert.equal(s.cared.pet,'2026-12-30T11:00:00Z');assert.equal(s.days[today].notes,'hola');
 });
 test('La copia base compacta se recupera igual y el orden de las claves no importa',()=>{
  const base=start();for(let i=1;i<9;i++)ensure(base,shift(today,-i));const s=copy(base);complete(s,today,s.days[today].tasks[0].id,true);ensure(s,shift(today,1));

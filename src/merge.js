@@ -1,7 +1,7 @@
 // Une los cambios de dos dispositivos a partir de la última versión que ambos conocían.
-import {SHOP} from './treasures.js?v=110';
-import {SONGS} from './songs.js?v=110';
-import {rewards} from './expansion.js?v=110';
+import {SHOP} from './treasures.js?v=111';
+import {SONGS} from './songs.js?v=111';
+import {rewards} from './expansion.js?v=111';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 // La base de datos puede cambiar el orden de las claves.
 export const stable=x=>Array.isArray(x)?'['+x.map(v=>v===undefined?'null':stable(v)).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join()+'}':JSON.stringify(x)??'undefined';
@@ -40,6 +40,11 @@ export function merge(base,mine,theirs){
  // Si un lado empezó de nuevo, manda el reinicio más reciente: lo borrado no vuelve.
  if((mine.reset||'')!==(theirs.reset||''))return structuredClone((mine.reset||'')>(theirs.reset||'')?mine:theirs);
  const s=structuredClone(join(base??undefined,mine,theirs)),old=base||{};
+ // Los momentos de pausa nunca se borran: se conservan los de ambos lados.
+ for(const [k,d] of Object.entries(s.days)){
+  const all=[...(theirs.days[k]?.moods||[]),...(mine.days[k]?.moods||[])],ids=new Set();
+  if(all.length)d.moods=all.filter(m=>!ids.has(m.id)&&ids.add(m.id)).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+ }
  for(const k of ['coins','xp'])s[k]=mine[k]+theirs[k]-(old[k]||0);
  for(const k of Object.keys(s.cared||{}))s.cared[k]=[mine.cared?.[k],theirs.cared?.[k]].filter(Boolean).sort().at(-1);
  // Lo que ambos ganaron o canjearon por separado se cuenta una sola vez.

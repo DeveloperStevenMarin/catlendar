@@ -4,7 +4,8 @@ const list=(name,n)=>Array.from({length:n},(_,i)=>`sounds/${name}-${String(i+1).
 export const VOICES={
  pide:list('pide',20),
  juega:[...list('juega',22),'meow.wav'],
- feliz:list('feliz',20)
+ feliz:list('feliz',20),
+ ronroneo:['suave','cercano','profundo'].map(x=>'sounds/ronroneo-'+x+'.mp3')
 };
 let context;
 export function audio(){
@@ -52,7 +53,7 @@ export async function meow(d){
  try{
   const old=playing;playing=null;
   if(old)for(const p of old){p.volume.gain.setTargetAtTime(0,ctx.currentTime,.04);p.source.stop(ctx.currentTime+.25)}
-  if(name==='ronroneo')return soothe(9);
+  if(name==='ronroneo')return soothe(8);
   const first=await play(ctx,name);playing=[first];
   // Cuando está bien cuidado, a veces termina ronroneando.
   if(name==='feliz'&&Math.random()<.5)soothe(first.length+7,first.length*.7);
@@ -78,35 +79,33 @@ export function pouring(){
  s.connect(f).connect(g).connect(ctx.destination);s.start();
  return {tone:level=>f.frequency.setTargetAtTime(500+level*1300,ctx.currentTime,.05),stop(){g.gain.setTargetAtTime(0,ctx.currentTime,.05);s.stop(ctx.currentTime+.4)}};
 }
-// Ronroneo continuo, hecho en el navegador: unas 25 vibraciones graves por segundo sobre una respiración lenta.
-// El ciclo dura un número exacto de vibraciones, así se repite sin cortes ni cambios bruscos.
-export function purrWave(rate,seconds=8){
- const n=Math.round(rate*seconds),out=new Float32Array(n),noise=new Float32Array(n);
- for(let i=0;i<n;i++)noise[i]=Math.random()*2-1;
- // Dos pasadas en círculo dejan el soplo suave y sin costura.
- for(const hz of [420,900]){const k=1-Math.exp(-2*Math.PI*hz/rate);let y=0;for(let i=0;i<2*n;i++){y+=k*(noise[i%n]-y);if(i>=n)noise[i-n]=y}}
- const parts=Array.from({length:20},(_,i)=>{const h=i+1;return [h,Math.exp(-(((h-5)/5.5)**2)),.07*h*h]});
- let top=0;
- for(let i=0;i<n;i++){
-  const t=i/rate,breath=Math.sin(2*Math.PI*t/4),phase=25*t-.7*Math.cos(2*Math.PI*t/4)/(2*Math.PI)*4,beat=phase-Math.floor(phase);
-  let v=0;for(const [h,a,p] of parts)v+=a*Math.sin(2*Math.PI*h*phase+p);
-  out[i]=(v*.16+noise[i]*1.6*Math.exp(-3*beat))*(.93+.07*breath);top=Math.max(top,Math.abs(out[i]));
- }
- for(let i=0;i<n;i++)out[i]*=.85/top;
- return out;
-}
-let wave=null;
+// Ronroneos reales. Cada rato usa una sola grabación, encadenada con un fundido largo para que suene pareja.
+export const PURRS={suave:'Suave',cercano:'Cercano',profundo:'Profundo'};
+let chosen='suave';
+export const choosePurr=k=>{chosen=Object.hasOwn(PURRS,k||'')?k:'suave'};
+const up=Float32Array.from({length:33},(_,i)=>Math.sin(i/32*Math.PI/2)),down=up.slice().reverse();
 export function purr(){
  const ctx=audio();if(!ctx)return {level(){},stop(){}};
- if(!wave){const w=purrWave(ctx.sampleRate);wave=ctx.createBuffer(1,w.length,ctx.sampleRate);wave.getChannelData(0).set(w)}
- const s=ctx.createBufferSource(),warm=ctx.createBiquadFilter(),out=ctx.createGain();
- s.buffer=wave;s.loop=true;warm.type='lowpass';warm.frequency.value=520;out.gain.value=0;s.connect(warm).connect(out).connect(ctx.destination);s.start();
- return {level:v=>out.gain.setTargetAtTime(v,ctx.currentTime,.7),stop(){out.gain.setTargetAtTime(0,ctx.currentTime,.5);s.stop(ctx.currentTime+3)}};
+ const out=ctx.createGain(),fade=1.1,path='sounds/ronroneo-'+chosen+'.mp3',live=new Set();out.gain.value=0;out.connect(ctx.destination);
+ let on=true,at=0,timer;
+ async function next(){
+  try{
+   const buffer=await load(ctx,path);if(!on)return;
+   at=Math.max(at,ctx.currentTime+.03);
+   const s=ctx.createBufferSource(),g=ctx.createGain(),end=at+buffer.duration;
+   s.buffer=buffer;s.connect(g).connect(out);g.gain.value=0;g.gain.setValueCurveAtTime(up,at,fade);g.gain.setValueCurveAtTime(down,end-fade,fade);
+   s.start(at);live.add(s);s.onended=()=>live.delete(s);at=end-fade;timer=setTimeout(next,Math.max(0,(at-ctx.currentTime-1.5)*1000));
+  }catch{/* sin conexión no hay ronroneo, el juego sigue */}
+ }
+ next();
+ return {level:v=>out.gain.setTargetAtTime(v,ctx.currentTime,.6),stop(){on=false;clearTimeout(timer);out.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>{for(const s of live)try{s.stop()}catch{}out.disconnect()},2500)}};
 }
-// Ronronea un rato; acariciar otra vez alarga el mismo ronroneo en vez de empezar otro.
+// Ronronea un ratito y se calma; acariciar otra vez alarga el mismo ronroneo.
 let calm=null,calmEnd=0;
 export function soothe(seconds,delay=0){
- setTimeout(()=>calm?.level(.5),delay*1000);
+ setTimeout(()=>calm?.level(.7),delay*1000);
  if(!calm)calm=purr();
  clearTimeout(calmEnd);calmEnd=setTimeout(()=>{calm?.stop();calm=null},seconds*1000);
 }
+// Para escuchar el elegido en Ajustes, sin mezclarlo con el anterior.
+export function tryPurr(k){choosePurr(k);calm?.stop();calm=null;soothe(6)}

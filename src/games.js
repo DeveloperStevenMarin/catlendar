@@ -1,9 +1,9 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=110';
-import {kittenArt} from './kittens.js?v=110';
-import {toys} from './careicons.js?v=110';
-import {object} from './furniture.js?v=110';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=110';
+import {icons} from './icons.js?v=111';
+import {kittenArt} from './kittens.js?v=111';
+import {toys} from './careicons.js?v=111';
+import {object} from './furniture.js?v=111';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=111';
 
 export const games={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},
@@ -72,13 +72,16 @@ const heart=icons.heart;
 const art=(g,look,asleep=false)=>kittenArt(g.s.pet.color,g.s.equipped,asleep,look);
 const rounds={
  pet(g){
-  const ring=g.add('ring'),word=g.add('word'),sound=purr();sound.level(.5);word.setAttribute('aria-live','polite');
+  const ring=g.add('ring'),word=g.add('word'),sound=purr();let quietly=0;word.setAttribute('aria-live','polite');
   g.signal.addEventListener('abort',()=>sound.stop());
   g.stage.append(g.cat);g.cat.innerHTML=kittenArt(g.s.pet.color,g.s.equipped,true);
-  const IN=4,OUT=6;let t=-2.2,round=0,hearts=0,touch=0,last=null,spoken='';
+  const IN=4,OUT=6;let t=-2.2,round=0,hearts=0,touch=0,rest=0,last=null,spoken='';
   const tell=x=>{if(x!==spoken)word.textContent=spoken=x};tell('Acomódate… vamos a respirar');
   g.frame(dt=>{
-   t+=dt;touch=Math.max(0,touch-dt);let k=0;if(!touch){g.cat.style.setProperty('--lean','0deg');g.cat.classList.remove('purring')}
+   t+=dt;touch=Math.max(0,touch-dt);rest=Math.max(0,rest-dt);
+   // Ronronea dos respiraciones y descansa una; con caricias vuelve enseguida.
+   const want=rest||t<0||t%30<20?.7:0;if(want!==quietly)sound.level(quietly=want);
+   let k=0;if(!touch){g.cat.style.setProperty('--lean','0deg');g.cat.classList.remove('purring')}
    if(t>=0){
     const r=Math.floor(t/(IN+OUT));
     if(r>round){round=r;chime(scale(r),{decay:1.4,gain:.06});g.pose('hop',700);g.burst(g.W/2,g.H*.4,'star',8,90);if(g.step()){tell('Qué rico respirar juntos');return g.end(hearts,g.count+' respiraciones completas.')}}
@@ -89,7 +92,7 @@ const rounds={
   });
   g.on(g.el,'change',e=>{if(e.target.name==='calm')g.aim(Number(e.target.value))});
   let awake=null;navigator.wakeLock?.request('screen').then(x=>{awake=x;if(g.signal.aborted)x.release()}).catch(()=>{});g.signal.addEventListener('abort',()=>awake?.release().catch(()=>{}));
-  const love=(x,y)=>{hearts++;touch=1.2;g.cat.style.setProperty('--lean',Math.max(-11,Math.min(11,(x/g.W-.5)*34))+'deg');g.cat.classList.add('purring');g.puff(x+between(-14,14),y-10,heart,'love h'+hearts%3);navigator.vibrate?.(12)};
+  const love=(x,y)=>{hearts++;touch=1.2;rest=6;g.cat.style.setProperty('--lean',Math.max(-11,Math.min(11,(x/g.W-.5)*34))+'deg');g.cat.classList.add('purring');g.puff(x+between(-14,14),y-10,heart,'love h'+hearts%3);navigator.vibrate?.(12)};
   g.on(g.stage,'pointerdown',e=>{g.stage.setPointerCapture(e.pointerId);last=g.at(e);love(...last)});
   g.on(g.stage,'pointermove',e=>{if(!last)return;const p=g.at(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>24){last=p;love(...p)}});
   for(const x of ['pointerup','pointercancel'])g.on(g.stage,x,()=>last=null);
