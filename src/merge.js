@@ -1,7 +1,7 @@
 // Une los cambios de dos dispositivos a partir de la última versión que ambos conocían.
-import {SHOP} from './treasures.js?v=118';
-import {SONGS} from './songs.js?v=118';
-import {rewards} from './expansion.js?v=118';
+import {SHOP} from './treasures.js?v=119';
+import {SONGS} from './songs.js?v=119';
+import {rewards} from './expansion.js?v=119';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 // La base de datos puede cambiar el orden de las claves.
 export const stable=x=>Array.isArray(x)?'['+x.map(v=>v===undefined?'null':stable(v)).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join()+'}':JSON.stringify(x)??'undefined';
