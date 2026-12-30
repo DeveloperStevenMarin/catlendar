@@ -1,36 +1,36 @@
-import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=116';
-import {games,playground,startGame} from './games.js?v=116';
-import {award} from './achievements.js?v=116';
-import {memory,memoryDays,totals} from './memories.js?v=116';
-import {merge,pack,unpack} from './merge.js?v=116';
-import {log} from './diary.js?v=116';
-import {wear,curtain} from './face.js?v=116';
-import {noticesPanel,wakeNotices,plan as planNotices,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=116';
-import {soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=116';
-import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=116';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=116';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=116';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=116';
-import {records,sceneDeck,playerBar} from './turntable.js?v=116';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=116';
-import {lineToday,nextLine} from './lines.js?v=116';
-import {room,market} from './room.js?v=116';
-import {care,careTask} from './treasures.js?v=116';
-import {invitation,readLink,owner} from './connect.js?v=116';
-import {kittenArt} from './kittens.js?v=116';
-import {cameraBox,camera} from './camera.js?v=116';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=116';
-import {adoption,collection,trophy} from './adoption.js?v=116';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=116';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=116';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=116';
-import {restarted,restartForm} from './restart.js?v=116';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=116';
-import {tone,COLORS} from './look.js?v=116';
-import {icons,goalIcons} from './icons.js?v=116';
+import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=117';
+import {games,playground,startGame} from './games.js?v=117';
+import {award} from './achievements.js?v=117';
+import {memory,memoryDays,totals} from './memories.js?v=117';
+import {merge,pack,unpack} from './merge.js?v=117';
+import {log} from './diary.js?v=117';
+import {wear,curtain} from './face.js?v=117';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=117';
+import {soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=117';
+import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=117';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=117';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=117';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=117';
+import {records,sceneDeck,playerBar} from './turntable.js?v=117';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=117';
+import {lineToday,nextLine} from './lines.js?v=117';
+import {room,market} from './room.js?v=117';
+import {care,careTask} from './treasures.js?v=117';
+import {invitation,readLink,owner} from './connect.js?v=117';
+import {kittenArt} from './kittens.js?v=117';
+import {cameraBox,camera} from './camera.js?v=117';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=117';
+import {adoption,collection,trophy} from './adoption.js?v=117';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=117';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=117';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=117';
+import {restarted,restartForm} from './restart.js?v=117';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=117';
+import {tone,COLORS} from './look.js?v=117';
+import {icons,goalIcons} from './icons.js?v=117';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=116';
-import * as cloud from './cloud.js?v=116';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=117';
+import * as cloud from './cloud.js?v=117';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -65,7 +65,7 @@ const OFFLINE='Sin conexión. Tus cambios están a salvo aquí y se subirán sol
 const trouble=e=>e instanceof TypeError||navigator.onLine===false?OFFLINE:'Aún no se pudo guardar en la nube: '+e.message;
 const cloudState=()=>'<p id="cloud-state" class="'+(dirty||notice?'waiting':'')+'">'+(cfg?(notice?esc(notice):dirty||due()?'Guardando en la nube…':icons.check+' Todo guardado en la nube'):'')+'</p>';
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3800)}
-function persist(){try{if(cfg)localStorage.setItem(CACHE,JSON.stringify({state:s,revision:rev,dirty,role,...(dirty?{base:pack(base,s)}:{})}));else localStorage.setItem(LOCAL,JSON.stringify(s));return true}catch{toast('No se pudo guardar en este dispositivo.');return false}}
+function persist(){if(cfg&&ready&&role==='editor')planNotices(s);try{if(cfg)localStorage.setItem(CACHE,JSON.stringify({state:s,revision:rev,dirty,role,...(dirty?{base:pack(base,s)}:{})}));else localStorage.setItem(LOCAL,JSON.stringify(s));return true}catch{toast('No se pudo guardar en este dispositivo.');return false}}
 function changed(){
  if(readOnly())return;
  const won=award(s,key());if(won.length)setTimeout(()=>toast(won.length>1?'¡Ganaste '+won.length+' medallas!':'¡Medalla nueva: '+won[0].name+'!'),900);
@@ -112,7 +112,7 @@ async function sync(){
    const r=await cloud.read(cfg);if(!valid(r.state))throw Error('Formato incompatible');
    s=merge(base,s,r.state);base=structuredClone(r.state);rev=r.revision;dirty=true;refreshView();
   }
-  planNotices(s);persist();status(failed?failed instanceof TypeError?OFFLINE:'Una foto no ha subido todavía. Está a salvo aquí y se reintentará sola: '+failed.message:'');
+  persist();status(failed?failed instanceof TypeError?OFFLINE:'Una foto no ha subido todavía. Está a salvo aquí y se reintentará sola: '+failed.message:'');
   if(dirty)again=true;refreshView();
  }catch(e){dirty=true;persist();status(trouble(e))}
  finally{syncing=false;if(again){again=false;setTimeout(sync,250)}}
@@ -170,7 +170,7 @@ async function boot(){
   }
   if(role==='editor'){const named=!!s.owner;if(!named)s.owner=cfg.name||'Angie';if(prepare(s)||!named)changed()}
   status();render();celebrate();
-  if(role==='editor'){planNotices(s);wakeNotices().then(()=>{if(page==='ajustes'&&!busy())render()}).catch(()=>{})}
+  if(role==='editor'){planNotices(s);wakeNotices().then(readLog).then(()=>{if(page==='ajustes'&&!busy())render()}).catch(()=>{})}
   if(incoming&&!(apple&&saved?.token===cfg.token))welcome();
   // Los avances de antes pueden ser de cualquiera de las personas: siempre se pregunta.
   if(role==='editor'&&found()&&!$('#dialog').open)incoming?setTimeout(offer,3100):offer();
@@ -366,7 +366,7 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='sound-copy'){const t=$('#sound-report');try{await navigator.clipboard.writeText(t.value)}catch{t.select();document.execCommand('copy')}const b=$('[data-action=sound-copy]');if(b)b.textContent='Copiado';return}
  if(a==='notices-on'){s.notices??=Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v[1]]));await turnOn();changed();return toast('Listo. Tu minino te avisará.')}
  if(a==='notices-off'){await turnOff();render();return toast('Este celular ya no recibirá avisos')}
- if(a==='notices-test')return toast(await ringMe()?'Enviado. Debe llegar en unos segundos.':'No se pudo enviar. Apaga los avisos y actívalos otra vez.');
+ if(a==='notices-test'){setTimeout(()=>readLog().then(()=>{if(page==='ajustes'&&!busy())render()}),9000);return toast(await ringMe()?'Enviado. Debe llegar en unos segundos.':'No se pudo enviar. Apaga los avisos y actívalos otra vez.')}
  if(a==='hear-purr')return tryPurr($('#purr').value);
  if(a==='records')return openDialog(records(s,lock()));
  if(a==='disc'){if(hasSong(s,id))await playSong(id,showMusic);return}
@@ -482,7 +482,7 @@ for(const x of ['pointerdown','pointerup','click','keydown'])addEventListener(x,
 setInterval(()=>restAudio(document.hidden,!!player.id),15000);
 const soundsAhead=()=>prepareSounds(plan(s,key())).catch(()=>{});
 setTimeout(soundsAhead,900);
-document.addEventListener('visibilitychange',()=>{restAudio(document.hidden,!!player.id);if(document.hidden){clearTimeout(saveTimer);sync()}});
+document.addEventListener('visibilitychange',()=>{restAudio(document.hidden,!!player.id);if(document.hidden){clearTimeout(saveTimer);sync();flushPlan()}else if(page==='ajustes')readLog().then(()=>{if(!busy())render()})});
 $('#dialog').addEventListener('close',()=>{if(!$('#dialog').open)stopSoundTest();
  // El aviso de cierre llega tarde: si ya se abrió otro cuadro, su cámara no se toca.
  if($('#dialog').open)return;lens?.stop();lens=null;setTimeout(settle,0)});document.addEventListener('focusout',()=>setTimeout(settle,0));

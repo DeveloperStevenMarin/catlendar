@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {schedule,passes,quietAt} from '../src/notices.js';
+import {schedule,passes,quietAt,outcome} from '../src/notices.js';
 import {fresh,ensure,key} from '../src/model.js';
 const at=(h,m=0,d=5)=>new Date(2026,0,d,h,m),hm=x=>{const t=new Date(x.at);return t.getHours()*60+t.getMinutes()};
 const base=()=>{const s=fresh();s.pet={name:'Isis',color:'orange'};s.bedtime='22:30';s.notices={};ensure(s,key(at(10)));return s};
@@ -24,4 +24,10 @@ test('Avisos: los pases van firmados, vencen en menos de un día y cubren dos se
  const [h,b,sig]=list[0].t.split('.');assert(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k.publicKey,Buffer.from(sig,'base64url'),new TextEncoder().encode(h+'.'+b)));
  assert.equal(JSON.parse(Buffer.from(b,'base64url')).aud,'https://fcm.googleapis.com');
  for(let t=e;t<e+14.5*86400;t+=3600)assert(list.some(x=>x.e>t+60&&x.e<=t+82800));
+});
+
+test('Avisos: el registro distingue envío fallido, celular que lo retuvo y aviso recibido',()=>{
+ const now=Date.now(),r=(x,min=40)=>outcome({due:new Date(now-min*6e4).toISOString(),status:201,...x},now);
+ assert.match(r({seen:new Date(now-39.5*6e4).toISOString()}),/a tiempo/);assert.match(r({seen:new Date(now-30*6e4).toISOString()}),/10 min tarde/);
+ assert.match(r({}),/no lo recibió/);assert.match(r({},3),/esperando/);assert.match(r({status:0}),/No salió/);assert.match(r({status:-1}),/renovar/);
 });

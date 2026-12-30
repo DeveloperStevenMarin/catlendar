@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin conexión. Los datos y las fotos de la nube nunca pasan por aquí.
-const V='116',CACHE='catlendar-'+V;
+const V='117',CACHE='catlendar-'+V;
 const JS='achievements adoption camera careicons cloud collection connect design diary expansion face furniture games icons install kittens lines lines2 look memories merge model moods music needs notices path play practice restart room songs sounds soundtest treasures turntable v2'.split(' ');
 const CSS='v2 room play life games'.split(' ');
 const SHELL=['./','./src/cat.svg','./src/meow.wav',...JS.map(x=>`./src/${x}.js?v=${V}`),...CSS.map(x=>`./src/${x}.css?v=${V}`)];
@@ -26,10 +26,13 @@ async function meowing(){
  return new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=e=>ok(e.data===true);setTimeout(()=>ok(false),700);w.postMessage('aviso',[c.port2])});
 }
 async function notice(){
- const [d,face]=await Promise.all([stored('device'),stored('face')]);let say=null;
- try{const stop=new AbortController();setTimeout(()=>stop.abort(),8000);const r=await fetch(d.url+'/rest/v1/rpc/catlendar_notice',{method:'POST',signal:stop.signal,headers:{apikey:d.api,'Content-Type':'application/json',...(d.api.startsWith('eyJ')?{Authorization:'Bearer '+d.api}:{})},body:JSON.stringify({p_device:d.id})});if(r.ok)say=await r.json()}catch{}
- const silent=await meowing();
+ const [d,face,plan]=await Promise.all([stored('device'),stored('face'),stored('plan')]);
+ // Pedir el texto también confirma que llegó. Si la red tarda, se muestra ya lo planeado y la confirmación sigue.
+ const ask=async()=>{for(let i=0;i<3;i++){try{const r=await fetch(d.url+'/rest/v1/rpc/catlendar_notice',{method:'POST',keepalive:true,headers:{apikey:d.api,'Content-Type':'application/json',...(d.api.startsWith('eyJ')?{Authorization:'Bearer '+d.api}:{})},body:JSON.stringify({p_device:d.id})});if(r.ok)return await r.json()}catch{}await new Promise(r=>setTimeout(r,1500))}return null};
+ const asked=ask(),near=(plan||[]).filter(x=>Math.abs(Date.now()-Date.parse(x.at))<27e5&&Date.parse(x.at)<=Date.now()+6e4).at(-1);
+ const say=await Promise.race([asked,new Promise(r=>setTimeout(r,2500))])||near,silent=await meowing();
  await self.registration.showNotification(say?.title||'Catlendar',{body:say?.body||'Tu minino te espera con un cuidado.',icon:face||'./src/pwa/orange-192.png',badge:'./src/pwa/patita-96.png',tag:'catlendar-cuidado',renotify:true,silent,lang:'es'});
+ await asked;
 }
 self.addEventListener('push',e=>e.waitUntil(notice()));
 self.addEventListener('notificationclick',e=>{

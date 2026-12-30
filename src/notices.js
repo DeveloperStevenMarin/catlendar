@@ -1,9 +1,9 @@
 // Avisos del minino con la app cerrada: qué se avisa, cuándo y el permiso de este dispositivo.
-import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=116';
-import {bedtime} from './play.js?v=116';
-import {key} from './model.js?v=116';
-import {config,call} from './cloud.js?v=116';
-import {apple,standalone} from './install.js?v=116';
+import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=117';
+import {bedtime} from './play.js?v=117';
+import {key} from './model.js?v=117';
+import {config,call} from './cloud.js?v=117';
+import {apple,standalone} from './install.js?v=117';
 export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false]};
 export const wants=(s,k)=>s.notices?.[k]??KINDS[k][1];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
@@ -75,18 +75,40 @@ export async function wakeNotices(){
  mine={...d,endpoint:sub.endpoint};
  const c=config();if(sub.endpoint!==d.endpoint||Date.now()-d.at>864e5||d.space!==c?.token.slice(0,8))await enroll(mine);
 }
-let sent='',timer;
+let sent='',timer,waiting=null;
 // Vuelve a planear cuando cambian los cuidados o los horarios. El plan es del espacio: sirve para todos sus celulares.
 export function plan(s){
  clearTimeout(timer);if(!s.notices)return;
- timer=setTimeout(()=>{const list=schedule(s),now=JSON.stringify([key(),list.slice(0,60).map(x=>[x.at.slice(0,15),x.body]),list.length>60?0:list.length]);if(now===sent)return;sent=now;call('catlendar_plan',{p_plan:list}).catch(()=>{sent=''})},2500);
+ waiting=s;timer=setTimeout(flushPlan,1200);
 }
+// También se llama al salir de la app, para que un cambio de último momento no se pierda.
+export function flushPlan(){
+ clearTimeout(timer);const s=waiting;waiting=null;if(!s)return;
+ const list=schedule(s),now=JSON.stringify(list.map(x=>[x.at.slice(0,16),x.body]));if(now===sent)return;sent=now;
+ put('plan',list.slice(0,60)).catch(()=>{});
+ call('catlendar_plan',{p_plan:list}).catch(()=>{sent=''});
+}
+let log=null;
+export async function readLog(){
+ if(!mine)return;
+ try{log=await call('catlendar_rings',{p_device:mine.id})}catch(e){log=missing(e)?'old':null}
+}
+const hour=x=>new Intl.DateTimeFormat('es-CO',{weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date(x));
+// Qué pasó con cada aviso, en palabras: distingue un fallo del envío de un celular que lo retuvo.
+export function outcome(r,now=Date.now()){
+ if(r.seen){const m=Math.round((Date.parse(r.seen)-Date.parse(r.due))/6e4);return m<3?'Llegó a tiempo':'Llegó '+m+' min tarde'}
+ if(r.status===-1)return 'No salió: abre la app para renovar el permiso';
+ if(r.status===0||r.status>=300)return 'No salió (código '+r.status+')';
+ return now-Date.parse(r.due)<18e5?'Enviado, esperando al celular':'Salió, pero el celular no lo recibió';
+}
+const logView=()=>log==='old'?'<div class="info">Falta actualizar los avisos en la nube para que insistan hasta llegar.</div>':!log?.length?'':'<h3>Últimos avisos</h3><ul>'+log.map(r=>'<li>'+hour(r.due)+': '+outcome(r)+'</li>').join('')+'</ul>';
+const help=()=>/Android/.test(navigator.userAgent)?'<details><summary>¿A veces no llegan?</summary><p>Android puede dormir las apps para ahorrar batería y retener los avisos. En un Samsung:</p><ol><li>Ajustes, Aplicaciones, Chrome, Batería: elige "Sin restricciones". Haz lo mismo con Catlendar si aparece.</li><li>Ajustes, Batería, Límites de uso en segundo plano: quita Chrome y Catlendar de las aplicaciones suspendidas.</li></ol></details>':'';
 export function noticesPanel(s,lock){
  const head='<section class="panel area-panel" id="notices"><p class="eyebrow">AUNQUE LA APP ESTÉ CERRADA</p><h2>Avisos de tu minino</h2>';
  if(!config())return head+'<p>Los avisos funcionan en tu espacio con enlace.</p></section>';
  if(!supported())return head+(apple&&!standalone?'<p>En iPhone, primero agrega Catlendar a tu pantalla de inicio y ábrela desde su icono.</p>':'<p>Este navegador no permite avisos. En iPhone hace falta iOS 16.4 o más reciente.</p>')+'</section>';
  return head+(mine?`<p>Este celular recibe los avisos. Elige cuáles: a la hora de dormir tu minino guarda silencio hasta la mañana.</p>
  ${Object.entries(KINDS).map(([k,[name]])=>`<label class="line"><input type="checkbox" data-notice="${k}" ${wants(s,k)?'checked':''} ${lock}>${name}</label>`).join('')}
- <div class="actions"><button data-action="notices-test">Enviar una prueba</button><button data-action="notices-off">Apagar en este celular</button></div>`
+ <div class="actions"><button data-action="notices-test">Enviar una prueba</button><button data-action="notices-off">Apagar en este celular</button></div>${logView()}${help()}`
  :`<p>Te recuerda comer, tu skincare, pasear y dormir según tus horarios. Agua, peinarte y estirarte se pueden sumar después.</p><button class="primary" data-action="notices-on" ${lock}>Activar avisos</button>`)+'</section>';
 }
