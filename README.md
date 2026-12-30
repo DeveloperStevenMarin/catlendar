@@ -1,47 +1,38 @@
-# Catlendar 🐾
-**Pequeñas patitas, grandes pasos.**
-
-Rutina diaria de microtareas para metas a largo plazo, con un minino que se adopta, se nombra y crece cuando la persona se cuida. Interfaz en español, adaptable a celular y con tema claro u oscuro. Sin dependencias.
-
-## Cómo funciona
-
-- **Mi día:** una microtarea por meta, agrupadas en mañana, tarde y noche. Cada una tiene una versión mini para los días difíciles. Completarlas alimenta, mima o divierte al minino.
-- **Evidencias:** foto o nota en cualquier microtarea.
-- **Metas:** avance, álbum de evidencias y edición de las microtareas. Con siete, hay una por día de la semana.
-- **Historial:** calendario con lo hecho, evidencias, ánimo y diario de cada día.
-- El minino nunca enferma ni se enoja: no hay castigos por descansar.
+# Catlendar
+**Pequeñas patitas, grandes pasos.** Aplicación web estática, con minino personalizable, 13 objetivos y seis áreas, misiones diarias en rotación semanal, recompensas, tienda, reflexiones, evidencias de foto y texto y progreso por fechas. 
 
 ## Desarrollo
-
-Requiere Node.js 18 o superior.
-
+Node.js 22 recomendado. Sin dependencias externas.
 ```bash
-npm run dev     # http://localhost:5173
+npm run dev
 npm test
-npm run build   # genera dist/
+npm run build
 ```
+Abre http://localhost:5173. El sitio compilado está en dist/.
 
-## Guardado en la nube
+## Hosting
+GitHub Pages, rama main y raíz (/), o GitHub Actions si se configura como fuente. La app usa rutas relativas. La publicación del frontend no implica que los registros personales se publiquen.
 
-La app usa [Supabase](https://supabase.com). Sin configurarla, guarda solo en el dispositivo.
+## Accesos privados
 
-1. Crea un proyecto y, en **Authentication > Users**, la cuenta de quien usará la app.
-2. Desactiva el registro de cuentas nuevas en la configuración de Authentication.
-3. Ejecuta `supabase/schema.sql` en **SQL Editor**.
-4. Pon la URL y la clave **publishable** en `src/config.js`. Nunca uses ahí una clave `secret` o `service_role`.
+La apertura inicial usa un enlace personal con el fragmento `#acceso=<llave>`. Cada navegador recuerda su rol. El sitio sin enlace ni conexión previa funciona localmente. La primera conexión de edición puede inicializar un espacio vacío con el historial del mismo navegador. Si ya hay datos compartidos, se conservan los locales por separado. Los cambios simultáneos entre editores se detectan mediante revisiones y no se mezclan automáticamente.
 
-Cada cambio se guarda primero en el dispositivo y luego en la nube; sin conexión, espera. Si dos dispositivos cambian el mismo día, se combinan. Las reglas de la base limitan cada cuenta a sus propios datos y fotos, y la app no puede borrar días del historial.
+Los enlaces conceden acceso al historial y las fotos. Guárdalos en privado y usa navegadores de confianza. La clave pública de src/connect.js identifica el proyecto y las funciones de supabase/schema.sql verifican el permiso individual. Las tablas privadas mantienen RLS y no admiten acceso directo del cliente. Las fotos se guardan aparte del estado JSON. Para revocar un enlace hay que reemplazar su hash en la base de datos.
 
-## Privacidad
+## Diseño
+El planificador propone ocho misiones al día y rota objetivos durante la semana. Se pueden añadir microtareas, editar o pausar metas y adaptar la rutina. Las huellitas se otorgan una vez por misión, no se pierden por descansar. Los indicadores representan acciones registradas, no probabilidades de cumplir metas ni evaluaciones de salud. Las evidencias son voluntarias.
 
-Este repositorio y su página son públicos. Las metas personales no deben subirse: viven en la cuenta privada, y la carpeta `private/` está excluida de Git. En `localhost`, la app toma la rutina inicial de `private/plan.json` si existe.
+La interfaz saluda a Angie. El repositorio público no contiene fotos del diario ni enlaces privados.
 
-## Código
+## Mi minino
 
-- `src/state.js`: datos, cálculos, combinación de cambios y migración desde la versión 1.
-- `src/store.js`, `src/cloud.js`, `src/photos.js`: guardado local, nube y fotos.
-- `src/cat.js`: dibujos. `src/app.js`: interfaz. `src/plan.js`: rutina genérica inicial.
+La casita reúne los cuidados, el vestuario y la tienda. Hay 60 objetos en 10 categorías. El catálogo muestra un paquete cerrado hasta reunir su precio en huellitas. El canje descuenta el saldo y coloca el objeto. Se puede volver a colocar gratis desde Mis objetos.
 
-## Despliegue
+Cada cuidado sugiere una microtarea personal que requiere confirmación. Al completar una tarea se ofrece adjuntar una foto o una nota. Si se aplaza, la tarea conserva un aviso de evidencia pendiente.
 
-Cada cambio en `main` se prueba y publica en GitHub Pages.
+
+## Cuidados y mensajes diarios
+
+La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los cuatro minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina. El silencio se recuerda por navegador.
+
+El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.

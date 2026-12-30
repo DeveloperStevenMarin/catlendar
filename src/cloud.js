@@ -1,113 +1,14 @@
-// Cliente mínimo de Supabase (Auth, base de datos y fotos) con fetch, sin dependencias.
-const TABLE = 'documentos', BUCKET = 'evidencias', SESSION = 'catlendar:session';
-
-export class CloudError extends Error {
-  constructor(message, status = 0) { super(message); this.status = status; }
-}
-
-export function createCloud(url, key, { storage = localStorage, fetch: doFetch = (...a) => fetch(...a) } = {}) {
-  const root = url.replace(/\/+$/, '');
-  let refreshing = null, onSignedOut = () => {};
-  const read = () => { try { return JSON.parse(storage.getItem(SESSION)); } catch { return null; } };
-  const keep = s => {
-    const session = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at ?? Math.floor(Date.now() / 1000) + s.expires_in, user: { id: s.user.id, email: s.user.email } };
-    storage.setItem(SESSION, JSON.stringify(session));
-    return session;
-  };
-  async function raw(path, { method = 'GET', headers = {}, body, token } = {}) {
-    let res;
-    try {
-      res = await doFetch(root + path, { method, body, headers: { apikey: key, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } });
-    } catch { throw new CloudError('Sin conexión', 0); }
-    return res;
-  }
-  const json = { 'Content-Type': 'application/json' };
-  async function fail(res) {
-    let info = {}; try { info = await res.json(); } catch { /* sin detalle */ }
-    throw new CloudError(info.msg ?? info.message ?? info.error_description ?? info.error ?? `Error ${res.status}`, Number(info.statusCode) || res.status);
-  }
-  function renew(old) {
-    return refreshing ??= (async () => {
-      const current = read();
-      // Otra pestaña pudo renovarla primero.
-      if (current && current.refresh_token !== old.refresh_token) return current;
-      const res = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: json, body: JSON.stringify({ refresh_token: old.refresh_token }) });
-      if (res.ok) return keep(await res.json());
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        const latest = read();
-        if (latest && latest.refresh_token !== old.refresh_token) return latest;
-        storage.removeItem(SESSION); onSignedOut();
-        throw new CloudError('Tu sesión terminó', 401);
-      }
-      return fail(res);
-    })().finally(() => { refreshing = null; });
-  }
-  async function call(path, options = {}, retry = true) {
-    let s = read();
-    if (!s) throw new CloudError('Tu sesión terminó', 401);
-    if (s.expires_at - 60 < Date.now() / 1000) s = await renew(s);
-    const res = await raw(path, { ...options, token: s.access_token });
-    if (res.status === 401 && retry) { await renew(s); return call(path, options, false); }
-    return res;
-  }
-  const object = (kind, name) => `/storage/v1/object/${kind}${BUCKET}/${read()?.user.id}/${encodeURIComponent(name)}.jpg`;
-
-  return {
-    session: read,
-    set onSignedOut(fn) { onSignedOut = fn; },
-    async signIn(email, password) {
-      const res = await raw('/auth/v1/token?grant_type=password', { method: 'POST', headers: json, body: JSON.stringify({ email, password }) });
-      if (!res.ok) return fail(res);
-      return keep(await res.json());
-    },
-    async changePassword(password) {
-      const res = await call('/auth/v1/user', { method: 'PUT', headers: json, body: JSON.stringify({ password }) });
-      if (!res.ok) return fail(res);
-    },
-    async signOut() {
-      try { await call('/auth/v1/logout?scope=local', { method: 'POST' }, false); } catch { /* se cierra aquí de todos modos */ }
-      storage.removeItem(SESSION);
-    },
-    async pull(since) {
-      const rows = [], size = 500;
-      for (let offset = 0; ; offset += size) {
-        const q = new URLSearchParams({ select: 'id,data,rev,updated_at', order: 'updated_at.asc,id.asc', limit: size, offset });
-        if (since) q.set('updated_at', `gte.${since}`);
-        const res = await call(`/rest/v1/${TABLE}?${q}`);
-        if (!res.ok) return fail(res);
-        const page = await res.json(); rows.push(...page);
-        if (page.length < size) return rows;
-      }
-    },
-    async get(id) {
-      const res = await call(`/rest/v1/${TABLE}?${new URLSearchParams({ select: 'id,data,rev,updated_at', id: `eq.${id}` })}`);
-      if (!res.ok) return fail(res);
-      return (await res.json())[0] ?? null;
-    },
-    // Devuelve la fila guardada, o null si otro dispositivo la cambió antes.
-    async put(id, data, rev) {
-      const headers = { ...json, Prefer: 'return=representation' };
-      const select = 'select=id,data,rev,updated_at';
-      const res = rev
-        ? await call(`/rest/v1/${TABLE}?${new URLSearchParams({ id: `eq.${id}`, rev: `eq.${rev}` })}&${select}`, { method: 'PATCH', headers, body: JSON.stringify({ data }) })
-        : await call(`/rest/v1/${TABLE}?${select}`, { method: 'POST', headers, body: JSON.stringify({ id, data }) });
-      if (res.status === 409) return null;
-      if (!res.ok) return fail(res);
-      return (await res.json())[0] ?? null;
-    },
-    async uploadPhoto(name, blob) {
-      const res = await call(object('', name), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
-      if (res.ok) return;
-      try { await fail(res); } catch (e) { if (e.status !== 409) throw e; } // 409: ya estaba subida
-    },
-    async photo(name) {
-      const res = await call(object('authenticated/', name));
-      return res.ok ? res.blob() : fail(res);
-    },
-    async deletePhoto(name) {
-      const res = await call(object('', name), { method: 'DELETE' });
-      if (res.ok) return;
-      try { await fail(res); } catch (e) { if (e.status !== 404) throw e; }
-    },
-  };
-}
+const CONFIG='catlendar:cloud-v2';
+export function config(){try{return JSON.parse(localStorage.getItem(CONFIG))}catch{return null}}
+export function setConfig(c){localStorage.setItem(CONFIG,JSON.stringify(c))}
+export function clearConfig(){localStorage.removeItem(CONFIG)}
+export function normalize(c){const url=new URL(c.url.trim());if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.pathname!=='/'||url.search||url.hash)throw Error('Usa la URL HTTPS de tu proyecto Supabase');const key=c.key.trim(),token=c.token.trim();if(!key||!/^([a-f0-9]{64})$/i.test(token))throw Error('Revisa la clave pública y la llave privada de 64 caracteres');return {url:url.origin,key,token:token.toLowerCase()}}
+async function rpc(c,name,body){const r=await fetch(c.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json',...(c.key.startsWith('eyJ')?{Authorization:'Bearer '+c.key}:{})},body:JSON.stringify({...body,p_token:c.token}),cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.message||'No se pudo conectar con la nube');return data}
+export const read=c=>rpc(c,'catlendar_read',{});
+export const write=(c,state,revision)=>rpc(c,'catlendar_save',{p_state:state,p_revision:revision});
+export const upload=(c,id,data)=>rpc(c,'catlendar_put_photo',{p_id:id,p_data:data});
+export const download=(c,id)=>rpc(c,'catlendar_get_photo',{p_id:id});
+function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('catlendar-photos',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+export async function storePhoto(id,data){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('photos','readwrite');tx.objectStore('photos').put(data,id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
+export async function localPhoto(id){const d=await db();return new Promise((resolve,reject)=>{const req=d.transaction('photos').objectStore('photos').get(id);req.onsuccess=()=>{d.close();resolve(req.result||null)};req.onerror=()=>{d.close();reject(req.error)}})}
+export async function resizePhoto(file){if(!file.type.startsWith('image/')||file.size>15*1024*1024)throw Error('Elige una imagen de hasta 15 MB');const image=await createImageBitmap(file);try{const scale=Math.min(1,1280/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.72);if(data.length>1800000)throw Error('La imagen es demasiado compleja; elige otra');return data}finally{image.close()}}

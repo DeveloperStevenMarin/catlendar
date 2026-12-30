@@ -1,52 +1,91 @@
--- Catlendar: base de datos y fotos privadas en Supabase.
--- Se pega completo en SQL Editor. Se puede ejecutar más de una vez sin borrar nada.
-
-create table if not exists public.documentos (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete restrict,
-  id text not null check (id = 'profile' or id ~ '^day:\d{4}-\d{2}-\d{2}$'),
-  data jsonb not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 300000),
-  rev bigint not null default 1,
-  updated_at timestamptz not null default now(),
-  primary key (user_id, id)
+-- Run once in Supabase SQL Editor as the project owner.
+-- No end-user account is required. Access is via two random private keys.
+begin;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create schema if not exists catlendar_private;
+revoke all on schema catlendar_private from public, anon, authenticated;
+create table if not exists catlendar_private.workspaces (
+  id uuid primary key default gen_random_uuid(),
+  editor_hash bytea not null unique,
+  viewer_hash bytea not null unique,
+  state jsonb,
+  revision bigint not null default 0,
+  updated_at timestamptz not null default now()
 );
-create index if not exists documentos_updated on public.documentos (user_id, updated_at);
+create table if not exists catlendar_private.photos (
+  workspace_id uuid not null references catlendar_private.workspaces(id) on delete cascade,
+  id uuid not null,
+  data text not null check (length(data)<=1800000),
+  created_at timestamptz not null default now(),
+  primary key(workspace_id,id)
+);
+alter table catlendar_private.workspaces enable row level security;
+alter table catlendar_private.photos enable row level security;
+revoke all on all tables in schema catlendar_private from public, anon, authenticated;
 
--- El servidor lleva la cuenta de revisiones, así dos dispositivos no se pisan.
-create or replace function public.documentos_rev() returns trigger
-language plpgsql set search_path = '' as $$
+create or replace function public.catlendar_read(p_token text)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare w catlendar_private.workspaces%rowtype; h bytea;
 begin
-  new.rev := case when tg_op = 'INSERT' then 1 else old.rev + 1 end;
-  new.updated_at := clock_timestamp();
-  return new;
+ if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'Llave inválida'; end if;
+ h:=extensions.digest(p_token,'sha256');
+ select * into w from catlendar_private.workspaces where editor_hash=h or viewer_hash=h;
+ if not found then raise exception 'Llave inválida'; end if;
+ return jsonb_build_object('state',w.state,'revision',w.revision,'role',case when w.editor_hash=h then 'editor' else 'viewer' end);
 end $$;
-drop trigger if exists documentos_rev on public.documentos;
-create trigger documentos_rev before insert or update on public.documentos
-  for each row execute function public.documentos_rev();
+create or replace function public.catlendar_save(p_token text,p_state jsonb,p_revision bigint)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare new_rev bigint;
+begin
+ if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'Llave inválida'; end if;
+ if p_state is null or jsonb_typeof(p_state)<>'object' or p_state->>'version' is distinct from '2' or octet_length(p_state::text)>5000000 then raise exception 'Datos inválidos o demasiado grandes'; end if;
+ update catlendar_private.workspaces set state=p_state,revision=revision+1,updated_at=now()
+ where editor_hash=extensions.digest(p_token,'sha256') and revision=p_revision returning revision into new_rev;
+ if not found then
+  if not exists(select 1 from catlendar_private.workspaces where editor_hash=extensions.digest(p_token,'sha256')) then raise exception 'Sin permiso de edición'; end if;
+  raise exception 'Conflicto de revisión: otro dispositivo guardó cambios';
+ end if;
+ return jsonb_build_object('revision',new_rev);
+end $$;
+create or replace function public.catlendar_put_photo(p_token text,p_id uuid,p_data text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare wid uuid;
+begin
+ if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'Llave inválida'; end if;
+ if p_id is null or p_data is null or length(p_data)>1800000 or p_data !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$' then raise exception 'Foto inválida'; end if;
+ select id into wid from catlendar_private.workspaces where editor_hash=extensions.digest(p_token,'sha256');
+ if not found then raise exception 'Sin permiso de edición'; end if;
+ insert into catlendar_private.photos(workspace_id,id,data) values(wid,p_id,p_data)
+ on conflict(workspace_id,id) do update set data=excluded.data;
+ return true;
+end $$;
+create or replace function public.catlendar_get_photo(p_token text,p_id uuid)
+returns text language plpgsql security definer set search_path='' as $$
+declare wid uuid; result text; h bytea;
+begin
+ if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'Llave inválida'; end if;
+ h:=extensions.digest(p_token,'sha256');
+ select id into wid from catlendar_private.workspaces where editor_hash=h or viewer_hash=h;
+ if not found then raise exception 'Llave inválida'; end if;
+ select data into result from catlendar_private.photos where workspace_id=wid and id=p_id;
+ return result;
+end $$;
+revoke all on function public.catlendar_read(text) from public, anon, authenticated;
+revoke all on function public.catlendar_save(text,jsonb,bigint) from public, anon, authenticated;
+revoke all on function public.catlendar_put_photo(text,uuid,text) from public, anon, authenticated;
+revoke all on function public.catlendar_get_photo(text,uuid) from public, anon, authenticated;
+grant execute on function public.catlendar_read(text),public.catlendar_save(text,jsonb,bigint),public.catlendar_put_photo(text,uuid,text),public.catlendar_get_photo(text,uuid) to anon, authenticated;
+commit;
 
--- Cada persona ve y cambia solo lo suyo. Nadie puede borrar el historial desde la app.
-alter table public.documentos enable row level security;
-revoke all on public.documentos from anon, authenticated;
-grant select on public.documentos to authenticated;
-grant insert (id, data) on public.documentos to authenticated;
-grant update (data) on public.documentos to authenticated;
-drop policy if exists "leer lo propio" on public.documentos;
-create policy "leer lo propio" on public.documentos for select to authenticated using ((select auth.uid()) = user_id);
-drop policy if exists "crear lo propio" on public.documentos;
-create policy "crear lo propio" on public.documentos for insert to authenticated with check ((select auth.uid()) = user_id);
-drop policy if exists "cambiar lo propio" on public.documentos;
-create policy "cambiar lo propio" on public.documentos for update to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-
--- Fotos de evidencia: depósito privado, una carpeta por persona.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('evidencias', 'evidencias', false, 5242880, array['image/jpeg'])
-on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg'];
-drop policy if exists "evidencias: ver lo propio" on storage.objects;
-create policy "evidencias: ver lo propio" on storage.objects for select to authenticated
-  using (bucket_id = 'evidencias' and (storage.foldername(name))[1] = (select auth.uid())::text);
-drop policy if exists "evidencias: subir lo propio" on storage.objects;
-create policy "evidencias: subir lo propio" on storage.objects for insert to authenticated
-  with check (bucket_id = 'evidencias' and (storage.foldername(name))[1] = (select auth.uid())::text);
-drop policy if exists "evidencias: quitar lo propio" on storage.objects;
-create policy "evidencias: quitar lo propio" on storage.objects for delete to authenticated
-  using (bucket_id = 'evidencias' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- Provision a new private workspace separately, once, from the SQL editor:
+-- WITH keys AS MATERIALIZED (
+--  SELECT encode(extensions.gen_random_bytes(32),'hex') AS editor_key,
+--         encode(extensions.gen_random_bytes(32),'hex') AS viewer_key
+-- ), created AS (
+--  INSERT INTO catlendar_private.workspaces(editor_hash,viewer_hash)
+--  SELECT extensions.digest(editor_key,'sha256'),extensions.digest(viewer_key,'sha256') FROM keys
+--  RETURNING id
+-- )
+-- SELECT id,editor_key,viewer_key FROM created CROSS JOIN keys;
+-- Save the results privately. Never commit the access keys or service_role key.

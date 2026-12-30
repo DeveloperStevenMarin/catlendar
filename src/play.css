@@ -1,0 +1,83 @@
+.house-column{min-width:0}
+.minino .sentence{margin-top:8px;line-height:1.45;color:var(--muted);font-size:15px}
+.sound{float:right;font-size:12px;padding:7px 10px}
+.sleep-time label{display:flex;align-items:center;gap:20px}
+.sleep-time input[type=time]{width:150px}
+.sleep-time p{font-size:13px;color:var(--muted)}
+.night-prompt{margin-bottom:14px;background:var(--lilac);justify-content:flex-start}
+.night-prompt svg{width:22px;height:22px;flex-shrink:0}
+.care-controls button{position:relative;transition:transform .2s,background .3s}
+.care-controls button:active{transform:scale(.95)}
+.care-controls .cared{background:color-mix(in srgb,var(--sage) 70%,var(--card))}
+.care-controls .cared:after{content:'';width:8px;height:4px;position:absolute;right:6px;top:7px;transform:rotate(-45deg);border-left:2px solid #62947d;border-bottom:2px solid #62947d}
+.duo .cat-touch{width:28%;left:22%}
+.duo .second{left:49%;width:26%}
+.cat-touch .kitty{transition:transform .33s}
+.lights-off .night-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 65%,#615e8780,#27254ad6);animation:dim .75s ease-out}
+.lights-off .kitty{filter:brightness(.75) saturate(.6)}
+.lights-off .speech{background:#343157;color:#ffebb9}
+.lights-off .speech:after{border-top-color:#343157}
+button.wake{position:absolute;left:9px;top:23%;font-size:11px;padding:8px;color:#fff9d9;background:#484467;border:1px solid #ffd992}
+.locations{display:flex;gap:5px;margin-bottom:12px;padding:4px;border-radius:15px;background:var(--bg)}
+.locations button{background:transparent;border:none;font-size:13px;flex:1;padding:7px 5px}
+.locations button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 2px 6px #582e2a14}
+.expansion{margin-top:16px}
+.milestone{display:grid;grid-template-columns:65px 1fr;margin:15px 0;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.milestone:last-child{margin-bottom:0}
+.milestone-banner{display:grid;place-items:center;background:#cdebd6;color:#367159;border-radius:20px;height:65px;font-size:29px}
+.milestone-banner.loft{background:#e9dcff;color:#70578d}
+.milestone-banner.friend{background:#ffd7bf;color:#894842}
+.milestone p{font-size:13px;line-height:1.4;color:var(--muted);margin:6px 0}
+.milestone progress{height:7px;display:block;margin:12px 0 6px}
+.milestone small,.milestone b{display:block;font-size:12px}
+.milestone button{font-size:13px;padding:8px 12px;margin-top:8px}
+.locked{position:relative;isolation:isolate;overflow:hidden}
+.mystery{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;opacity:.65;pointer-events:none;filter:blur(13px) saturate(1.55)}
+.packets .mystery .sample{width:91%;height:95%;transform:rotate(-20deg) scale(1.25)}
+.packets .locked>.icon{padding:7px;border-radius:40%;background:var(--card)}
+.packets .locked span,.packets .locked b{background:color-mix(in srgb,var(--card) 86%,transparent);border-radius:12px;padding:4px 9px}
+.game{text-align:center}
+.game h2{margin-bottom:7px}
+.game progress{height:10px}
+.game .counter{font-size:13px;color:var(--accent);font-weight:700}
+.game .secondary{font-size:12px}
+.stage{height:clamp(195px,38vh,310px);position:relative;isolation:isolate;background:#ffe4cf;margin:14px 0;border-radius:24px;overflow:hidden;transition:background-color .6s}
+.stage button{position:absolute;width:50px;height:50px;padding:5px;border-radius:50%;transform:translate(-50%,-50%);touch-action:manipulation;transition:transform .28s,opacity .32s,left .36s,top .36s}
+.stage button:focus-visible{outline:3px solid #b54841;outline-offset:1px}
+.stage button.gone{transform:translate(-50%,-50%) scale(1.65);opacity:0;pointer-events:none}
+.stage .little-pet{position:absolute;width:57%;left:50%;top:53%;transform:translate(-50%,-50%);transition:all .48s cubic-bezier(.33,.82,.34,1)}
+.stage .little-pet svg{max-height:190px;animation:soft-breath 2.8s ease-in-out infinite}
+.stage .icon{width:100%;height:100%}
+.stage.brush{background:radial-gradient(ellipse,#fff2c8,#ffd7cb);touch-action:none;user-select:none}
+.stage .comb{left:66%;top:47%;transform:translate(-50%,-50%) rotate(28deg);background:#fff4e6c9;box-shadow:0 5px 13px #7d4e4336;border:0}
+.stage.bath{background:linear-gradient(#d9effc,#abdce9)}
+.stage .tub{position:absolute;inset:62% 15% 5%;border-radius:14px 14px 64px 64px;border:4px solid #fff;background:linear-gradient(#e3fcff 12%,#7fbeda 13% 16%,#99d6ed 16%)}
+.bath .target{border:2px solid white;background:radial-gradient(circle at 29% 27%,white 7%,#ffffff59 10% 47%,#d7d7ffac 72%,#fff);box-shadow:0 4px 9px #6d8bb339;animation:floaty 2s ease-in-out infinite alternate}
+.bath .target.gone{animation:none}
+.bath .target:nth-child(even){animation-delay:-1.2s}
+.stage.walk{background:linear-gradient(#b8e3f0 54%,#add391 55%)}
+.walk .landscape{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 83% 26%,#77ad7c 13%,transparent 13.4%),radial-gradient(circle at 22% 18%,#fff3b0 8%,transparent 8.5%)}
+.walk .landscape:after{content:'';position:absolute;background:#966245;top:37%;left:81%;width:5%;height:18%;border-radius:5px}
+.walk .little-pet{width:22%;left:12%;top:52%}
+.walk .target{width:clamp(38px,12vw,46px);height:clamp(38px,12vw,46px);color:#904734;background:#ffefd0;border:0}
+.walk .target:enabled{box-shadow:0 0 0 5px #fff8;animation:floaty 1.2s ease-in-out infinite alternate}
+.stage.sleep{background:#b797aa}
+.sleep .light{top:30%;background:#ffdf89;color:#af6438;box-shadow:0 0 32px 15px #ffec9d80;border:none}
+.sleep .left{left:14%}.sleep .right{left:86%}
+.sleep .luna{left:50%;top:18%;background:#524571;border:0}
+.sleep .little-pet{top:65%;width:48%}
+.stage.happy .little-pet svg{animation:yip .5s ease}
+@keyframes dim{from{opacity:0}}
+@keyframes soft-breath{50%{transform:translateY(-3px) scale(1.015)}}
+@keyframes yip{40%{transform:translateY(-12px) rotate(5deg)}}
+@keyframes floaty{from{box-shadow:0 0 0 1px #ffffffaa}to{box-shadow:0 0 0 7px #ffffff44}}
+@media(max-width:480px){dialog:has(.game){padding:17px}.milestone{grid-template-columns:48px 1fr;gap:9px}.milestone-banner{height:48px}.sound{font-size:11px}.minino .sentence{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.game *,.scene *,.care-controls *{animation:none!important;transition:none!important}}
+
+#friend-art .kitty{width:140px;margin:0 auto}
+#toast{pointer-events:none}
+.stage.brush .comb{touch-action:none}
+.stage.brush .comb svg{pointer-events:none}
+.stage.happy.sleep .little-pet svg{animation:soft-breath 3s infinite}
+.react-bath .cat-touch .kitty,.react-brush .cat-touch .kitty{animation:yip .5s ease}
+@media(prefers-reduced-motion:reduce){.stage.happy.sleep .little-pet svg,.scene .cat-touch .kitty{animation:none}}
