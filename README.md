@@ -1,51 +1,28 @@
 # Catlendar 🐾
-**Pequeñas patitas, grandes pasos.**
-
-MVP de calendario, hábitos, motivación y diario personal. Mascota: Milo. Interfaz responsive, tema claro/oscuro y textos en español. Sin dependencias ni servicios externos; el estado se guarda en `localStorage` y puede exportarse/importarse en JSON.
+**Pequeñas patitas, grandes pasos.** Aplicación web estática, con minino personalizable, 13 objetivos y seis áreas, misiones diarias en rotación semanal, recompensas, tienda, reflexiones, evidencias de foto y texto y progreso por fechas. No hay datos personales de usuarios en este repositorio.
 
 ## Desarrollo
-
-Requiere Node.js 18+.
-
+Node.js 22 recomendado. Sin dependencias externas.
 ```bash
 npm run dev
 npm test
 npm run build
 ```
+Abre http://localhost:5173. El sitio compilado está en dist/.
 
-Abrir `http://localhost:5173`. El build estático se genera en `dist/`. No requiere instalar paquetes. El servidor de desarrollo escucha solo en localhost.
+## Hosting
+GitHub Pages, rama main y raíz (/), o GitHub Actions si se configura como fuente. La app usa rutas relativas. La publicación del frontend no implica que los registros personales se publiquen.
 
-## GitHub y despliegues
+## Nube privada (configuración de una sola vez)
+1. Crear un proyecto de Supabase. Ejecutar supabase/schema.sql en SQL Editor como propietario.
+2. Ejecutar por separado la consulta comentada al final del archivo para generar las dos llaves privadas de 256 bits. Guardarlas fuera de GitHub.
+3. En Catlendar > Ajustes > Vincular nube, introducir URL HTTPS del proyecto, clave **publishable o anon** (nunca service_role) y llave editor para la persona que registra avances.
+4. En el dispositivo del acompañante usar la misma URL y clave pública, pero la llave viewer (solo lectura). No hay cuentas ni formulario de inicio de sesión recurrente. El navegador recuerda la configuración. Las llaves son credenciales privadas: no compartir públicamente ni usar en equipos ajenos.
+5. Verificar en dos navegadores que una misión, nota y foto se sincronizan, y que el acompañante no puede escribir.
 
-Crear un repositorio privado `catlendar` en GitHub. Desde esta carpeta:
+La base no expone tablas a clientes anónimos; RPC limitadas comprueban el hash de la llave y distinguen editor/lector. Las fotos se almacenan como JPEG comprimido en una tabla privada, no en el repositorio. El modelo actual utiliza una instantánea JSON con límite de 5 MB, fotos separadas, control de revisión y caché local con IndexedDB para fotos. No es cifrado de extremo a extremo. Una llave compartida equivale a autorización de acceso; tratarla como una contraseña. En modo local no hay sincronización y borrar el almacenamiento del navegador elimina registros locales. La app permite recuperar la versión remota si dos dispositivos escriben al mismo tiempo; no mezcla cambios automáticamente. El backend y el acceso de dos dispositivos deben probarse tras crear el proyecto.
 
-```bash
-git init -b main
-git add .
-git commit -m "feat: initial Catlendar MVP"
-git remote add origin https://github.com/TU_USUARIO/catlendar.git
-git push -u origin main
-```
+## Diseño
+El planificador propone ocho misiones al día y rota objetivos durante la semana. Se pueden añadir microtareas, editar o pausar metas y adaptar la rutina. Las huellitas se otorgan una vez por misión, no se pierden por descansar. Los indicadores representan acciones registradas, no probabilidades de cumplir metas ni evaluaciones de salud. Las evidencias son voluntarias.
 
-Para un Site que admita aplicaciones estáticas: comando de build `npm run build`, carpeta de salida `dist`, Node 18+. La integración exacta depende del proveedor y permisos del Site. Para actualizaciones, mantener el mismo Site y desplegar un commit identificado de `main`; verificar build, datos y acceso privado antes de publicar. No hay despliegue automático configurado.
-
-## Arquitectura
-
-- `index.html`: estructura semántica.
-- `src/app.js`: interacciones, renderizado, persistencia.
-- `src/state.js`: modelo de datos versionado, validación y cálculos independientes.
-- `src/styles.css`: tokens de tema y diseño adaptable.
-- `src/cat.svg`: mascota vectorial original.
-- `tests/`: pruebas unitarias de calendario, progreso y copias.
-- `scripts/`: servidor de desarrollo y compilación estática.
-
-## Alcance y límites
-
-El almacenamiento es local a un navegador y origen. No incluye cuentas, sincronización, cifrado propio, notificaciones, ni base de datos remota. Eliminar datos del navegador o cambiar de dominio puede perder el acceso a los registros; exportar una copia antes de migraciones. Las huellitas representan tareas completadas y hábitos marcados, no una puntuación de salud ni de valor personal. Eliminar tareas resta sus huellitas; eliminar hábitos mantiene sus registros históricos. La fecha inicial se toma al cargar la página.
-
-## Evolución propuesta
-
-- React + TypeScript, componentes y pruebas de integración, si el equipo lo prefiere.
-- PWA instalable, notificaciones optativas y accesibles.
-- Cuentas privadas y sincronización con API/DB; migración explícita desde JSON local.
-- Mascotas desbloqueables, personalización, vistas semanales y estadísticas de hábitos sin castigos.
+No se incluyen nombres reales, fotos privadas ni llaves en el código. El historial de versiones de Git sigue siendo público.
