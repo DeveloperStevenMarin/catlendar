@@ -1,5 +1,5 @@
 // Color de cada espacio: cada persona empieza con el suyo y puede cambiarlo.
-import {icons} from './icons.js?v=111';
+import {icons} from './icons.js?v=112';
 export const COLORS={coral:['Coral','#a95240'],azul:['Azul','#34658f'],lila:['Lila','#7d4a94'],verde:['Verde','#3b6f4c'],rosa:['Rosa','#a63f6c'],miel:['Miel','#8a5a10']};
 export const tone=s=>Object.hasOwn(COLORS,s.color||'')?s.color:({steven:'azul',nia:'lila'})[String(s.owner||'').toLowerCase()]||'coral';
 export function looks(s,name,lock){

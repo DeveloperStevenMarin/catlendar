@@ -7,11 +7,26 @@ export const VOICES={
  feliz:list('feliz',20),
  ronroneo:['suave','cercano','profundo'].map(x=>'sounds/ronroneo-'+x+'.mp3')
 };
-let context;
+let context,hum=null,lastTouch=0;
+// Los celulares apagan la salida de audio cuando no suena nada y tardan en encenderla: eso se comía los primeros segundos.
+// Mientras se usa la app, un tono inaudible (-80 dB) la mantiene despierta.
+function awake(ctx){
+ if(hum)return;
+ const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=30;g.gain.value=1e-4;o.connect(g).connect(ctx.destination);o.start();
+ hum={stop(){o.stop();o.disconnect();g.disconnect();hum=null}};
+}
+// Se llama con cada toque: enciende el sonido antes de que haga falta y lo deja descansar tras minuto y medio sin uso.
+export function wake(){lastTouch=Date.now();const ctx=audio();if(ctx)awake(ctx)}
+export function restAudio(hidden,music){
+ if(!context)return;
+ if(hidden||Date.now()-lastTouch>9e4)hum?.stop();
+ if(hidden&&!music)context.suspend().catch(()=>{});
+ if(!hidden&&context.state!=='running')context.resume().catch(()=>{});
+}
 export function audio(){
  const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!Context)return null;
- context??=new Context();
+ context??=new Context({latencyHint:'interactive'});
  if(context.state!=='running')context.resume().catch(()=>{});
  return context;
 }
@@ -28,24 +43,38 @@ export function draw(name,random=Math.random){
  }
  return last[name]=decks[name].pop();
 }
-const buffers=new Map(),ahead={};
-function load(ctx,path){
+const buffers=new Map(),ready=new Map(),ahead={};let decoder;
+// Se descarga y se prepara sin esperar al primer toque.
+function load(path){
  if(!buffers.has(path)){
-  const job=fetch(new URL(path,import.meta.url)).then(r=>{if(!r.ok)throw Error('Sonido no disponible');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
+  const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;decoder??=new Offline(1,1,44100);
+  const job=fetch(new URL(path,import.meta.url)).then(r=>{if(!r.ok)throw Error('Sonido no disponible');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>decoder.decodeAudioData(b,ok,no)))
+   .then(b=>{const d=b.getChannelData(0);let top=0,i=0;for(const v of d)top=Math.max(top,Math.abs(v));while(i<d.length&&Math.abs(d[i])<top*.05)i++;const x={buffer:b,lead:Math.max(0,i/b.sampleRate-.03)};ready.set(path,x);return x});
   job.catch(()=>buffers.delete(path));buffers.set(path,job);
  }
  return buffers.get(path);
 }
+// Tiene listos los próximos sonidos de cada ánimo, empezando por los que tocan ahora.
+export async function prepareSounds(d){
+ const now=voice(d),order=[now,'ronroneo',...['pide','juega','feliz'].filter(x=>x!==now)];
+ for(const name of order){
+  if(name==='ronroneo'){await load(purrPath()).catch(()=>{});continue}
+  const list=ahead[name]??=[];while(list.length<3)list.push(draw(name));
+  await Promise.all(list.map(x=>load(x).catch(()=>{})));
+ }
+}
 let playing=null;
-async function play(ctx,name,when=0,gain=.6){
- const path=ahead[name]||draw(name);ahead[name]=draw(name);
- load(ctx,ahead[name]).catch(()=>{});
- const buffer=await load(ctx,path);
+async function play(ctx,name,gain=.6){
+ const list=ahead[name]??=[];while(list.length<3)list.push(draw(name));
+ // Si el siguiente aún no llega, usa otro que ya esté listo.
+ let path=list.find(x=>ready.has(x))||VOICES[name].find(x=>ready.has(x))||list[0];
+ if(list.includes(path))list.splice(list.indexOf(path),1);list.push(draw(name));
+ const sound=ready.get(path)||load(path);list.forEach(x=>load(x).catch(()=>{}));
+ const {buffer,lead}=sound.buffer?sound:await sound;
  const source=ctx.createBufferSource(),volume=ctx.createGain();
- source.buffer=buffer;volume.gain.value=gain;
- source.playbackRate.value=.96+Math.random()*.1;
- source.connect(volume).connect(ctx.destination);source.start(ctx.currentTime+when);
- return {source,volume,length:buffer.duration};
+ source.buffer=buffer;volume.gain.value=gain;source.playbackRate.value=.96+Math.random()*.1;
+ source.connect(volume).connect(ctx.destination);source.start(0,lead);
+ return {source,volume,length:buffer.duration-lead};
 }
 export async function meow(d){
  const ctx=audio();if(!ctx)return;
@@ -84,21 +113,22 @@ export const PURRS={suave:'Suave',cercano:'Cercano',profundo:'Profundo'};
 let chosen='suave';
 export const choosePurr=k=>{chosen=Object.hasOwn(PURRS,k||'')?k:'suave'};
 const up=Float32Array.from({length:33},(_,i)=>Math.sin(i/32*Math.PI/2)),down=up.slice().reverse();
+const purrPath=()=>'sounds/ronroneo-'+chosen+'.mp3';
 export function purr(){
  const ctx=audio();if(!ctx)return {level(){},stop(){}};
- const out=ctx.createGain(),fade=1.1,path='sounds/ronroneo-'+chosen+'.mp3',live=new Set();out.gain.value=0;out.connect(ctx.destination);
- let on=true,at=0,timer;
+ const out=ctx.createGain(),fade=1.1,path=purrPath(),live=new Set();out.gain.value=0;out.connect(ctx.destination);
+ let on=true,at=0,timer,first=true;
  async function next(){
   try{
-   const buffer=await load(ctx,path);if(!on)return;
+   const {buffer}=ready.get(path)||await load(path);if(!on)return;
    at=Math.max(at,ctx.currentTime+.03);
    const s=ctx.createBufferSource(),g=ctx.createGain(),end=at+buffer.duration;
-   s.buffer=buffer;s.connect(g).connect(out);g.gain.value=0;g.gain.setValueCurveAtTime(up,at,fade);g.gain.setValueCurveAtTime(down,end-fade,fade);
+   s.buffer=buffer;s.connect(g).connect(out);g.gain.value=0;g.gain.setValueCurveAtTime(up,at,first?.12:fade);first=false;g.gain.setValueCurveAtTime(down,end-fade,fade);
    s.start(at);live.add(s);s.onended=()=>live.delete(s);at=end-fade;timer=setTimeout(next,Math.max(0,(at-ctx.currentTime-1.5)*1000));
   }catch{/* sin conexión no hay ronroneo, el juego sigue */}
  }
  next();
- return {level:v=>out.gain.setTargetAtTime(v,ctx.currentTime,.6),stop(){on=false;clearTimeout(timer);out.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>{for(const s of live)try{s.stop()}catch{}out.disconnect()},2500)}};
+ return {level:v=>out.gain.setTargetAtTime(v,ctx.currentTime,v?.15:.6),stop(){on=false;clearTimeout(timer);out.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>{for(const s of live)try{s.stop()}catch{}out.disconnect()},2500)}};
 }
 // Ronronea un ratito y se calma; acariciar otra vez alarga el mismo ronroneo.
 let calm=null,calmEnd=0;

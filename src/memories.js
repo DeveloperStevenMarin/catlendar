@@ -1,9 +1,9 @@
-import {icons} from './icons.js?v=111';
-import {careIcons} from './careicons.js?v=111';
-import {care} from './treasures.js?v=111';
-import {games} from './games.js?v=111';
-import {counts} from './model.js?v=111';
-import {moods,moodList,MOOD_TASK} from './moods.js?v=111';
+import {icons} from './icons.js?v=112';
+import {careIcons} from './careicons.js?v=112';
+import {care} from './treasures.js?v=112';
+import {games} from './games.js?v=112';
+import {counts} from './model.js?v=112';
+import {moods,moodList,MOOD_TASK} from './moods.js?v=112';
 export const memoryDays=s=>[...new Set([...Object.keys(s.days),...(s.habits||[]).flatMap(h=>Object.keys(h.logs))])].sort().reverse();
 const hour=at=>at?new Intl.DateTimeFormat('es-CO',{hour:'numeric',minute:'2-digit'}).format(new Date(at)):'';
 const EVENTS={adopt:e=>[icons.cat,'Adoptaste a '+e.what],friend:e=>[icons.cat,e.what+' llegó a la familia'],buy:e=>[icons.shop,'Nuevo en la casita: '+e.what],disc:e=>[icons.spark,'Nuevo disco: '+e.what],upgrade:e=>[icons.home,'Estrenaron '+e.what],stage:e=>[icons.crown,'Etapa lograda: '+e.what],close:e=>[icons.moon,'Cierre de la semana'+(e.what?': '+e.what:'')],medal:e=>[icons.crown,'Medalla: '+e.what]};
