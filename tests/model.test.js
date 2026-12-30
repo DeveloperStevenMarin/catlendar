@@ -18,3 +18,27 @@ test('La colección anual cuenta fechas distintas hasta hoy',()=>{
  for(const t of s.days[today].tasks)complete(s,today,t.id,false);
  assert.equal(activeDays(s,today),364);
 });
+import {savePlan,checkHabit,managePlan,settings,habits} from '../src/practice.js';
+import {collection,adoption} from '../src/adoption.js';
+import {key} from '../src/model.js';
+test('La rutina respeta días, pausa e historial',()=>{
+ const s=fresh(),today=key(),d=ensure(s,today),fd=new FormData();
+ for(const [k,v] of Object.entries({title:'Estudio',steps:'Leer\nRepasar',goal:'lenguas',period:'Tarde',minutes:5,weekday:new Date().getDay()}))fd.set(k,v);
+ savePlan(s,fd);
+ const id=s.routines[0].id;
+ assert.equal(d.tasks.filter(t=>t.routine===id).length,2);
+ assert(!plan(s,shift(today,1)).tasks.some(t=>t.routine));
+ complete(s,today,id,true);managePlan(s,id,false);
+ assert(d.tasks.some(t=>t.id===id&&t.done));
+ assert(!plan(s,shift(today,7)).tasks.some(t=>t.routine));
+ managePlan(s,id,false);
+ assert.equal(plan(s,shift(today,7)).tasks.filter(t=>t.routine).length,2);
+ assert.equal(complete(s,today,id,true),false);
+});
+test('Hábitos sin premios duplicados ni penalización',()=>{
+ const s=fresh();s.habits=[{id:'h',logs:{},start:key(),title:'<b>',instead:'Leer'}];
+ for(const v of ['win','retry','win','win'])checkHabit(s,'h',v);
+ assert.equal(s.coins,3);assert.equal(activeDays(s,key()),1);
+ assert(!habits(s,'').includes('<b></h2>'));
+ assert(!/365|año|Vincular/i.test(collection(s,key(),'')+adoption()+settings(s,'')));
+});

@@ -1,3 +1,4 @@
+import {kittenArt} from './kittens.js';
 import {icons} from './icons.js';
 import {CATS,YEAR_REWARDS,activeDays} from './collection.js';
 const coats=['orange','gray','cream','midnight','spots'];
@@ -10,7 +11,7 @@ export function adoption(){
     <div class="choices">${CATS.map((cat,i)=>`
      <label style="--tint:${cat.accent}">
       <input type="radio" name="color" value="${coats[i]}" ${i===0?'checked':''}>
-      <img class="${coats[i]}" src="./src/cat.svg" alt="">
+      ${kittenArt(coats[i])}
       <b>${cat.name}</b><small>${cat.description}</small>
      </label>`).join('')}</div>
     <div class="naming">
@@ -21,22 +22,23 @@ export function adoption(){
     <button type="button" class="subtle" data-action="later">Continuar sin adoptar</button>
    </form>
    <small>Si esperas, podrás elegir cuando vuelvas a abrir Catlendar.</small>
-   <button class="subtle" data-action="connect">Vincular mi nube</button>
+
  </div>`;
 }
 export function collection(state,today,disabled){
  const days=activeDays(state,today);
  const next=YEAR_REWARDS.find(r=>days<r.day);
- return `<section class="panel area-panel"><p class="eyebrow">UN AÑO DE HUELLAS</p>
- <h2>${days} / 365 días activos</h2>
- <progress max="365" value="${days}"></progress>
- <p>Completa una misión personal para sumar un día. Puedes descansar sin perder tu avance.</p>
- <details><summary>${next?'Siguiente premio · '+next.reward+' (día '+next.day+')':'¡Colección completa!'} · Ver colección</summary>
- <div class="shop-grid">${YEAR_REWARDS.map(r=>`<article class="shop-item">
- <span>${days>=r.day?icons.gift:icons.lock}</span>
- <small>Día ${r.day} · ${r.title}</small><h3>${r.reward}</h3>
- ${days>=r.day?`<button data-action="display" data-id="${r.day}" ${disabled}>${state.trophy===r.day?'Retirar':'Exhibir'}</button>`:''}
- </article>`).join('')}</div></details></section>`;
+ const prizes=YEAR_REWARDS.filter(r=>r.day<=days);
+ const from=prizes.at(-1)?.day||0;
+ return `<section class="panel area-panel"><p class="eyebrow">MIS RECOMPENSAS</p>
+ <h2>${next?'Próximo regalo · '+next.reward:'¡Colección completa!'}</h2>
+ ${next?`<progress aria-label="Avance al siguiente regalo" max="${next.day-from}" value="${days-from}"></progress>
+ <p>Completa una misión o supera un hábito para acercarte a tu regalo. Cada día cuenta una vez.</p>`:''}
+ <details><summary>${icons.gift} Mis regalos · ${prizes.length}</summary>
+ <div class="shop-grid">${prizes.map(r=>`<article class="shop-item">
+ <span>${icons.gift}</span><h3>${r.reward}</h3>
+ <button data-action="display" data-id="${r.day}" ${disabled}>${state.trophy===r.day?'Retirar':'Exhibir'}</button>
+ </article>`).join('')||'<p>Tu primer regalo aparecerá aquí.</p>'}</div></details></section>`;
 }
 export function trophy(state,today){
  const prize=YEAR_REWARDS.find(r=>r.day===state.trophy);

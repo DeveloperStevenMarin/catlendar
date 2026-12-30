@@ -65,7 +65,8 @@ export const YEAR_REWARDS = [
 ];
 
 export function activeDays(state,today){
-  return Object.entries(state.days).filter(([date,day]) =>
-    date<=today && day.tasks.some(t=>t.done && !t.skipped && t.goal)
-  ).length;
+ const dates=new Set();
+ for(const [k,d] of Object.entries(state.days))if(k<=today&&d.tasks.some(t=>t.done&&!t.skipped&&t.goal))dates.add(k);
+ for(const h of state.habits||[])for(const [k,v] of Object.entries(h.logs))if(k<=today&&v.value==='win')dates.add(k);
+ return dates.size;
 }
