@@ -1,5 +1,5 @@
 # Catlendar
-**Pequeñas patitas, grandes pasos.** Aplicación web estática, con minino personalizable, 13 objetivos y seis áreas, misiones diarias en rotación semanal, recompensas, tienda, reflexiones, evidencias de foto y texto y progreso por fechas. No hay datos personales de usuarios en este repositorio.
+**Pequeñas patitas, grandes pasos.** Aplicación web estática, con minino personalizable, 13 objetivos y seis áreas, misiones diarias en rotación semanal, recompensas, tienda, reflexiones, evidencias de foto y texto y progreso por fechas. 
 
 ## Desarrollo
 Node.js 22 recomendado. Sin dependencias externas.
@@ -22,5 +22,11 @@ Los enlaces conceden acceso al historial y las fotos. Guárdalos en privado y us
 ## Diseño
 El planificador propone ocho misiones al día y rota objetivos durante la semana. Se pueden añadir microtareas, editar o pausar metas y adaptar la rutina. Las huellitas se otorgan una vez por misión, no se pierden por descansar. Los indicadores representan acciones registradas, no probabilidades de cumplir metas ni evaluaciones de salud. Las evidencias son voluntarias.
 
-No se incluyen nombres reales, fotos privadas ni llaves en el código. El historial de versiones de Git sigue siendo público.
+La interfaz saluda a Angie. El repositorio público no contiene fotos del diario ni enlaces privados.
+
+## Mi minino
+
+La casita reúne los cuidados, el vestuario y la tienda. Hay 60 objetos en 10 categorías. El catálogo muestra un paquete cerrado hasta reunir su precio en huellitas. El canje descuenta el saldo y coloca el objeto. Se puede volver a colocar gratis desde Mis objetos.
+
+Cada cuidado sugiere una microtarea personal que requiere confirmación. Al completar una tarea se ofrece adjuntar una foto o una nota. Si se aplaza, la tarea conserva un aviso de evidencia pendiente.
 

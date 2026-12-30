@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {fresh,plan,ensure,complete,buy,weekly,goalStats,GOALS,shift,level,migrate} from '../src/model.js';
 test('Las trece metas aparecen en una semana',()=>{const s=fresh(),ids=new Set();for(let i=0;i<7;i++)for(const t of plan(s,shift('2026-12-28',i)).tasks)ids.add(t.goal);assert.equal(ids.size,GOALS.length)});
 test('Una misión no da puntos dobles',()=>{const s=fresh(),k='2026-12-30',t=ensure(s,k).tasks[0];assert.equal(complete(s,k,t.id,true),true);complete(s,k,t.id,false);assert.equal(complete(s,k,t.id,true),false);assert.equal(s.coins,2);assert.equal(s.xp,1)});
-test('Tienda protege saldo y nivel',()=>{const s=fresh();assert.equal(buy(s,'bow'),false);s.coins=100;assert.equal(buy(s,'crown'),false);assert.equal(buy(s,'bow'),true);assert.equal(buy(s,'bow'),false);assert.equal(s.coins,88);assert.equal(level(s),1)});
+test('Tienda protege el saldo incluso si el artículo ya se canjeó',()=>{const s=fresh();assert.equal(buy(s,'bow'),false);s.coins=34;assert.equal(buy(s,'crown'),false);s.coins=100;assert.equal(buy(s,'bow'),true);assert.equal(buy(s,'bow'),false);assert.equal(s.coins,88);assert.equal(level(s),1)});
 test('Historial se calcula por fechas, no por tareas futuras',()=>{const s=fresh(),k='2026-12-30',d=ensure(s,k);complete(s,k,d.tasks[0].id,true);assert.equal(weekly(s,k).reduce((a,b)=>a+b.done,0),1);assert.equal(goalStats(s,d.tasks[0].goal).done,1);assert.equal(Object.keys(s.days).length,1)});
 test('Desactivar objetivos evita nuevas misiones',()=>{const s=fresh();s.goals.find(g=>g.id==='salud').active=false;assert.ok(!plan(s,'2026-12-30').tasks.some(t=>t.goal==='salud'))});
 test('Migra diario y tareas anteriores',()=>{const s=migrate({version:1,days:{'2026-12-30':{tasks:[{id:'a',title:'Hola',done:true}],note:'recuerdo'}}});assert.equal(s.days['2026-12-30'].notes,'recuerdo');assert.equal(s.xp,1)});
@@ -41,4 +41,41 @@ test('Hábitos sin premios duplicados ni penalización',()=>{
  assert.equal(s.coins,3);assert.equal(activeDays(s,key()),1);
  assert(!habits(s,'').includes('<b></h2>'));
  assert(!/365|año|Vincular/i.test(collection(s,key(),'')+adoption()+settings(s,'')));
+});
+import {care,careTask,SHOP,slots,equipped} from '../src/treasures.js';
+import {market,room} from '../src/room.js';
+test('Ningún nombre ni dibujo del catálogo se revela antes de reunir su precio',()=>{
+ const s=fresh();s.pet={name:'Lulú',color:'spots'};
+ assert.equal(SHOP.length,60);
+ assert.equal(new Set(SHOP.map(i=>i.id)).size,60);
+ assert.equal(new Set(SHOP.map(i=>i.slot)).size,Object.keys(slots).length);
+ for(const item of SHOP){
+  s.coins=item.cost-1;
+  assert(!market(s,item.slot,'').includes('<b>'+item.name+'</b>'));
+  assert(!buy(s,item.id));
+  s.coins++;
+  assert(market(s,item.slot,'').includes('<b>'+item.name+'</b>'));
+  assert(buy(s,item.id));
+  assert.equal(s.coins,0);
+  assert.equal(equipped(s,item.slot),item);
+  assert(market(s,'owned','').includes('<b>'+item.name+'</b>'));
+  const html=room(s,'',()=>'',String);
+  assert(!html.includes('undefined'));
+ }
+});
+test('Cada cuidado requiere confirmación y solo da huellitas una vez por día',()=>{
+ const s=fresh(),d=ensure(s,key());
+ d.care={};
+ for(const kind of Object.keys(care)){
+  assert.equal(careTask(d,kind),null);
+  d.care[kind]=true;
+  const t=careTask(d,kind);
+  assert.equal(t.done,false);
+  assert(complete(s,key(),t.id,true));
+  assert.equal(careTask(d,kind),t);
+  assert(!complete(s,key(),t.id,true));
+ }
+ assert.equal(s.coins,8);
+ assert.equal(ensure(s,shift(key(),1)).care,undefined);
+ assert(!adoption().includes('name="owner"'));
 });

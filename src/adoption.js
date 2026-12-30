@@ -1,11 +1,11 @@
-import {kittenArt} from './kittens.js';
-import {icons} from './icons.js';
+import {kittenArt} from './kittens.js?v=050';
+import {icons} from './icons.js?v=050';
 import {CATS,YEAR_REWARDS,activeDays} from './collection.js';
 const coats=['orange','gray','cream','midnight','spots'];
 export function adoption(){
  return `<div class="welcome">
    <div class="eyebrow">${icons.paw} CATLENDAR</div>
-   <h1>¿Quién te acompañará?</h1>
+   <h1>Angie, ¿quién te acompañará?</h1>
    <p>Elige un minino y ponle nombre. Cada día que avances en tus metas, crecerán juntos.</p>
    <form data-form="adopt">
     <div class="choices">${CATS.map((cat,i)=>`
@@ -16,7 +16,6 @@ export function adoption(){
      </label>`).join('')}</div>
     <div class="naming">
      <label>Nombre del minino<input name="name" placeholder="Por ejemplo, Miel" required maxlength="40"></label>
-     <label>Tu nombre (opcional)<input name="owner" maxlength="24" autocomplete="off"></label>
     </div>
     <button class="primary" type="submit">${icons.heart} Adoptar y continuar</button>
     <button type="button" class="subtle" data-action="later">Continuar sin adoptar</button>

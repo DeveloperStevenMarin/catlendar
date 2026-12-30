@@ -52,3 +52,5 @@ const symbols={
  viajes:'M3 11L10 10L16 3Q21 1 19 6L15 11L19 18L17 20L11 15L6 19L3 18L6 14L2 13Z'
 };
 export const goalIcons=Object.fromEntries(Object.entries(symbols).map(([id,d])=>[id,base('<path d="'+d+'"/>')]));
+
+icons.cat=base('<path d="M4 10 4 3 9 7Q12 6 15 7L20 3V10Q25 21 12 21Q-1 21 4 10Z" fill="#ffcb9d"/><path d="M8 12v1m8-1v1m-6 3q2 2 4 0M2 14l3 1m14 0 3-1"/>');

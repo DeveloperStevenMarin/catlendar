@@ -1,4 +1,4 @@
-import {icons} from './icons.js';
+import {icons} from './icons.js?v=050';
 export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
@@ -32,14 +32,7 @@ export const ROT=[
 [t('ahorro','casa','Revisar presupuesto y registrar ahorro si es posible',15,'Tarde'),t('carro','carro','Revisar una opción o costo del carro soñado',10,'Tarde'),t('it2','lenguas','Practicar italiano',10,'Tarde')],
 [t('viaje','viajes','Explorar un destino o voluntariado responsable',15,'Tarde'),t('plan','universidad','Planear la semana y una prioridad académica',10,'Tarde'),t('descanso','actividad','Descanso activo o paseo tranquilo',10,'Tarde')]
 ];
-export const SHOP=[
-{id:'bow',name:'Lacito rosa',icon:icons.bow,cost:12,level:1,slot:'accessory'},
-{id:'ball',name:'Ovillo de lana',icon:icons.yarn,cost:18,level:1,slot:'toy'},
-{id:'plant',name:'Plantita',icon:icons.plant,cost:25,level:2,slot:'decor'},
-{id:'crown',name:'Corona de estrellas',icon:icons.crown,cost:35,level:3,slot:'accessory'},
-{id:'bed',name:'Camita de nube',icon:icons.bed,cost:45,level:3,slot:'decor'},
-{id:'fish',name:'Pez de peluche',icon:icons.fish,cost:28,level:2,slot:'toy'},
-{id:'moon',name:'Luna mágica',icon:icons.moon,cost:55,level:4,slot:'decor'}];
+export {SHOP,buy} from './treasures.js';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
@@ -60,10 +53,6 @@ export const level=s=>1+Math.floor(s.xp/15);
 export function complete(s,k,id,value){
  const day=ensure(s,k),task=day.tasks.find(x=>x.id===id);if(!task)return false;
  task.done=value;task.skipped=false;if(value&&!task.rewarded){task.rewarded=true;s.coins+=2;s.xp++;return true}return false;
-}
-export function buy(s,id){
- const item=SHOP.find(x=>x.id===id);if(!item||s.owned.includes(id)||s.coins<item.cost||level(s)<item.level)return false;
- s.coins-=item.cost;s.owned.push(id);s.equipped[item.slot]=id;return true;
 }
 export function counts(day){const tasks=day?.tasks||[];return {done:tasks.filter(t=>t.done).length,total:tasks.filter(t=>!t.skipped).length,skipped:tasks.filter(t=>t.skipped).length}}
 export function weekly(s,k){const start=weekStart(k);return Array.from({length:7},(_,i)=>{const date=shift(start,i);return {date,...counts(s.days[date])}})}

@@ -1,3 +1,5 @@
+import {SHOP} from './treasures.js';
+import {object} from './furniture.js';
 // Each companion has a coat, tail, expression and a signature detail.
 const palette={
  orange:['#f5b16d','#d97843','#874c38','#fff1cd'],
@@ -8,6 +10,7 @@ const palette={
  pink:['#ffbad1','#da8098','#8a424f','#fff2f5']
 };
 export function kittenArt(id='orange',gear={}){
+ const item=SHOP.find(i=>i.slot==='accessory'&&i.id===gear.accessory);
  const [fur,mark,ink,bib]=palette[id]||palette.orange;
  const night=id==='midnight',calico=id==='spots',sleep=id==='gray',soft=id==='cream';
  const eyes=night?'#ffe6a0':ink;
@@ -36,8 +39,8 @@ export function kittenArt(id='orange',gear={}){
  <path d="M18 100l27 7m-26 11 25-2m158-16-27 7m26 11-25-2" stroke="${night?bib:ink}" stroke-width="2.8"/>
  ${soft?'<path d="M155 48h30m-15-15v30m-10-25 20 20m0-20-20 20" stroke="#f79ca8" stroke-width="10"/><circle cx="170" cy="48" r="7" fill="#ffe189"/>':''}
  ${sleep?'<path d="M60 137q50 20 100 0l-6 15q-44 17-88 0Z" fill="#87c4bd" stroke="#507972" stroke-width="2"/>':''}
- ${gear.accessory==='crown'?'<path d="M88 42L81 13L102 25L110 5L121 25L139 13L132 42Z" fill="#ffda75" stroke="#b98a41" stroke-width="3"/>':''}
+ ${item&&['cap','crown','bow'].includes(item.kind)?`<g transform="${item.kind==='bow'?'translate(136 7) rotate(13 23 24) scale(1.12)':'translate(75 -5) scale(1.45 .97)'}">${object(item.kind,item.color)}</g>`:''}
  </g>
- ${gear.accessory==='bow'?'<path d="M110 146Q74 119 85 161L110 150Q146 176 135 134Z" fill="#f38caa" stroke="#994963" stroke-width="3"/><circle cx="110" cy="148" r="7" fill="#ffe5ef"/>':''}
+ ${item&&['pearls','scarf'].includes(item.kind)?`<g transform="translate(73 131) scale(1.55 1.1)">${object(item.kind,item.color)}</g>`:''}
  </svg>`;
 }
