@@ -1,9 +1,10 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=121';
-import {kittenArt} from './kittens.js?v=121';
-import {toys} from './careicons.js?v=121';
-import {object} from './furniture.js?v=121';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=121';
+import {icons} from './icons.js?v=122';
+import {kittenArt} from './kittens.js?v=122';
+import {toys} from './careicons.js?v=122';
+import {object} from './furniture.js?v=122';
+import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=122';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=122';
 
 export const games={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},
@@ -21,12 +22,11 @@ const knot='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#8a4
 const puddle='<svg viewBox="0 0 80 22" aria-hidden="true"><ellipse cx="40" cy="12" rx="39" ry="9" fill="#5fa9d3"/><ellipse cx="32" cy="9" rx="17" ry="3" fill="#c9ecfb"/></svg>';
 const yarn=`<svg viewBox="0 0 48 48" aria-hidden="true">${object('yarn','#f392ac')}</svg>`;
 const pawPrint='<svg viewBox="0 0 40 40" aria-hidden="true" fill="#fff6df" stroke="#c0793f" stroke-width="2"><ellipse cx="20" cy="26" rx="10" ry="8"/><circle cx="8" cy="17" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="25" cy="9" r="4"/><circle cx="33" cy="17" r="4"/></svg>';
-const glass='<div class="water"></div><div class="mark"></div>';
 
 export function playground(s,kind){
  const x=games[kind],n=s.games?.[kind]?.best;
  return `<div class="game" data-game="${kind}"><p class="eyebrow">UN RATITO JUNTOS</p><h2>${x.title}</h2><p>${x.guide}</p>
- <div class="stage ${kind}" tabindex="-1"><div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(kind==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
+ <div class="stage ${kind}" tabindex="-1">${scenes[kind]||''}<div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(kind==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
  <progress max="${x.goal}" value="0" aria-label="Avance"></progress>
  <p class="counter"><b data-count>0 de ${x.goal} ${x.unit}</b><span data-hint aria-live="polite">${x.best&&n?'Tu mejor marca: '+n+' '+x.best:''}</span></p>
  ${kind==='pet'?`<fieldset class="calm"><legend>Hoy quiero</legend>${[[3,'Tres respiraciones'],[18,'Meditar 3 min'],[30,'5 min'],[60,'10 min']].map(([n,name])=>`<label><input type="radio" name="calm" value="${n}" ${n===3?'checked':''}>${name}</label>`).join('')}</fieldset>`:''}
@@ -275,19 +275,20 @@ const rounds={
   });
  },
  drink(g){
-  const cup=g.add('glass',glass),stream=g.add('stream'),water=cup.querySelector('.water'),mark=cup.querySelector('.mark'),button=g.el.querySelector('.pour');
+  const done=g.add('shelf',shelf).querySelectorAll('.served');
+  g.add('mat');g.add('lemon',lemon);const cup=g.add('glass',glass);g.add('stream','<i></i>');g.add('jug',jug);const water=cup.querySelector('.water'),mark=cup.querySelector('.mark'),button=g.el.querySelector('.pour');
   const lap=g.faces(art(g,{face:'Bien'}),art(g,{thirsty:true}));g.cat.classList.add('lean');g.cat.style.setProperty('--ex','5px');
   let drip=0,level=0,goal=0,hold=null,rest=false,perfect=0,rate=.4;
   const next=()=>{level=0;rest=false;goal=between(.45,.86);rate=.34+g.count*.13;mark.style.bottom=goal*100+'%';show()};
-  const show=()=>water.style.height=Math.min(100,level*100)+'%';
-  const start=e=>{if(rest||g.over||hold)return;e.preventDefault();hold=pouring();stream.classList.add('on')};
+  const show=()=>{const n=Math.min(1,level);water.style.height=n*100+'%';g.stage.style.setProperty('--level',n)};
+  const start=e=>{if(rest||g.over||hold)return;e.preventDefault();hold=pouring();g.stage.classList.add('pouring')};
   const end=()=>{
-   if(!hold)return;hold.stop();hold=null;stream.classList.remove('on');const d=level-goal;
+   if(!hold)return;hold.stop();hold=null;g.stage.classList.remove('pouring');const d=level-goal;
    if(d<-.06)return g.say('Un poquito más…');
    rest=true;
    if(d>.06){g.burst(g.W*.74,g.H*.36,'drop-bit',16,95);g.pose('shake',620);oops();g.puff(g.W*.66,g.H*.4,'','splash');g.say('¡Ups, se pasó! Tu minino se ríe. Otra vez.');return g.after(700,next)}
    const great=Math.abs(d)<=.025;if(great)perfect++;pop(great?8:3);g.say(great?'¡Perfecto, justo en la línea!':'¡Muy bien!');
-   if(great)g.burst(g.W*.74,g.H*.4,'star',10,70);lap(true);g.cat.classList.add('sip');g.after(350,()=>{water.style.height='8%'});g.after(1000,()=>{g.cat.classList.remove('sip');lap(false);g.pose('hop',420)});
+   if(great){g.burst(g.W*.74,g.H*.4,'star',10,70);cup.classList.add('perfect');g.after(900,()=>cup.classList.remove('perfect'))}g.after(700,()=>done[g.count-1]?.classList.add('full'));lap(true);g.cat.classList.add('sip');g.after(350,()=>{water.style.height='8%'});g.after(1000,()=>{g.cat.classList.remove('sip');lap(false);g.pose('hop',420)});
    if(g.step())return g.after(700,()=>g.end(perfect,'¡Glu, glu! Qué fresquita.'));
    g.after(1150,next);
   };

@@ -1,5 +1,5 @@
 // Los cuidados del minino siguen un ritmo humano: su señal recuerda el cuidado propio. Nunca castigan.
-import {bedtime} from './play.js?v=121';
+import {bedtime} from './play.js?v=122';
 // Minutos entre recordatorios; 0 los apaga.
 export const EVERY={drink:45,brush:90,play:60};
 // Horas del día de cada cuidado con horario.
@@ -66,7 +66,7 @@ const minutesName={0:'Sin recordatorio',30:'Cada 30 minutos',45:'Cada 45 minutos
 export function hoursPanel(s,lock,purrs={}){
  const pick=(k,label)=>`<label>${label}<select data-every="${k}" ${lock}>${Object.entries(minutesName).map(([n,name])=>`<option value="${n}" ${Number(n)===every(s,k)?'selected':''}>${name}</option>`).join('')}</select></label>`;
  const hours=(k,label,names)=>{const list=times(s,k);return `<fieldset><legend>${label}</legend><div class="hours">${names.map((n,i)=>`<label>${n}<input type="time" data-hour="${k}" value="${list[i]||''}" ${lock}></label>`).join('')}</div></fieldset>`};
- return `<section class="panel rhythm"><p class="eyebrow">CUIDARNOS JUNTOS</p><h2>Mis horarios</h2><p>Tu minino te avisa cuando toca cada cuidado. Deja vacía una hora que no quieras usar.</p>
+ return `<section class="panel rhythm"><p class="eyebrow">CUIDARNOS JUNTOS</p><h2>Mis horarios</h2><p>Tu minino te avisa cuando toca cada cuidado. Elige «Sin hora» en los que no quieras usar.</p>
  <label>Dormir<input type="time" id="bedtime" value="${bedtime(s)}" ${lock}></label>
  ${pick('drink','Tomar agua')}${pick('brush','Peinarme')}${pick('play','Estirarme')}
  ${hours('eat','Comer',['Mañana','Tarde','Noche'])}${hours('bath','Skincare',['Mañana','Tarde','Noche'])}${hours('walk','Pasear',['Hora'])}

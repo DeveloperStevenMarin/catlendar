@@ -1,6 +1,6 @@
 // Tocadiscos: compone cada disco en el navegador, así no hay archivos de música que descargar.
-import {audio} from './sounds.js?v=121';
-import {SONGS} from './songs.js?v=121';
+import {audio} from './sounds.js?v=122';
+import {SONGS} from './songs.js?v=122';
 export {SONGS};
 // Quien había canjeado un disco retirado conserva a cambio otro del mismo valor.
 const SWAP={ruinas:'alegria'};

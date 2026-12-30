@@ -1,6 +1,6 @@
-import {key,ensure,complete} from './model.js?v=121';
-import {icons} from './icons.js?v=121';
-import {kittenFace} from './kittens.js?v=121';
+import {key,ensure,complete} from './model.js?v=122';
+import {icons} from './icons.js?v=122';
+import {kittenFace} from './kittens.js?v=122';
 export const MOODS=['Genial','Bien','Neutral','Triste','Difícil'];
 export const MOOD_TASK='animo';
 const TINT=['#ffcf7a','#f8bd92','#d9cdbf','#a9c3e6','#c3aedb'];

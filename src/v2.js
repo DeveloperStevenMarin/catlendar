@@ -1,36 +1,38 @@
-import {saveCare,repeat,bedtimeMessage,yourTurn} from './play.js?v=121';
-import {games,playground,startGame} from './games.js?v=121';
-import {award} from './achievements.js?v=121';
-import {memory,totals} from './memories.js?v=121';
-import {merge,pack,unpack} from './merge.js?v=121';
-import {log} from './diary.js?v=121';
-import {wear,curtain} from './face.js?v=121';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=121';
-import {soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=121';
-import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=121';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=121';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=121';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=121';
-import {records,sceneDeck,playerBar} from './turntable.js?v=121';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=121';
-import {lineToday,nextLine} from './lines.js?v=121';
-import {room,market} from './room.js?v=121';
-import {care,careTask} from './treasures.js?v=121';
-import {invitation,readLink,owner} from './connect.js?v=121';
-import {kittenArt} from './kittens.js?v=121';
-import {cameraBox,camera} from './camera.js?v=121';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=121';
-import {adoption,collection,trophy} from './adoption.js?v=121';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=121';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=121';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=121';
-import {restarted,restartForm} from './restart.js?v=121';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=121';
-import {tone,COLORS} from './look.js?v=121';
-import {icons,goalIcons} from './icons.js?v=121';
+import {saveCare,repeat,bedtimeMessage,yourTurn} from './play.js?v=122';
+import {games,playground,startGame} from './games.js?v=122';
+import {award} from './achievements.js?v=122';
+import {memory,totals} from './memories.js?v=122';
+import {merge,pack,unpack} from './merge.js?v=122';
+import {log} from './diary.js?v=122';
+import {wear,curtain} from './face.js?v=122';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=122';
+import {picking,preparePickers} from './pick.js?v=122';
+import {preview} from './furniture.js?v=122';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=122';
+import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=122';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=122';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=122';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=122';
+import {records,sceneDeck,playerBar} from './turntable.js?v=122';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=122';
+import {lineToday,nextLine} from './lines.js?v=122';
+import {room,market} from './room.js?v=122';
+import {care,careTask} from './treasures.js?v=122';
+import {invitation,readLink,owner} from './connect.js?v=122';
+import {kittenArt} from './kittens.js?v=122';
+import {cameraBox,camera} from './camera.js?v=122';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=122';
+import {adoption,collection,trophy} from './adoption.js?v=122';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=122';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=122';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=122';
+import {restarted,restartForm} from './restart.js?v=122';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=122';
+import {tone,COLORS} from './look.js?v=122';
+import {icons,goalIcons} from './icons.js?v=122';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=121';
-import * as cloud from './cloud.js?v=121';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=122';
+import * as cloud from './cloud.js?v=122';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -72,7 +74,7 @@ function changed(){
  dirty=!!cfg;persist();if(cfg){clearTimeout(saveTimer);saveTimer=setTimeout(sync,450)}render()
 }
 // No interrumpe un juego, un formulario ni una nota a medio escribir.
-const busy=()=>$('#dialog').open||document.activeElement?.id==='note';
+const busy=()=>$('#dialog').open||picking()||document.activeElement?.id==='note';
 // Lo que se está escribiendo en Mi momento de pausa, aunque la app se cierre.
 const DRAFT='catlendar:borrador'+(cfg?':'+place(cfg):'');
 let draft={};try{draft=JSON.parse(localStorage.getItem(DRAFT))||{}}catch{}
@@ -202,7 +204,7 @@ function render(){
  $('.shell').classList.toggle('adopting',gate);
  if(gate){$('#view').innerHTML=adoption(owner(s));return}
  if(page==='hoy'||page==='minino')if(!readOnly()&&nextLine(s,key()))quiet();
- let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock(),{install:installPanel()+soundPanel(),notices:noticesPanel(s,lock()),copy:!!s.reset&&!!localStorage.getItem(BEFORE)});if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body;showPhotos()}
+ let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock(),{install:installPanel()+soundPanel(),notices:noticesPanel(s,lock()),copy:!!s.reset&&!!localStorage.getItem(BEFORE)})+'<p class="version">Catlendar · versión '+VERSION+'</p>';if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body;showPhotos()}
 let past={};
 // Un día anterior tiene su propio borrador.
 const pastDraft=()=>past.day===day?past:past={day};
@@ -506,7 +508,7 @@ function showEnergy(now){
 }
 function tick(){
  const now=new Date();
- if(outside||!ready||$('#dialog').open||document.activeElement?.matches('input,textarea,select')||$('.shell').classList.contains('adopting'))return;
+ if(outside||!ready||$('#dialog').open||picking()||document.activeElement?.matches('input,textarea,select')||$('.shell').classList.contains('adopting'))return;
  const today=key(),rollover=lastDay!==today;
  if(rollover){if(day===lastDay)day=today;if(recall===lastDay)recall=today;lastDay=today}
  if(rollover||now.getMinutes()!==lastMinute){
@@ -527,6 +529,9 @@ navigator.serviceWorker?.addEventListener('message',e=>{
  // Con la app a la vista, el aviso suena con un maullido distinto cada vez en lugar del tono del celular.
  if(e.data==='aviso')e.ports[0]?.postMessage(!document.hidden&&miau());
 });
+// Dibujos que acompañan cada opción en los selectores.
+const drawing=(f,v)=>f.id==='category'?v==='all'?icons.shop:v==='owned'?icons.gift:preview(SHOP.find(i=>i.slot===v)):f.name==='color'?kittenArt(v):f.name==='goal'||f.name==='focus'?goalIcons[v]||(v?icons.goals:icons.leaf):f.id==='purr'?icons.cat:'';
+preparePickers(drawing,()=>setTimeout(settle,0));
 render();boot();curtain();
 if(!cfg)handed().then(x=>{if(x){cloud.setConfig(x);location.reload()}});
 

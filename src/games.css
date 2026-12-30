@@ -22,6 +22,11 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 .puff.yum i{background:#fffaf0;border-radius:14px;padding:3px 9px;font-size:15px}
 @keyframes float-up{0%{transform:translateY(8px) scale(.5);opacity:0}20%{opacity:1;transform:scale(1.1)}100%{transform:translateY(-68px) scale(.95);opacity:0}}
 .stage.happy .actor .kitty{animation:yip .5s ease 2}
+/* Paisajes */
+.land{inset:0;z-index:-1;pointer-events:none}.land svg{position:absolute;left:0;width:100%;display:block}.land .back{top:0;height:calc(var(--floor) + 1px)}.land .front{top:var(--floor);height:calc(100% - var(--floor))}
+.land .float{animation:float 26s ease-in-out infinite alternate}.land .slow{animation-duration:41s}@keyframes float{from{transform:translateX(-14px)}to{transform:translateX(22px)}}
+.land .boat{transform-box:fill-box;transform-origin:50% 100%;animation:rock 4s ease-in-out infinite alternate}@keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(1px)}}
+.land .glint{animation:glint 3s ease-in-out infinite alternate}@keyframes glint{to{opacity:.35;transform:translateX(6px)}}
 /* Mimos */
 .stage.pet{background:radial-gradient(circle at 50% 55%,#fbe6f0,#d9c8ec)}
 .pet .ring{left:50%;top:56%;width:min(94%,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff8 35%,#ffffff3d 70%);box-shadow:0 0 0 14px #ffffff26,0 0 0 30px #ffffff1a;transform:translate(-50%,-50%) scale(.55)}
@@ -48,22 +53,38 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 .walk .print,.walk .puddle,.eat .drop,.play .ball{left:0;top:0}
 .walk .print{width:32px}.walk .puddle{width:66px;z-index:1}
 /* Ovillo */
-.stage.play{background:radial-gradient(circle at 50% 120%,#f2c28c 45%,#ffe9cf 46%)}
+.stage.play{background:#e3ecdf}.play .land{--floor:74%}
 .play .actor{width:30%;max-width:130px;}
 .stage>.ball{width:54px;height:54px;z-index:3}.ball svg{display:block;width:100%}
 .play .trail{inset:0;pointer-events:none}.trail svg{width:100%;height:100%}.trail polyline{fill:none;stroke:#f392ac;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 /* Pescaditos */
-.stage.eat{background:linear-gradient(#cfe9f7 72%,#f0cfa4 72.5%)}
+.stage.eat{background:#d9d3f0}.eat .land{--floor:75%}
 .eat .actor{width:34%;max-width:150px}.eat .drop{width:44px;z-index:3}.eat .drop.sock{width:34px}
 /* Agua */
-.stage.drink{background:linear-gradient(#ffeeda 76%,#d9a878 76.5%)}
+.stage.drink{--level:0;background:#fdeadb}
+.drink .land{--floor:76%}
 .drink .actor{left:29%;top:60%;width:50%;max-width:210px;transition:transform .35s}
 .drink .actor.sip{transform:translate(14%,5%) rotate(9deg)}
-.drink .glass{left:62%;top:34%;width:24%;height:52%;border:4px solid #fffffff2;border-top:0;border-radius:6px 6px 20px 20px;background:#ffffff66;overflow:hidden;box-shadow:0 4px 0 #8f5f3d33}
-.drink .water{position:absolute;inset:auto 0 0;height:0;background:linear-gradient(#a7e2f7,#58b2dc);transition:height .05s linear}
+.drink .shelf{left:4%;top:5%;width:44%;max-width:176px;z-index:0}.shelf svg{display:block;width:100%}.served .fill{fill:#8fd0e8;opacity:0;transition:opacity .5s}.served{transform-box:fill-box}.served.full{animation:little-hop .5s ease-out}.served.full .fill{opacity:1}
+.drink .mat{left:57%;top:83.5%;width:34%;height:6%;border-radius:50%;background:repeating-linear-gradient(90deg,#f7c9c4 0 7px,#fff3ec 7px 14px);box-shadow:0 3px 0 #d8a98566}
+.drink .glass{left:62%;top:34%;width:24%;height:52%;z-index:1}
+.drink .bowl{position:absolute;inset:0;overflow:hidden;clip-path:polygon(3% 0,97% 0,89% 92%,86% 97%,75% 99%,25% 99%,14% 97%,11% 92%);background:linear-gradient(90deg,#ffffff8c,#eaf6fa73 45%,#ffffffa6)}
+.drink .water{position:absolute;inset:auto 0 0;height:0;background:linear-gradient(#a9e0f2,#6fbfe0 55%,#8fc6ea);transition:height .05s linear}
+.drink .water:after{content:'';position:absolute;inset:0 62% 0 16%;background:linear-gradient(90deg,#fff6,#fff0)}
+.drink .wave{position:absolute;left:0;bottom:calc(100% - 2px);width:200%;height:7px;fill:#c4ecf7;animation:waves 2.2s linear infinite}.pouring .wave{height:11px;animation-duration:.7s}
+@keyframes waves{to{transform:translateX(-25%)}}
+.drink .water i{position:absolute;bottom:4%;left:30%;width:6px;height:6px;border-radius:50%;border:1.5px solid #fffc;opacity:0}.drink .water i:nth-of-type(2){left:52%;width:9px;height:9px;animation-delay:.25s!important}.drink .water i:nth-of-type(3){left:66%;animation-delay:.5s!important}.drink .water i:nth-of-type(4){left:42%;width:4px;height:4px;animation-delay:.7s!important}
+.pouring .water i{animation:rise 1s ease-in infinite}@keyframes rise{20%{opacity:.9}to{bottom:92%;opacity:0}}
 .drink .sip~.glass .water{transition:height .7s ease-in}
-.drink .mark{position:absolute;left:0;right:0;border-top:4px dashed #e0674f}
-.drink .stream{left:73.3%;top:0;width:12px;height:80%;border-radius:8px;background:linear-gradient(90deg,#8ed3ee,#d4f2fd,#8ed3ee);transform:scaleY(0);transform-origin:top;transition:transform .12s}.drink .stream.on{transform:scaleY(1)}
+.drink .crystal{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.drink .mark{position:absolute;left:-3%;right:-3%;height:4px;background:repeating-linear-gradient(90deg,#e0674f 0 8px,#fff 8px 11px);border-radius:3px;z-index:1}
+.drink .mark svg{position:absolute;left:100%;top:50%;width:24px;padding:4px;margin-left:3px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #7d4e4333;translate:0 -50%;fill:#e0674f}
+.drink .glass.perfect .crystal{filter:drop-shadow(0 0 8px #ffd451) drop-shadow(0 0 3px #ffe9a0)}
+.drink .lemon{left:81%;top:34%;width:30px;transform:translate(-50%,-50%) rotate(14deg)}.lemon svg{display:block}
+.drink .stream{left:calc(74% - 5px);top:15%;width:10px;height:calc(70% - var(--level)*51%);z-index:2;overflow:hidden;border-radius:6px 6px 4px 4px;background:linear-gradient(90deg,#8fd0ea,#dff6fd 45%,#8fd0ea);transform:scaleY(0);transform-origin:top;opacity:0;transition:transform .12s,opacity .1s}.pouring .stream{transform:none;opacity:.95}
+.stream i{position:absolute;inset:-40px 3px 0;background:repeating-linear-gradient(#fff0 0 12px,#fffb 18px 24px,#fff0 30px 40px);animation:falls .28s linear infinite}@keyframes falls{to{transform:translateY(40px)}}
+.drink .jug{left:74%;top:15%;width:27%;max-width:104px;z-index:3;transform-origin:6% 8%;margin:-2% 0 0 -1.6%;transform:translate(3%,-10%) rotate(-24deg);transition:transform .16s ease-out;filter:drop-shadow(0 5px 5px #7d4e4330)}.jug svg{display:block;width:100%}
+.pouring .jug{transform:rotate(-54deg)}
 /* Luciérnagas */
 .stage.sleep{--night:0;background:color-mix(in srgb,#1d2148 calc(var(--night)*100%),#5d5a92)}
 .sleep .actor{top:77%;width:40%;filter:brightness(calc(1 - .3*var(--night)))}
@@ -146,7 +167,7 @@ dialog:has(.game),dialog:has(.your-turn){width:min(96vw,560px)}
 .memory-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.memory-list li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}.memory-list li>span:not(.sample){flex:1;min-width:0}.memory-list small{display:block;font-size:12px;color:var(--muted)}.memory-list time{font-size:12px;color:var(--muted);white-space:nowrap}
 .memory-list li>.icon,.memory-list li>.sample{width:21px;height:21px;flex-shrink:0;color:var(--accent)}
 @media(max-width:480px){dialog:has(.game),dialog:has(.your-turn){padding:15px}.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start}}
-@media(prefers-reduced-motion:reduce){.stage .kitty,.stage .kitty *,.fly i,.luna,.cat-touch.petted,.puff i,.love i{animation:none!important}.stage *{transition:none!important}.stage .kitty *,.stage .kitty,.bit,.cloud,.duck,.shooting{animation:none!important}.bit,.shooting{display:none}}
+@media(prefers-reduced-motion:reduce){.stage .kitty,.stage .kitty *,.fly i,.luna,.cat-touch.petted,.puff i,.love i{animation:none!important}.stage *{transition:none!important}.stage .kitty *,.stage .kitty,.bit,.cloud,.duck,.shooting,.land *,.wave,.water i,.stream i,.served{animation:none!important}.bit,.shooting{display:none}}
 @media(max-width:980px){.room-layout{display:flex;flex-direction:column;gap:16px;align-items:stretch}.house-column{display:contents}.expansion{order:3;margin-top:0}.room-tasks{order:2;margin-top:0}}
 /* Colores a elegir en cada espacio */
 html[data-color=azul]{--accent:#34658f;--peach:#d9e6f2;--bg:#f3f6fa;--line:#d9e1ea}
