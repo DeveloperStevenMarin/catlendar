@@ -5,3 +5,16 @@ test('Tienda protege saldo y nivel',()=>{const s=fresh();assert.equal(buy(s,'bow
 test('Historial se calcula por fechas, no por tareas futuras',()=>{const s=fresh(),k='2026-12-30',d=ensure(s,k);complete(s,k,d.tasks[0].id,true);assert.equal(weekly(s,k).reduce((a,b)=>a+b.done,0),1);assert.equal(goalStats(s,d.tasks[0].goal).done,1);assert.equal(Object.keys(s.days).length,1)});
 test('Desactivar objetivos evita nuevas misiones',()=>{const s=fresh();s.goals.find(g=>g.id==='salud').active=false;assert.ok(!plan(s,'2026-12-30').tasks.some(t=>t.goal==='salud'))});
 test('Migra diario y tareas anteriores',()=>{const s=migrate({version:1,days:{'2026-12-30':{tasks:[{id:'a',title:'Hola',done:true}],note:'recuerdo'}}});assert.equal(s.days['2026-12-30'].notes,'recuerdo');assert.equal(s.xp,1)});
+
+import {activeDays,YEAR_REWARDS} from '../src/collection.js';
+test('La colección anual cuenta fechas distintas hasta hoy',()=>{
+ const s=fresh(),today='2026-12-30';
+ for(let i=-364;i<=1;i++){
+  const k=shift(today,i),tasks=ensure(s,k).tasks;
+  for(const t of tasks)complete(s,k,t.id,true);
+ }
+ assert.equal(activeDays(s,today),365);
+ assert.equal(YEAR_REWARDS.at(-1).day,365);
+ for(const t of s.days[today].tasks)complete(s,today,t.id,false);
+ assert.equal(activeDays(s,today),364);
+});

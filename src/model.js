@@ -1,4 +1,5 @@
-export const AREAS=[['bienestar','🌿','Bienestar'],['idiomas','📚','Idiomas'],['carrera','🎨','Creatividad'],['uni','🎓','Universidad'],['amor','💗','Vínculos'],['futuro','🌙','Futuro']];
+import {icons} from './icons.js';
+export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
 ['lenguas','idiomas','Inglés, francés, portugués e italiano','Practicar con constancia, un idioma principal y otros en rotación.'],
@@ -32,13 +33,13 @@ const ROT=[
 [t('viaje','viajes','Explorar un destino o voluntariado responsable',15,'Tarde'),t('plan','universidad','Planear la semana y una prioridad académica',10,'Tarde'),t('descanso','actividad','Descanso activo o paseo tranquilo',10,'Tarde')]
 ];
 export const SHOP=[
-{id:'bow',name:'Lacito rosa',icon:'🎀',cost:12,level:1,slot:'accessory'},
-{id:'ball',name:'Ovillo de lana',icon:'🧶',cost:18,level:1,slot:'toy'},
-{id:'plant',name:'Plantita',icon:'🪴',cost:25,level:2,slot:'decor'},
-{id:'crown',name:'Corona de estrellas',icon:'👑',cost:35,level:3,slot:'accessory'},
-{id:'bed',name:'Camita de nube',icon:'☁️',cost:45,level:3,slot:'decor'},
-{id:'fish',name:'Pez de peluche',icon:'🐟',cost:28,level:2,slot:'toy'},
-{id:'moon',name:'Luna mágica',icon:'🌙',cost:55,level:4,slot:'decor'}];
+{id:'bow',name:'Lacito rosa',icon:icons.bow,cost:12,level:1,slot:'accessory'},
+{id:'ball',name:'Ovillo de lana',icon:icons.yarn,cost:18,level:1,slot:'toy'},
+{id:'plant',name:'Plantita',icon:icons.plant,cost:25,level:2,slot:'decor'},
+{id:'crown',name:'Corona de estrellas',icon:icons.crown,cost:35,level:3,slot:'accessory'},
+{id:'bed',name:'Camita de nube',icon:icons.bed,cost:45,level:3,slot:'decor'},
+{id:'fish',name:'Pez de peluche',icon:icons.fish,cost:28,level:2,slot:'toy'},
+{id:'moon',name:'Luna mágica',icon:icons.moon,cost:55,level:4,slot:'decor'}];
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
@@ -66,3 +67,4 @@ export function weekly(s,k){const start=weekStart(k);return Array.from({length:7
 export function goalStats(s,id){let done=0,total=0,evidence=0;for(const d of Object.values(s.days)){const ts=d.tasks.filter(t=>t.goal===id);done+=ts.filter(t=>t.done).length;total+=ts.filter(t=>!t.skipped).length;evidence+=d.evidence.filter(e=>ts.some(t=>t.id===e.task)).length}return {done,total,evidence}}
 export function valid(s){return !!s&&s.version===2&&Array.isArray(s.goals)&&Array.isArray(s.custom)&&Array.isArray(s.disabled)&&s.days&&typeof s.days==='object'&&Number.isFinite(s.coins)&&Number.isFinite(s.xp)&&Array.isArray(s.owned)&&s.equipped&&Object.values(s.days).every(d=>Array.isArray(d.tasks)&&Array.isArray(d.evidence))}
 export function migrate(old){const s=fresh();if(old?.version!==1)return s;s.theme=old.theme==='dark'?'dark':'light';for(const [k,d] of Object.entries(old.days||{})){s.days[k]={tasks:(d.tasks||[]).map(t=>({...t,goal:'equilibrio',minutes:5,period:'Personal',rewarded:!!t.done})),notes:d.note||'',mood:d.mood||'',evidence:[]};s.xp+=s.days[k].tasks.filter(t=>t.done).length}for(const h of old.habits||[])s.custom.push({id:h.id,title:h.title,goal:'equilibrio',minutes:5,period:'Personal',daily:true});s.coins=s.xp*2;return s}
+
