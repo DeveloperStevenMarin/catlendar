@@ -1,6 +1,6 @@
 // Tocadiscos: compone cada disco en el navegador, así no hay archivos de música que descargar.
-import {audio} from './sounds.js?v=112';
-import {SONGS} from './songs.js?v=112';
+import {audio} from './sounds.js?v=113';
+import {SONGS} from './songs.js?v=113';
 export {SONGS};
 export const hasSong=(s,id)=>{const x=SONGS.find(x=>x.id===id);return !!x&&(x.cost===0||!!s.records?.includes(id))};
 export function buySong(s,id){
@@ -160,7 +160,7 @@ export async function playSong(id,notify=()=>{}){
   const buffer=await render(song);if(mine!==turn)return false;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,ctx.currentTime);gain.gain.linearRampToValueAtTime(volume,ctx.currentTime+1);
-  source.connect(gain).connect(ctx.destination);source.start();current={ctx,source,gain};
+  source.connect(gain).connect(ctx.salida);source.start();current={ctx,source,gain};
   player.loading=false;keep(LAST,id);notify();return true;
  }catch{if(mine===turn){player.id=null;player.loading=false;notify()}throw Error('No se pudo poner este disco.')}
 }

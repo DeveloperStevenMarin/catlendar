@@ -65,6 +65,8 @@ El tocadiscos tiene 22 discos, cinco gratis y el resto por huellitas. La música
 
 "Mi momento de pausa" es la tarea principal de Mi día. Guarda cada registro por separado, con su carita, su hora y su recuerdo o gratitud, y da dos huellitas una vez por fecha. Los registros no se pueden borrar uno por uno y tienen su historial en Recuerdos; solo "Empezar de nuevo" los quita.
 
+Si el sonido llega tarde en un celular, Ajustes tiene una prueba que mide cinco formas de sonar y guarda la más rápida en ese dispositivo (`src/soundtest.js`).
+
 ## Minijuegos, medallas y recuerdos
 
 Cada cuidado tiene su minijuego en `src/games.js`: mimos con respiración guiada y ronroneo, agua, pescaditos, ovillo, nudos, burbujas, carrera por el parque y luciérnagas. Ninguno se pierde. Al terminar, la app recuerda la tarea personal de ese cuidado. En los mimos, completar las tres respiraciones marca la tarea como hecha.

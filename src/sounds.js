@@ -7,27 +7,48 @@ export const VOICES={
  feliz:list('feliz',20),
  ronroneo:['suave','cercano','profundo'].map(x=>'sounds/ronroneo-'+x+'.mp3')
 };
-let context,hum=null,lastTouch=0;
-// Los celulares apagan la salida de audio cuando no suena nada y tardan en encenderla: eso se comía los primeros segundos.
-// Mientras se usa la app, un tono inaudible (-80 dB) la mantiene despierta.
+let context,hum=null,lastTouch=0,resting=false;
+// Vías de salida. Cada celular tarda distinto en encender el parlante: la prueba de sonido de Ajustes elige la suya.
+const VIA='catlendar:via',ROUTES=['actual','directa','holgada','reproductor'];
+let route=(()=>{try{const v=localStorage.getItem(VIA);return ROUTES.includes(v)?v:'actual'}catch{return 'actual'}})();
+export const routeNow=()=>route;
+export function openRoute(id){
+ const Context=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Context)return null;
+ const ctx=new Context({latencyHint:id==='holgada'?'playback':'interactive'});let out=ctx.destination,el=null;
+ if(id==='reproductor'&&ctx.createMediaStreamDestination){
+  out=ctx.createMediaStreamDestination();el=new Audio();el.srcObject=out.stream;el.play().catch(()=>{});
+ }
+ ctx.salida=out;ctx.reproductor=el;
+ return {ctx,out,close(){if(el){el.pause();el.srcObject=null}ctx.close().catch(()=>{})}};
+}
+let opened=null;
+export function setRoute(id,save){
+ if(!ROUTES.includes(id))return;
+ if(save)try{localStorage.setItem(VIA,id)}catch{}
+ if(id===route)return;
+ route=id;hum?.stop();opened?.close();opened=null;context=null;calm=null;playing=null;
+}
+// Mientras se usa la app, un tono inaudible (-80 dB) mantiene despierta la salida de audio, salvo en la vía directa.
 function awake(ctx){
- if(hum)return;
- const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=30;g.gain.value=1e-4;o.connect(g).connect(ctx.destination);o.start();
+ if(hum||route==='directa')return;
+ const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=30;g.gain.value=1e-4;o.connect(g).connect(ctx.salida);o.start();
  hum={stop(){o.stop();o.disconnect();g.disconnect();hum=null}};
 }
 // Se llama con cada toque: enciende el sonido antes de que haga falta y lo deja descansar tras minuto y medio sin uso.
-export function wake(){lastTouch=Date.now();const ctx=audio();if(ctx)awake(ctx)}
+export function wake(){lastTouch=Date.now();if(resting)return;const ctx=audio();if(ctx)awake(ctx)}
+// Durante la prueba, calla del todo la salida de la app.
+export async function hush(){resting=true;hum?.stop();await context?.suspend().catch(()=>{})}
+export const unhush=()=>{resting=false};
 export function restAudio(hidden,music){
- if(!context)return;
+ if(!context||resting)return;
  if(hidden||Date.now()-lastTouch>9e4)hum?.stop();
  if(hidden&&!music)context.suspend().catch(()=>{});
- if(!hidden&&context.state!=='running')context.resume().catch(()=>{});
+ if(!hidden&&context.state!=='running')audio();
 }
 export function audio(){
- const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
- if(!Context)return null;
- context??=new Context({latencyHint:'interactive'});
+ if(!context){opened=openRoute(route);if(!opened)return null;context=opened.ctx}
  if(context.state!=='running')context.resume().catch(()=>{});
+ if(context.reproductor?.paused)context.reproductor.play().catch(()=>{});
  return context;
 }
 export const cares=d=>Object.entries(d?.care||{}).filter(([k,v])=>v===true&&k!=='asleep').length;
@@ -73,7 +94,7 @@ async function play(ctx,name,gain=.6){
  const {buffer,lead}=sound.buffer?sound:await sound;
  const source=ctx.createBufferSource(),volume=ctx.createGain();
  source.buffer=buffer;volume.gain.value=gain;source.playbackRate.value=.96+Math.random()*.1;
- source.connect(volume).connect(ctx.destination);source.start(0,lead);
+ source.connect(volume).connect(ctx.salida);source.start(0,lead);
  return {source,volume,length:buffer.duration-lead};
 }
 export async function meow(d){
@@ -95,7 +116,7 @@ export function chime(freq=660,{type='sine',gain=.11,decay=.3,when=0,to}={}){
  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+when;
  o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+decay*.6);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.008);g.gain.setTargetAtTime(0,t+.02,decay/3);
- o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+decay*2.2);
+ o.connect(g).connect(ctx.salida);o.start(t);o.stop(t+decay*2.2);
 }
 export const pop=(i=0)=>{chime(380+i*30,{to:900+i*50,decay:.09,gain:.13});chime(scale(i),{gain:.06,decay:.4,when:.03})};
 export const oops=()=>chime(330,{type:'triangle',to:190,decay:.35,gain:.09});
@@ -105,7 +126,7 @@ export function pouring(){
  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
  s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=2.5;f.frequency.value=500;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.setTargetAtTime(.16,ctx.currentTime,.04);
- s.connect(f).connect(g).connect(ctx.destination);s.start();
+ s.connect(f).connect(g).connect(ctx.salida);s.start();
  return {tone:level=>f.frequency.setTargetAtTime(500+level*1300,ctx.currentTime,.05),stop(){g.gain.setTargetAtTime(0,ctx.currentTime,.05);s.stop(ctx.currentTime+.4)}};
 }
 // Ronroneos reales. Cada rato usa una sola grabación, encadenada con un fundido largo para que suene pareja.
@@ -116,7 +137,7 @@ const up=Float32Array.from({length:33},(_,i)=>Math.sin(i/32*Math.PI/2)),down=up.
 const purrPath=()=>'sounds/ronroneo-'+chosen+'.mp3';
 export function purr(){
  const ctx=audio();if(!ctx)return {level(){},stop(){}};
- const out=ctx.createGain(),fade=1.1,path=purrPath(),live=new Set();out.gain.value=0;out.connect(ctx.destination);
+ const out=ctx.createGain(),fade=1.1,path=purrPath(),live=new Set();out.gain.value=0;out.connect(ctx.salida);
  let on=true,at=0,timer,first=true;
  async function next(){
   try{
