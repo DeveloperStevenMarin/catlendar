@@ -1,6 +1,6 @@
 // La carita del minino adoptado como icono y pantalla de inicio.
-import {kittenArt} from './kittens.js?v=114';
-import {isMine} from './design.js?v=114';
+import {kittenArt} from './kittens.js?v=115';
+import {isMine} from './design.js?v=115';
 export const COATS=['orange','gray','cream','midnight','spots','pink'];
 export const FACE='catlendar:carita',SHELF='catlendar-icono',MADE='./gatito.webmanifest';
 // kind: maskable deja aire para que Android recorte en círculo; any lleva esquinas redondeadas; bare es solo la carita.

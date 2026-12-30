@@ -61,7 +61,7 @@ Los cuidados siguen un ritmo humano: agua cada 45 minutos, peinarse cada hora y 
 
 Al tocarlo suena uno de 63 maullidos reales, sin repetir hasta agotar el grupo. El ronroneo también es real: hay tres grabaciones para elegir en Ajustes, suena parejo y descansa por ratos. El tono cambia con los cuidados completados: pide atención con menos de tres, está juguetón de tres a cinco y feliz, a veces con ronroneo, desde seis. Los créditos están en `src/sounds/CREDITOS.md`. La mayoría de las grabaciones **solo permite usos no comerciales**.
 
-El tocadiscos tiene 22 discos, cinco gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
+El tocadiscos tiene 27 discos, siete gratis y el resto por huellitas. La música se genera en el navegador a partir de `src/songs.js`, con piezas originales y obras en dominio público. El disco elegido y el volumen se recuerdan por navegador.
 
 "Mi momento de pausa" es la tarea principal de Mi día. Guarda cada registro por separado, con su carita, su hora y su recuerdo o gratitud, y da dos huellitas una vez por fecha. Los registros no se pueden borrar uno por uno y tienen su historial en Recuerdos; solo "Empezar de nuevo" los quita.
 

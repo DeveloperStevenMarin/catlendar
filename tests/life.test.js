@@ -18,15 +18,19 @@ test('El maullido cambia con los cuidados completados',()=>{
  assert.deepEqual([0,2,3,5,6,8].map(n=>voice(d(n))),['pide','pide','juega','juega','feliz','feliz']);
  assert.equal(voice({care:{sleep:true,asleep:true}}),'ronroneo');assert.equal(voice({}),'pide');
 });
-test('Las partituras son válidas y cinco discos son gratis',()=>{
- assert.equal(SONGS.filter(x=>x.cost===0).length,5);assert.equal(new Set(SONGS.map(x=>x.id)).size,SONGS.length);
+test('Las partituras son válidas y siete discos son gratis',()=>{
+ assert.equal(SONGS.filter(x=>x.cost===0).length,7);assert.equal(new Set(SONGS.map(x=>x.id)).size,SONGS.length);
  assert.deepEqual(chord('Am7'),[57,60,64,67]);assert.equal(midi('Bb3'),58);
- for(const x of SONGS){const r=score(x);assert(r.seconds>20&&r.seconds<75,x.id);assert(r.notes.every(n=>n.at>=0&&n.beats>0&&n.note<110&&(n.voice==='drum'||n.note>27)),x.id);assert.deepEqual(score(x),r)}
+ for(const x of SONGS){const r=score(x);assert(r.seconds>20&&r.seconds<80,x.id);assert(r.notes.every(n=>n.at>=0&&n.beats>0&&n.note<110&&(n.voice==='drum'||n.note>27)),x.id);assert.deepEqual(score(x),r)}
 });
 test('Los discos se canjean una vez y respetan el saldo',()=>{
  const s=fresh(),x=SONGS.find(x=>x.cost===25);assert(hasSong(s,'lluvia'));assert(!buySong(s,'lluvia'));
  s.coins=24;assert(!buySong(s,x.id));s.coins=30;assert(buySong(s,x.id));assert.equal(s.coins,5);assert(!buySong(s,x.id));assert(hasSong(s,x.id));assert(valid(s));
  assert(!records(s,'').includes('undefined'));
+});
+test('Quien tenía el disco retirado recibe otro del mismo valor sin tocar sus huellitas',()=>{
+ const s=fresh();s.records=['alegria'];s.coins=12;assert(!SONGS.some(x=>x.id==='alegria'));assert(hasSong(s,'ruinas'));assert(!buySong(s,'ruinas'));assert.equal(s.coins,12);assert(valid(s));
+ const a=structuredClone(s),b=structuredClone(s);const m=merge(s,a,b);assert.deepEqual(m.records,['alegria']);assert.equal(m.coins,12);assert(!hasSong(fresh(),'ruinas'));
 });
 test('Los cuidados siguen horarios humanos y se le pasan al hacerlos',()=>{
  const s=fresh();s.pet={name:'Isis',color:'orange'};s.bedtime='22:30';const d=ensure(s,key()),did=(k,h,m)=>(s.cared??={})[k]=at(h,m).toISOString();
