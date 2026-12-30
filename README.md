@@ -72,3 +72,7 @@ Si el sonido llega tarde en un celular, Ajustes tiene una prueba que mide cinco 
 Cada cuidado tiene su minijuego en `src/games.js`: mimos con respiración guiada y ronroneo, agua, pescaditos, ovillo, nudos, burbujas, carrera por el parque y luciérnagas. Ninguno se pierde. Al terminar, la app recuerda la tarea personal de ese cuidado. En los mimos, completar las tres respiraciones marca la tarea como hecha.
 
 Las 15 medallas de `src/achievements.js` se calculan con lo registrado y no se pierden. Recuerdos (`src/memories.js`) reúne por día ánimos, notas, tareas con hora, cuidados, hábitos, evidencias, canjes y medallas.
+
+## Icono
+
+El icono y la pantalla de inicio usan la carita del minino adoptado (`src/face.js`). Los seis de la casa tienen sus archivos en `src/pwa/`; el creado a mano se dibuja en el dispositivo y el service worker entrega su manifiesto. En Android, Chrome revisa el icono de una app instalada cerca de una vez al día y pide permiso para cambiarlo. En iPhone hay que quitarla y volver a agregarla.

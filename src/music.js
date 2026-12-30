@@ -1,6 +1,6 @@
 // Tocadiscos: compone cada disco en el navegador, así no hay archivos de música que descargar.
-import {audio} from './sounds.js?v=113';
-import {SONGS} from './songs.js?v=113';
+import {audio} from './sounds.js?v=114';
+import {SONGS} from './songs.js?v=114';
 export {SONGS};
 export const hasSong=(s,id)=>{const x=SONGS.find(x=>x.id===id);return !!x&&(x.cost===0||!!s.records?.includes(id))};
 export function buySong(s,id){

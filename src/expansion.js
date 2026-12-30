@@ -1,8 +1,8 @@
-import {kittenArt} from './kittens.js?v=113';
-import {icons} from './icons.js?v=113';
-import {object} from './furniture.js?v=113';
-import {START,builder,isMine} from './design.js?v=113';
-import {CATS} from './collection.js?v=113';
+import {kittenArt} from './kittens.js?v=114';
+import {icons} from './icons.js?v=114';
+import {object} from './furniture.js?v=114';
+import {START,builder,isMine} from './design.js?v=114';
+import {CATS} from './collection.js?v=114';
 
 export const rewards=[
  {id:'garden',name:'Jardín de margaritas',cost:600,text:'Amplía tu casa con un patio para jugar al aire libre.'},

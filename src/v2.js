@@ -1,34 +1,35 @@
-import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=113';
-import {games,playground,startGame} from './games.js?v=113';
-import {award} from './achievements.js?v=113';
-import {memory,memoryDays,totals} from './memories.js?v=113';
-import {merge,pack,unpack} from './merge.js?v=113';
-import {log} from './diary.js?v=113';
-import {soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=113';
-import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds} from './sounds.js?v=113';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=113';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=113';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=113';
-import {records,sceneDeck,playerBar} from './turntable.js?v=113';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=113';
-import {lineToday,nextLine} from './lines.js?v=113';
-import {room,market} from './room.js?v=113';
-import {care,careTask} from './treasures.js?v=113';
-import {invitation,readLink,owner} from './connect.js?v=113';
-import {kittenArt} from './kittens.js?v=113';
-import {cameraBox,camera} from './camera.js?v=113';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=113';
-import {adoption,collection,trophy} from './adoption.js?v=113';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=113';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=113';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=113';
-import {restarted,restartForm} from './restart.js?v=113';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=113';
-import {tone,COLORS} from './look.js?v=113';
-import {icons,goalIcons} from './icons.js?v=113';
+import {saveCare,bedtimeMessage,yourTurn} from './play.js?v=114';
+import {games,playground,startGame} from './games.js?v=114';
+import {award} from './achievements.js?v=114';
+import {memory,memoryDays,totals} from './memories.js?v=114';
+import {merge,pack,unpack} from './merge.js?v=114';
+import {log} from './diary.js?v=114';
+import {wear,curtain} from './face.js?v=114';
+import {soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=114';
+import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds} from './sounds.js?v=114';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=114';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=114';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=114';
+import {records,sceneDeck,playerBar} from './turntable.js?v=114';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=114';
+import {lineToday,nextLine} from './lines.js?v=114';
+import {room,market} from './room.js?v=114';
+import {care,careTask} from './treasures.js?v=114';
+import {invitation,readLink,owner} from './connect.js?v=114';
+import {kittenArt} from './kittens.js?v=114';
+import {cameraBox,camera} from './camera.js?v=114';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=114';
+import {adoption,collection,trophy} from './adoption.js?v=114';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=114';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=114';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=114';
+import {restarted,restartForm} from './restart.js?v=114';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=114';
+import {tone,COLORS} from './look.js?v=114';
+import {icons,goalIcons} from './icons.js?v=114';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=113';
-import * as cloud from './cloud.js?v=113';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=114';
+import * as cloud from './cloud.js?v=114';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -191,6 +192,7 @@ const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag
 const pet=()=>{let p=s.pet||{name:'Tu minino',color:'orange'};let items=Object.values(s.equipped).map(id=>SHOP.find(x=>x.id===id)?.icon||'').join(' ');return '<div class="pet-art '+esc(p.color)+'"><span class="spark one">'+icons.spark+'</span><span class="spark two">'+icons.heart+'</span>'+kittenArt(p.color,s.equipped)+'<span class="pet-items">'+items+'</span>'+trophy(s,key())+'</div>'};
 const progress=(n,d)=>'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(d?Math.round(n/d*100):0)+'"><i style="width:'+(d?Math.min(100,n/d*100):0)+'%"></i></div>';
 function render(){
+ wear(s.pet?.color,apple);
  stale=false;choosePurr(s.purr);document.documentElement.dataset.color=outside?'coral':tone(s);
  if(outside){$('.shell').classList.add('adopting');$('#view').innerHTML=doorway();return}
  if(!ready){$('#view').innerHTML='<p class="empty">Preparando tu espacio…</p>';return}
@@ -502,6 +504,6 @@ function tick(){
 }
 setInterval(tick,15000);window.addEventListener('focus',tick);
 prepareInstall(()=>{if(!busy()&&page!=='minino')render()});
-render();boot();
+render();boot();curtain();
 if(!cfg)handed().then(x=>{if(x){cloud.setConfig(x);location.reload()}});
 
