@@ -1,13 +1,16 @@
-import {room,market} from './room.js';
-import {care,careTask} from './treasures.js';
+import {games,playground,startGame,saveCare,toggleSound,meow,bedtimeMessage} from './play.js';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js';
+import {dailyLine} from './lines.js';
+import {room,market} from './room.js?v=060';
+import {care,careTask} from './treasures.js?v=060';
 import {invitation} from './connect.js';
-import {kittenArt} from './kittens.js?v=050';
-import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js';
-import {adoption,collection,trophy} from './adoption.js?v=050';
+import {kittenArt} from './kittens.js?v=060';
+import {settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=060';
+import {adoption,collection,trophy} from './adoption.js?v=060';
 import {activeDays,YEAR_REWARDS} from './collection.js';
-import {icons,goalIcons} from './icons.js?v=050';
+import {icons,goalIcons} from './icons.js?v=060';
 let skippedAdoption=false;
-import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=050';
+import {AREAS,GOALS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=060';
 import * as cloud from './cloud.js';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
@@ -77,7 +80,7 @@ function render(){
  $('.shell').classList.toggle('adopting',gate);
  if(gate){$('#view').innerHTML=adoption();return}
  let body='';if(page==='hoy')body=home();if(page==='suenos')body=dreams();if(page==='historial')body=history();if(page==='minino')body=kitten();if(page==='ajustes')body=settings(s,lock());if(page==='habitos')body=habits(s,lock());$('#view').innerHTML=(role==='viewer'?'<div class="info">Modo acompañante · solo lectura</div>':'')+body}
-function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const groups=[...new Set(d.tasks.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita','No tienes que hacerlo perfecto. A tu ritmo también se llega.')+
+function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino'),current=day===key(),future=day>key();const order=['Mañana','Tarde','Noche','Personal'];const groups=[...new Set(d.tasks.map(t=>t.period))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));return '<button data-page="ajustes" class="routine-link">'+icons.settings+' Rutina</button>'+heading('TU REFUGIO DIARIO',current?'Hola, Angie':'Un recuerdo, una huellita',dailyLine(day))+(current?bedtimeMessage(s,d):'')+
 '<section class="hero"><div><p class="eyebrow">'+icons.heart+' JUNTOS, PASO A PASO</p><h2>'+(s.pet?'Un día con '+name:'Adopta un compañero de sueños')+'</h2><p>'+(s.pet?'Cada pequeño esfuerzo cuenta. Descansar también es avanzar.':'Elige a tu minino, ponle nombre y construyan recuerdos juntos.')+'</p>'+(s.pet?'<span class="pill">Nivel '+level(s)+' · '+s.coins+' huellitas</span>':btn('Adoptar mi minino','adopt','class="primary"'+lock()))+'</div>'+pet()+'</section>'+
 '<div class="metrics"><article><span>'+icons.spark+' Misiones</span><strong>'+c.done+' / '+c.total+'</strong>'+progress(c.done,c.total)+'</article><article><span>'+icons.paw+' Huellitas</span><strong>'+s.coins+'</strong><small>Para tu minino</small></article><article><span>'+icons.leaf+' Crecimiento</span><strong>Nivel '+level(s)+'</strong>'+progress(s.xp%15,15)+'</article></div>'+
 '<div class="columns"><section class="panel"><div class="panel-title"><div><p class="eyebrow">MI RUTINA</p><h2>'+esc(fmt(day))+'</h2></div><div class="controls">'+btn(icons.prev,'day-prev','aria-label="Día anterior"')+btn('Hoy','day-today')+btn(icons.next,'day-next','aria-label="Día siguiente"')+'</div></div><p class="muted">Completa, adapta o descansa. Cada misión aporta 2 huellitas la primera vez.</p>'+
@@ -120,7 +123,15 @@ const field=(label,name,value='',type='text')=>'<label>'+label+'<input name="'+n
 function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+kind+'">'+body+'<button class="primary" type="submit">Guardar</button></form>')}
 function goalOptions(){return s.goals.filter(g=>g.active!==false).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')}
 function findEvidence(id){return Object.values(s.days).flatMap(d=>d.evidence).find(e=>e.id===id)}
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','retry','recover','theme'].includes(a)){}else if(readOnly())return;
+function finishCare(id){
+ if(readOnly()||!saveCare(s,id))return;
+ if($('#dialog').open)$('#dialog').close();
+ changed();
+ const scene=$('.scene');
+ scene?.classList.add('react-'+id);
+ if(scene&&scene.getBoundingClientRect().top<0)scene.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','open-day','view-evidence','proofs','market','sound','retry','recover','theme'].includes(a)){}else if(readOnly())return;
  if(a==='close')return $('#dialog').close();
  if(a==='day-prev'||a==='day-next'||a==='day-today'){day=a==='day-today'?key():shift(day,a==='day-prev'?-1:1);return render()}
  if(a==='week-prev'||a==='week-next'||a==='week-today'){week=a==='week-today'?key():shift(week,a==='week-prev'?-7:7);return render()}
@@ -152,9 +163,27 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='save-note'){ensure(s,day).notes=$('#note').value;changed();return toast('Recuerdo guardado')}
  if(a==='evidence')return evidencePrompt(id||'',taskDay());
  if(a==='proofs')return openDialog('<h2>Evidencias</h2>'+evidenceList(plan(s,taskDay()).evidence.filter(e=>e.task===id)));
+ if(a==='sound'){toggleSound();return render()}
  if(a==='care'&&s.pet&&Object.hasOwn(care,id)){
-  const d=ensure(s,key());d.care={...d.care,[id]:true,last:id};changed();
-  const scene=$('.scene');scene?.classList.add('react-'+id);return
+  if(id==='pet')meow();
+  if(Object.hasOwn(games,id)){
+   openDialog(playground(s,id));startGame($('.game'),finishCare);return
+  }
+  return finishCare(id)
+ }
+ if(a==='quick-care'&&Object.hasOwn(games,id))return finishCare(id);
+ if(a==='wake'){const d=ensure(s,key());if(d.care){d.care.asleep=false;d.care.last=null;changed()}return}
+ if(a==='visit'&&['home','garden','loft'].slice(0,1+s.expansion).includes(id)){
+  s.place=id;changed();return
+ }
+ if(a==='upgrade'){
+  const reward=rewards[s.expansion||0];
+  if(reward?.id===id&&s.coins>=reward.cost)return openDialog(confirmUpgrade(reward));
+  return
+ }
+ if(a==='build'&&id!=='friend'){
+  if(upgrade(s,id)){$('#dialog').close();changed();window.scrollTo(0,0);toast('¡Estrenamos un espacio!')}
+  return
  }
  if(a==='care-done'&&s.pet&&Object.hasOwn(care,id)){
   const t=careTask(ensure(s,key()),id);if(t&&!t.done)markTask(t.id,true);return
@@ -175,10 +204,25 @@ document.addEventListener('change',e=>{if(e.target.dataset.base&&!readOnly()){
  updateToday(s,[id]);const open=[...document.querySelectorAll('details')].map(d=>d.open);changed();
  document.querySelectorAll('details').forEach((d,i)=>d.open=open[i]);return;
 }
+if(e.target.id==='bedtime'&&!readOnly()&&e.target.value){
+ s.bedtime=e.target.value;
+ const task=s.days[key()]?.tasks.find(t=>t.id==='care-sleep');
+ if(task&&!task.done)task.title='Prepararme para dormir a las '+s.bedtime;
+ changed();toast('Hora de dormir guardada');return
+}
+if(e.target.id==='friend-color'){$('#friend-art').innerHTML=kittenArt(e.target.value);return}
 if(e.target.id==='category'){$('#dialog-body').innerHTML=market(s,e.target.value,lock());$('#dialog').scrollTop=0;return}
 if(e.target.dataset.task)markTask(e.target.dataset.task,e.target.checked);});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f),v=n=>String(fd.get(n)||'').trim(),kind=f.dataset.form,submit=f.querySelector('[type=submit]');submit.disabled=true;try{
  if(readOnly())return;
+ if(kind==='friend'){
+  if(!upgrade(s,'friend',{name:v('name'),color:v('color')})){
+   let err=f.querySelector('.form-error');
+   if(!err){err=document.createElement('p');err.className='form-error';f.append(err)}
+   err.textContent='Elige un nombre diferente y revisa tu saldo de huellitas.';return;
+  }
+  window.scrollTo(0,0);
+ }
  if(kind==='plan')savePlan(s,fd);
  if(kind==='habit'){
   if(!v('title')||!v('instead'))throw Error('Completa ambos campos.');
@@ -193,5 +237,17 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#acceso='))location.reload()});
 window.addEventListener('online',()=>!ready?boot():dirty?sync():refresh());window.addEventListener('focus',()=>!ready?boot():dirty?sync():refresh());setInterval(()=>!ready?boot():dirty?sync():refresh(),30000);
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icons[el.dataset.icon]);
+let lastDay=key(),lastMinute=new Date().getMinutes();
+function tick(){
+ const now=new Date();
+ if(!ready||$('#dialog').open||document.activeElement?.matches('input,textarea,select')||$('.shell').classList.contains('adopting'))return;
+ const today=key(),rollover=lastDay!==today;
+ if(rollover){if(day===lastDay)day=today;if(week===lastDay)week=today;lastDay=today}
+ if(rollover||now.getMinutes()!==lastMinute){
+  lastMinute=now.getMinutes();
+  if(rollover||((page==='minino'||page==='hoy')&&!!$('.night-prompt')!==!!bedtimeMessage(s,plan(s,today),now)))render()
+ }
+}
+setInterval(tick,15000);window.addEventListener('focus',tick);
 render();boot();
 

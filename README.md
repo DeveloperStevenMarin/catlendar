@@ -30,3 +30,9 @@ La casita reúne los cuidados, el vestuario y la tienda. Hay 60 objetos en 10 ca
 
 Cada cuidado sugiere una microtarea personal que requiere confirmación. Al completar una tarea se ofrece adjuntar una foto o una nota. Si se aplaza, la tarea conserva un aviso de evidencia pendiente.
 
+
+## Cuidados y mensajes diarios
+
+La fecha local elige una de 750 frases originales. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los cuatro minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Rutina. El silencio se recuerda por navegador.
+
+El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.

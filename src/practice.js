@@ -1,3 +1,4 @@
+import {bedtime} from './play.js';
 import {icons} from './icons.js';
 import {key,shift,uid,BASE,ROT,plan} from './model.js';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -13,7 +14,8 @@ export function settings(s,lock){
  <div class="controls">${button('edit-plan','Editar',t.id,lock)}${button('toggle-plan',t.paused?'Reactivar':'Pausar',t.id,lock)}${button('remove-plan','Eliminar',t.id,lock)}</div></article>`).join('');
  return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar rutina</h1>
  ${button('theme',s.theme==='dark'?icons.spark+' Tema claro':icons.moon+' Tema oscuro')}</header>
- <section class="panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
+ <section class="panel sleep-time"><label>Mi hora de dormir<input type="time" id="bedtime" value="${bedtime(s)}" ${lock}></label><p>Tu minino te lo recordará aquí media hora antes, mientras tengas la app abierta.</p></section>
+ <section class="panel area-panel"><h2>Mis rutinas</h2><p>Elige el momento, los días y la meta de cada actividad. Los cambios conservan tus logros anteriores.</p>
  <div class="actions">${button('new-micro','Crear microtarea','',lock)}${button('new-plan','Crear rutina','',lock)}</div>
  <div class="goal-grid">${groups}</div></section>
  <section class="panel area-panel"><h2>Rutina sugerida</h2><p>Elige qué misiones quieres recibir cada día.</p>

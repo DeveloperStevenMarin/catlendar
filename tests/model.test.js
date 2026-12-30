@@ -75,7 +75,40 @@ test('Cada cuidado requiere confirmación y solo da huellitas una vez por día',
   assert.equal(careTask(d,kind),t);
   assert(!complete(s,key(),t.id,true));
  }
- assert.equal(s.coins,8);
+ assert.equal(s.coins,2*Object.keys(care).length);
  assert.equal(ensure(s,shift(key(),1)).care,undefined);
  assert(!adoption().includes('name="owner"'));
+});
+import {saveCare,bedtimeMessage} from '../src/play.js';
+import {upgrade} from '../src/expansion.js';
+import {dailyLine,messages} from '../src/lines.js';
+test('750 fechas consecutivas, incluso el día bisiesto, reciben mensajes diferentes',()=>{
+ const days=Array.from({length:750},(_,i)=>shift('2027-01-01',i));
+ assert(days.includes('2028-02-29'));
+ assert.equal(new Set(days.map(dailyLine)).size,750);
+ assert.equal(messages.length,750);
+ assert(days.map(dailyLine).every(x=>!!x&&!/[<>]/.test(x)));
+ assert.equal(dailyLine(days[0]),dailyLine(shift(days[0],750)));
+});
+test('La rutina de sueño usa la hora preferida y la tarea espera confirmación',()=>{
+ const s=fresh();s.pet={name:'Isis'};s.bedtime='21:15';
+ const d=ensure(s,key()),len=d.tasks.length;
+ assert(bedtimeMessage(s,d,new Date(2026,10,1,21,4)).includes('21:15'));
+ const task=saveCare(s,'sleep');
+ assert.equal(task.done,false);assert(task.title.includes('21:15'));assert(d.care.asleep);
+ saveCare(s,'sleep');assert.equal(d.tasks.length,len+1);
+ assert.equal(s.coins,0);assert(complete(s,key(),task.id,true));assert.equal(s.coins,2);
+ assert(!bedtimeMessage(s,d,new Date(2026,10,1,21,4)));
+ assert.equal(saveCare(s,'bath').goal,'piel');assert(!d.care.asleep);
+ assert.equal(saveCare(s,'walk').goal,'actividad');
+});
+test('La ampliación y la segunda adopción respetan saldo, orden y primer minino',()=>{
+ const s=fresh();s.pet={name:'Isis',color:'gray'};s.coins=599;
+ assert(!upgrade(s,'garden'));s.coins=5300;
+ assert(!upgrade(s,'loft'));assert(upgrade(s,'garden'));assert(!upgrade(s,'garden'));
+ assert(upgrade(s,'loft'));assert.equal(s.coins,3500);
+ assert(!upgrade(s,'friend',s.pet));assert(!upgrade(s,'friend',{name:'  ',color:'spots'}));
+ assert(upgrade(s,'friend',{name:'Miel',color:'orange'}));
+ assert.equal(s.coins,0);assert.equal(s.friend.name,'Miel');assert.equal(s.pet.name,'Isis');
+ s.coins=4000;assert(!upgrade(s,'friend',{name:'Luna',color:'cream'}));
 });
