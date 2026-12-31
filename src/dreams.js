@@ -1,10 +1,10 @@
 // La tarjeta de cada sueño: en qué etapa va, qué pasos tiene y qué rutinas lo acompañan.
-import {icons,goalIcons} from './icons.js?v=131';
-import {key,goalStats} from './model.js?v=131';
-import {areaList,areaOf,tintOf} from './areas.js?v=131';
-import {now,focus,stuck,lines,records,refreshToday,where} from './path.js?v=131';
-import {often} from './practice.js?v=131';
-import {uid} from './model.js?v=131';
+import {icons,goalIcons} from './icons.js?v=132';
+import {key,goalStats} from './model.js?v=132';
+import {areaList,areaOf,tintOf} from './areas.js?v=132';
+import {now,focus,stuck,lines,records,refreshToday,where} from './path.js?v=132';
+import {often} from './practice.js?v=132';
+import {uid} from './model.js?v=132';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,data='',lock='')=>`<button data-action="${action}" ${data} ${lock}>${label}</button>`;
 export const MAX=12;
@@ -13,6 +13,22 @@ export function tally(s,e){
  const done=records(s,e.id,'9999').filter(t=>t.done);
  return (e.steps||[]).map(title=>({title,times:done.filter(t=>t.title===title).length}));
 }
+// Fotos de las etapas logradas, de la más reciente a la más antigua. Si una etapa se deshace, su foto sigue en Recuerdos.
+export function stageProofs(s){
+ const seen=new Set(),pending=new Set(s.goals.flatMap(g=>(g.stages||[]).filter(e=>!e.done).map(e=>e.id)));
+ return Object.values(s.days).flatMap(d=>d.evidence).filter(e=>e.stage&&!pending.has(e.stage)).sort((a,b)=>b.at.localeCompare(a.at)).filter(e=>!seen.has(e.stage)&&seen.add(e.stage));
+}
+export function stageLog(s,evidence){
+ const proofs=stageProofs(s),known=new Set(proofs.map(e=>e.stage)),date=k=>new Intl.DateTimeFormat('es-CO',{dateStyle:'long'}).format(k);
+ const plain=s.goals.flatMap(g=>(g.stages||[]).filter(e=>e.done&&!known.has(e.id)).map(e=>`<li><b>${esc(e.title)}</b><small>${esc(g.title)}</small></li>`));
+ return `<h2>Etapas logradas</h2>${proofs.length||plain.length?'':'<p class="empty">Cuando logres una etapa, su foto se guardará aquí.</p>'}${proofs.length?evidence(proofs.map(e=>{const g=s.goals.find(g=>g.id===e.goal);return {...e,title:e.what,note:[g?.title,date(new Date(e.at)),e.note].filter(Boolean).join(' · ')}})):''}${plain.length?`<h3 class="plain-title">Sin foto</h3><ul class="plain-stages">${plain.join('')}</ul>`:''}`;
+}
+export function stageProofForm(g,e,camera,shutter){
+ return `<h2>${esc(e.title)}</h2><p>Para dar por lograda esta etapa de <b>${esc(g.title)}</b>, toma una foto que la recuerde. Quedará en tu historial.</p>
+ <form data-form="stage-proof"><input type="hidden" name="goal" value="${esc(g.id)}"><input type="hidden" name="stage" value="${esc(e.id)}">${camera}
+ <div class="after-photo"><label>Nota (opcional)<textarea name="note" maxlength="2000" rows="2" placeholder="Lo logré porque…"></textarea></label></div><p role="alert" class="form-error"></p>${shutter}</form>`;
+}
+export const stageEvidence=(g,e,id,note)=>({id,task:'',goal:g.id,stage:e.id,what:e.title,title:'Etapa lograda: '+e.title,note,at:new Date().toISOString(),photo:true,uploaded:false});
 function track(g){
  const all=g.stages||[],e=now(g);
  return all.length?`<span class="track" aria-hidden="true">${all.map(x=>`<i class="${x.done?'done':x===e?'now':''}"></i>`).join('')}</span>`:'';
@@ -20,8 +36,9 @@ function track(g){
 function road(s,g,lock){
  const all=g.stages||[],e=now(g),id=`data-id="${esc(g.id)}"`,at=x=>`${id} data-value="${esc(x.id)}"`;
  if(!all.length)return `<div class="road empty"><p><b>Primero, una etapa.</b> Es un tramo del camino, como «Planear el ahorro». Dentro van pasos pequeños.</p>${button('edit-stage','Crear mi primera etapa',id+' class="primary"',lock)}</div>`;
+ const proofs=stageProofs(s),proof=x=>{const p=proofs.find(p=>p.stage===x.id);return p?button('view-evidence',icons.photo,`data-id="${esc(p.id)}" aria-label="Ver la foto de ${esc(x.title)}"`):''};
  const stage=(x,i)=>{
-  if(x.done)return `<li class="done"><span class="mark">${icons.check}</span><div><b>${esc(x.title)}</b><small>Lograda</small></div>${button('stage-undo','Deshacer',at(x),lock)}</li>`;
+  if(x.done)return `<li class="done"><span class="mark">${icons.check}</span><div><b>${esc(x.title)}</b><small>Lograda</small></div>${proof(x)}${button('stage-undo','Deshacer',at(x),lock)}</li>`;
   const edit=button('edit-stage',icons.brush,at(x)+` aria-label="Editar etapa ${esc(x.title)}"`,lock);
   if(x!==e)return `<li><span class="mark">${i+1}</span><div><b>${esc(x.title)}</b><small>${x.steps?.length?x.steps.length+(x.steps.length===1?' paso':' pasos'):'Sin pasos todavía'}</small></div>${edit}</li>`;
   const list=tally(s,x),all=list.length&&list.every(t=>t.times);

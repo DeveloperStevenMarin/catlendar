@@ -1,5 +1,5 @@
 // Las evidencias se toman en el momento: no hay opción de elegir de la galería.
-import {icons} from './icons.js?v=131';
+import {icons} from './icons.js?v=132';
 export const cameraBox=()=>`<div class="camera"><div class="lens">${icons.photo}<p>Captura este momento con tu cámara</p></div>
  <button type="button" class="lens-tool" hidden></button></div><p role="alert" class="form-error camera-error"></p>`;
 // Un solo botón grande, siempre en el mismo sitio: abre la cámara, toma la foto y luego deja paso a guardar.
@@ -43,7 +43,9 @@ export function camera(form,resize){
  async function snap(){
   const video=lens.querySelector('video');if(!video?.videoWidth||main.disabled)return;
   main.disabled=true;
-  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+  // La cámara delantera se ve como un espejo: la foto se guarda igual a como se vio.
+  const x=c.getContext('2d');if(video.classList.contains('mirror')){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(video,0,0);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));stop();if(!blob)return show('idle');
   try{photo=await resize(blob)}catch(e){problem.textContent=e.message;return show('idle')}
   const img=new Image();img.alt='Foto recién tomada';img.src=photo;lens.replaceChildren(img);show('done');

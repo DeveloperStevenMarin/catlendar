@@ -1,46 +1,46 @@
-import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=131';
-import {games,playground,startGame,BASE_GAMES} from './games.js?v=131';
-import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=131';
-import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=131';
-import {phase} from './sky.js?v=131';
-import {scene} from './places.js?v=131';
-import {showcase,startShowcase} from './showcase.js?v=131';
-import {award,medalBook} from './achievements.js?v=131';
-import {memory,totals} from './memories.js?v=131';
-import {merge,pack,unpack} from './merge.js?v=131';
-import {log} from './diary.js?v=131';
-import {wear,curtain} from './face.js?v=131';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=131';
-import {picking,preparePickers} from './pick.js?v=131';
-import {preview} from './furniture.js?v=131';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=131';
-import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=131';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=131';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=131';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=131';
-import {records,sceneDeck,playerBar} from './turntable.js?v=131';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=131';
-import {lineToday,nextLine} from './lines.js?v=131';
-import {room,market} from './room.js?v=131';
-import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=131';
-import {invitation,readLink,owner} from './connect.js?v=131';
-import {kittenArt} from './kittens.js?v=131';
-import {cameraBox,shutter,camera} from './camera.js?v=131';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=131';
-import {adoption,collection,trophy} from './adoption.js?v=131';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=131';
-import {areaOf,tintOf,areaPanel,areaForm,saveArea,dropArea} from './areas.js?v=131';
-import {dreamAreas,stageForm,saveStage,dropStage} from './dreams.js?v=131';
-import {link} from './linked.js?v=131';
-import {dayPlan,mustChoose,focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,calendar,prepare,stageDone,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=131';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=131';
-import {restarted,restartForm} from './restart.js?v=131';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=131';
-import {tone,COLORS} from './look.js?v=131';
-import {icons,goalIcons} from './icons.js?v=131';
+import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=132';
+import {games,playground,startGame,BASE_GAMES} from './games.js?v=132';
+import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=132';
+import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=132';
+import {phase} from './sky.js?v=132';
+import {scene} from './places.js?v=132';
+import {showcase,startShowcase} from './showcase.js?v=132';
+import {award,medalBook} from './achievements.js?v=132';
+import {memory,totals} from './memories.js?v=132';
+import {merge,pack,unpack} from './merge.js?v=132';
+import {log} from './diary.js?v=132';
+import {wear,curtain} from './face.js?v=132';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=132';
+import {picking,preparePickers} from './pick.js?v=132';
+import {preview} from './furniture.js?v=132';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=132';
+import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=132';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=132';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=132';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=132';
+import {records,sceneDeck,playerBar} from './turntable.js?v=132';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=132';
+import {lineToday,nextLine} from './lines.js?v=132';
+import {room,market} from './room.js?v=132';
+import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=132';
+import {invitation,readLink,owner} from './connect.js?v=132';
+import {kittenArt} from './kittens.js?v=132';
+import {cameraBox,shutter,camera} from './camera.js?v=132';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=132';
+import {adoption,collection,trophy} from './adoption.js?v=132';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=132';
+import {areaOf,tintOf,areaPanel,areaForm,saveArea,dropArea} from './areas.js?v=132';
+import {dreamAreas,stageForm,saveStage,dropStage,stageLog,stageProofForm,stageEvidence} from './dreams.js?v=132';
+import {link} from './linked.js?v=132';
+import {dayPlan,mustChoose,focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,calendar,prepare,stageDone,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=132';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=132';
+import {restarted,restartForm} from './restart.js?v=132';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=132';
+import {tone,COLORS} from './look.js?v=132';
+import {icons,goalIcons} from './icons.js?v=132';
 let skippedAdoption=false;
-import {SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=131';
-import * as cloud from './cloud.js?v=131';
+import {SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=132';
+import * as cloud from './cloud.js?v=132';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -244,7 +244,7 @@ async function getPhoto(id){
 const watcher=new IntersectionObserver(all=>{for(const x of all)if(x.isIntersecting){watcher.unobserve(x.target);getPhoto(x.target.dataset.photo).then(d=>{if(d)x.target.src=d}).catch(()=>{})}},{rootMargin:'150px'});
 const showPhotos=()=>{watcher.disconnect();document.querySelectorAll('[data-photo]:not([src])').forEach(x=>watcher.observe(x))};
 function evidenceList(es){return es.length?'<div class="evidence-list">'+es.map(e=>'<article><button class="evidence-icon" aria-label="Ver evidencia" data-action="view-evidence" data-id="'+esc(e.id)+'">'+(e.photo?'<img alt="" data-photo="'+esc(e.id)+'"'+(seen.has(e.id)?' src="'+esc(seen.get(e.id))+'"':'')+'>':icons.note)+'</button><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.note||'Recuerdo guardado')+'</p>'+(e.photo&&cfg?'<small class="cloud-mark">'+(e.uploaded?icons.check+' Foto en la nube':lost.has(e.id)?'La foto se quedó en otro dispositivo o enlace':'Subiendo la foto…')+'</small>':'')+'</div></article>').join('')+'</div>':'<p class="empty">Tus pequeños logros tendrán un lugar aquí.</p>'}
-function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+(s.goals.length?calendar(s,month):'')+pathPanel(s,lock())+'<div class="actions new-dream">'+btn(icons.spark+' Crear un sueño','new-goal',lock())+btn('Áreas y colores','areas')+'</div>'+(s.goals.length?'':'<section class="panel empty-dream"><h2>Tu primer sueño empieza aquí</h2><p>Escribe algo que quieras lograr. Después lo dividimos en etapas y pasos pequeños.</p></section>')+dreamAreas(s,lock())}
+function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+(s.goals.length?calendar(s,month):'')+pathPanel(s,lock())+'<div class="actions new-dream">'+btn(icons.spark+' Crear un sueño','new-goal',lock())+btn('Áreas y colores','areas')+btn(icons.photo+' Etapas logradas','stage-log')+'</div>'+(s.goals.length?'':'<section class="panel empty-dream"><h2>Tu primer sueño empieza aquí</h2><p>Escribe algo que quieras lograr. Después lo dividimos en etapas y pasos pequeños.</p></section>')+dreamAreas(s,lock())}
 // Recuerdos muestra un solo día: el que se elige en el resumen semanal.
 function history(){
  const rows=weekly(s,recall),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),today=key();
@@ -304,6 +304,10 @@ function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+
 function openGoal(id){const d=document.querySelector('[data-keep="goal-'+CSS.escape(id)+'"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}}
 const stageSaved=g=>'<h2>Etapa guardada</h2><p>«'+esc(g.title)+'» ya tiene '+g.stages.length+(g.stages.length===1?' etapa':' etapas')+'. '+(focus(s).includes(g)?'Está en foco, así que sus pasos aparecerán en tu día.':'Ponlo en foco cuando quieras que sus pasos aparezcan en tu día.')+'</p><div class="turn-actions">'+(g.stages.length<12?btn('Añadir otra etapa','edit-stage','class="primary" data-id="'+esc(g.id)+'"'):'')+btn('Terminar','close','class="secondary"')+'</div>';
 function goalOptions(){return s.goals.filter(g=>g.active!==false).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'<option value="personal">Personal</option>'}
+function stageReached(g,e,earned){
+ const next=g.stages.find(e=>!e.done);
+ openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet?.color||'orange',s.equipped,false,{face:'Genial'})+'</div><p class="eyebrow">ETAPA LOGRADA</p><h2>'+esc(e.title)+'</h2><p>'+(next?'Lo que sigue: '+esc(next.title)+'.':'¡Completaste todo el camino de este sueño!')+(earned?' Ganaste 10 huellitas.':'')+'</p><div class="turn-actions">'+btn('Seguir','close','class="primary"')+btn('Ver mis etapas logradas','stage-log','class="secondary"')+'</div></div>');
+}
 function findEvidence(id){return Object.values(s.days).flatMap(d=>d.evidence).find(e=>e.id===id)}
 function finishCare(game,score=null){
  stopGame?.();stopGame=null;if(readOnly())return;
@@ -336,7 +340,7 @@ function stroke(b){
  }
  b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','go-day','areas','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','arcade','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','go-day','areas','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','stage-log','proofs','market','arcade','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
  if(a==='reload')return location.reload();
  if(a==='phrase'){nextLine(s,key(),true);if(!readOnly())quiet();$('.daily-line p').textContent=lineToday(s,key(),owner(s));return}
  if(a==='install'){if(await install())toast('Catlendar ya está en tu celular');return render()}
@@ -377,10 +381,11 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='closing')return form('Cierre de la semana','closing',closingFields(s));
  if(a==='soft'){const t=ensure(s,taskDay()).tasks.find(t=>t.id===id);if(t&&!t.done){t.minutes=5;t.soft=true;t.skipped=false;changed();toast('Cinco minutos también cuentan')}return}
  if(a==='stage-undo'){stageDone(s,id,value,false);return changed()}
+ if(a==='stage-log')return openDialog(stageLog(s,evidenceList));
  if(a==='stage-done'){
-  const g=goal(id),e=g.stages.find(e=>e.id===value),earned=stageDone(s,id,value);
-  log(ensure(s,key()),'stage-'+value,{type:'stage',what:e.title});changed();const next=g.stages.find(e=>!e.done);
-  return openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet?.color||'orange',s.equipped,false,{face:'Genial'})+'</div><p class="eyebrow">ETAPA LOGRADA</p><h2>'+esc(e.title)+'</h2><p>'+(next?'Lo que sigue: '+esc(next.title)+'.':'¡Completaste todo el camino de este sueño!')+(earned?' Ganaste 10 huellitas.':'')+'</p><div class="turn-actions">'+btn('Seguir','close','class="primary"')+'</div></div>');
+  const g=goal(id),e=g.stages?.find(e=>e.id===value);if(!e||e.done)return;
+  openDialog(stageProofForm(g,e,cameraBox(),shutter('Guardar y completar etapa')));
+  lens=camera($('[data-form=stage-proof]'),f=>cloud.resizePhoto(f));return;
  }
  if(a==='add-task')return form('Una microtarea para hoy',a,field('¿Qué quieres hacer?','title')+'<label>Meta<select name="goal">'+goalOptions()+'</select></label><label>Minutos<input type="number" name="minutes" min="1" max="120" value="10" required></label><label>Momento<select name="period"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></label>');
  if(a==='edit-goal')return form('Editar sueño','goal',goalFields(s,goal(id)));
@@ -540,6 +545,13 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
  if(kind==='link'){const x=v('link'),h=x.includes('#')?x.slice(x.indexOf('#')):'';if(!readLink(h))throw Error('Ese enlace no es de Catlendar. Cópialo completo.');location.hash=h;return}
  if(kind==='focus')saveFocus(s,fd);
  if(kind==='closing'){saveClosing(s,fd);const d=ensure(s,key());log(d,'close',{type:'close',what:''}).what=v('note').slice(0,200);complete(s,key(),CLOSE,true)}
+ if(kind==='stage-proof'){
+  const id=uid(),photo=lens?.photo,find=()=>{const g=s.goals.find(g=>g.id===v('goal')),e=g?.stages?.find(e=>e.id===v('stage'));if(!e)throw Error('Esta etapa ya no está en el camino.');return [g,e]};
+  if(!photo)throw Error('Toma una foto para completar la etapa.');find();
+  await cloud.storePhoto(id,photo);seen.set(id,photo);
+  const [g,e]=find(),d=ensure(s,key());d.evidence.push(stageEvidence(g,e,id,v('note')));
+  const earned=stageDone(s,g.id,e.id);log(d,'stage-'+e.id,{type:'stage',what:e.title});changed();return stageReached(g,e,earned);
+ }
  if(kind==='evidence'){const id=uid(),photo=lens?.photo,date=v('date'),task=v('task');if(!photo)throw Error('Toma una foto para guardar tu evidencia.');await cloud.storePhoto(id,photo);seen.set(id,photo);const also=link(s,date,task);ensure(s,date).evidence.push({id,task,...(also.length?{also:also.map(t=>t.id)}:{}),title:v('title')||'Un momento bonito',note:v('note'),at:new Date().toISOString(),photo:true,uploaded:false});if(also.length){$('#dialog').close();changed();return toast('Guardado. También quedó lista en tu rutina: '+also.map(t=>t.title).join(', '))}}
  $('#dialog').close();changed();toast('Guardado con cariño')
  }catch(err){if(f.querySelector(':scope>.form-error'))f.querySelector(':scope>.form-error').textContent=err.message;else toast(err.message)}finally{submit.disabled=false}});

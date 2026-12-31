@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {due,fresh,plan,ensure,complete,GOALS,key,shift,weekStart} from '../src/model.js';
+import {goalStats,due,fresh,plan,ensure,complete,GOALS,key,shift,weekStart} from '../src/model.js';
 import {prepare,steps,focus,stuck,stageDone,saveFocus,saveClosing,refreshToday,isAngie,calendar,pathPanel,CLOSE,dots,dayPlan,where} from '../src/path.js';
 import {merge} from '../src/merge.js';
-import {areaOf,tintOf,saveArea,dropArea} from '../src/areas.js';import {card,dreamAreas,saveStage,dropStage,stageForm,tally} from '../src/dreams.js';import {link} from '../src/linked.js';
+import {areaOf,tintOf,saveArea,dropArea} from '../src/areas.js';import {card,dreamAreas,saveStage,dropStage,stageForm,tally,stageProofs,stageLog,stageProofForm,stageEvidence} from '../src/dreams.js';import {link} from '../src/linked.js';
 import {looks,tone} from '../src/look.js';
 import {saveGoal,savePlan,settings,goalFields} from '../src/practice.js';
 const form=o=>{const f=new FormData();for(const [k,v] of Object.entries(o))for(const x of [v].flat())f.append(k,x);return f};
@@ -101,4 +101,16 @@ test('Una etapa lograda en dos dispositivos se premia una sola vez',()=>{
 });
 test('Cada espacio tiene su color y se puede cambiar',()=>{
  assert.equal(tone({owner:'Steven'}),'azul');assert.equal(tone({owner:'Nia'}),'lila');assert.equal(tone({owner:'Gie'}),'coral');assert.equal(tone({owner:'Nia',color:'verde'}),'verde');assert.equal(tone({color:'raro'}),'coral');
+});
+
+test('La foto de una etapa queda en el historial, cuenta como recuerdo y se une entre dispositivos',()=>{
+ const s=fresh(),g=s.goals.find(g=>g.id==='visa'),e=g.stages[0],list=es=>es.map(e=>e.title+'|'+e.note).join();
+ stageDone(s,'visa',e.id);assert.equal(stageProofs(s).length,0);assert(/Sin foto/.test(stageLog(s,list)));
+ const base=structuredClone(s);ensure(s,key()).evidence.push(stageEvidence(g,e,'f1','¡Listo!'));
+ assert.deepEqual(stageProofs(s).map(p=>p.id),['f1']);assert(/data-id="f1"/.test(card(s,g,'')));assert.equal(goalStats(s,'visa').evidence,1);
+ const html=stageLog(s,list);assert(html.includes(e.title)&&html.includes('¡Listo!')&&!/Sin foto|undefined/.test(html));
+ assert.equal(stageProofs(merge(base,base,s)).length,1);
+ stageDone(s,'visa',e.id,false);assert.equal(stageProofs(s).length,0);assert.equal(s.days[key()].evidence.length,1);
+ stageDone(s,'visa',e.id);dropStage(s,'visa',e.id);assert.equal(stageProofs(s).length,1);
+ assert(!/<b>x/.test(stageProofForm({id:'a',title:'<b>x'},{id:'b',title:'<b>x'},'','')));
 });

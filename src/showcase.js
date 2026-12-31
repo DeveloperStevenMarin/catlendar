@@ -1,13 +1,13 @@
 // Vitrina: cada objeto en grande, con el minino disfrutándolo. Tocarlo lo hace reaccionar.
-import {icons} from './icons.js?v=131';
-import {kittenArt,kittenFace} from './kittens.js?v=131';
-import {object} from './objects.js?v=131';
-import {interior,landscape} from './furniture.js?v=131';
-import {scene} from './places.js?v=131';
-import {phase,PHASES} from './sky.js?v=131';
-import {available,slots,placeOf,PLACES,placedIn} from './treasures.js?v=131';
-import {chime,scale,cheer} from './sounds.js?v=131';
-import {clock} from './needs.js?v=131';
+import {icons} from './icons.js?v=132';
+import {kittenArt,kittenFace} from './kittens.js?v=132';
+import {object} from './objects.js?v=132';
+import {interior,landscape} from './furniture.js?v=132';
+import {scene} from './places.js?v=132';
+import {phase,PHASES} from './sky.js?v=132';
+import {available,slots,placeOf,PLACES,placedIn} from './treasures.js?v=132';
+import {chime,scale,cheer} from './sounds.js?v=132';
+import {clock} from './needs.js?v=132';
 const any=list=>list[Math.floor(Math.random()*list.length)],between=(a,b)=>a+Math.random()*(b-a);
 // Movimiento del objeto, partículas, movimiento del minino, notas y lo que se lee.
 const FX={

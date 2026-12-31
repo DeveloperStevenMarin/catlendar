@@ -1,6 +1,6 @@
 // Un cuidado del minino con evidencia completa también su tarea equivalente de la rutina.
-import {BASE,ensure,complete} from './model.js?v=131';
-import {times} from './needs.js?v=131';
+import {BASE,ensure,complete} from './model.js?v=132';
+import {times} from './needs.js?v=132';
 export const LINKS={eat:'Comer',drink:'Tomar agua',bath:'Cuidar mi piel',walk:'Pasear',play:'Estirarme',sleep:'Dormir'};
 const OWN={agua:'drink',piel:'bath'};
 export const linkOf=(s,t)=>BASE.some(b=>b.id===t.id)?OWN[t.id]:(s.routines||[]).find(r=>r.id===t.routine)?.care;
