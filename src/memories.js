@@ -1,9 +1,9 @@
-import {icons} from './icons.js?v=128';
-import {careIcons} from './careicons.js?v=128';
-import {care} from './treasures.js?v=128';
-import {games} from './games.js?v=128';
-import {counts} from './model.js?v=128';
-import {moods,MOOD_TASK} from './moods.js?v=128';
+import {icons} from './icons.js?v=129';
+import {careIcons} from './careicons.js?v=129';
+import {care} from './treasures.js?v=129';
+import {games} from './games.js?v=129';
+import {counts} from './model.js?v=129';
+import {moods,MOOD_TASK} from './moods.js?v=129';
 const hour=at=>at?new Intl.DateTimeFormat('es-CO',{hour:'numeric',minute:'2-digit'}).format(new Date(at)):'';
 const EVENTS={adopt:e=>[icons.cat,'Adoptaste a '+e.what],friend:e=>[icons.cat,e.what+' llegó a la familia'],buy:e=>[icons.shop,'Nuevo en la casita: '+e.what],disc:e=>[icons.spark,'Nuevo disco: '+e.what],upgrade:e=>[icons.home,'Estrenaron '+String(e.what).replace('Altillo','Ático')],stage:e=>[icons.crown,'Etapa lograda: '+e.what],close:e=>[icons.moon,'Cierre de la semana'+(e.what?': '+e.what:'')],clean:e=>[icons.spark,'La casita quedó reluciente'],game:e=>[icons.gift,'Juego nuevo: '+e.what],play:e=>[icons.yarn,'Jugaron a '+e.what],medal:e=>[icons.crown,'Medalla: '+e.what]};
 const row=(icon,text,at,more='')=>`<li>${icon}<span>${text}${more?`<small>${more}</small>`:''}</span><time>${hour(at)}</time></li>`;

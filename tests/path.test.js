@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {fresh,plan,ensure,complete,GOALS,key,shift,weekStart} from '../src/model.js';
-import {prepare,steps,focus,stuck,stageDone,saveStages,saveFocus,saveClosing,refreshToday,isAngie,calendar,road,pathPanel,CLOSE} from '../src/path.js';
+import {due,fresh,plan,ensure,complete,GOALS,key,shift,weekStart} from '../src/model.js';
+import {prepare,steps,focus,stuck,stageDone,saveStages,saveFocus,saveClosing,refreshToday,isAngie,calendar,road,pathPanel,CLOSE,dots,dayPlan,mustChoose} from '../src/path.js';
 import {merge} from '../src/merge.js';
 import {looks,tone} from '../src/look.js';
-import {saveGoal,settings} from '../src/practice.js';
+import {saveGoal,savePlan,settings} from '../src/practice.js';
 const form=o=>{const f=new FormData();for(const [k,v] of Object.entries(o))for(const x of [v].flat())f.append(k,x);return f};
 const MON='2026-12-28';
 test('Angie, con su apodo o sin nombre en el enlace, recibe sus trece sueños con etapas',()=>{
@@ -20,12 +20,34 @@ test('Recuperar los sueños no toca nada de lo que ya existe',()=>{
  const d=s.days[today];assert.equal(d.notes,'hola');assert.equal(d.evidence.length,1);assert(d.tasks.some(t=>t.id==='agua'&&t.done)&&d.tasks.some(t=>t.id==='uni')&&!d.tasks.some(t=>t.id==='gym')&&d.tasks.some(t=>t.path));
  assert.deepEqual(s.days[shift(today,-1)],before.days[shift(today,-1)]);assert.equal(s.coins,40);
 });
-test('La semana reparte un paso principal al día y descansa el domingo',()=>{
- const s=fresh(),w=Array.from({length:7},(_,i)=>steps(s,shift(MON,i)));
- assert.deepEqual(w.slice(0,6).map(d=>d[0].goal),['lenguas','empleo','lenguas','visa','lenguas','empleo']);
- assert(w[6].some(t=>t.id===CLOSE));assert([0,2,4].every(i=>w[i][1].goal==='actividad'));
- for(let i=0;i<7;i++){const min=plan(s,shift(MON,i)).tasks.reduce((n,t)=>n+t.minutes,0);assert(min>=36&&min<=55,String(min))}
- s.effort='suave';assert.equal(steps(s,MON).length,1);
+test('Solo los sueños en foco ponen pasos, sean los que sean, y todos tienen turno',()=>{
+ const week=(s,n=0)=>Array.from({length:7},(_,i)=>steps(s,shift(MON,i+n*7)));
+ for(const n of [1,2,3,4,5,8,13]){
+  const s=fresh();s.focus=s.goals.slice(0,n).map(g=>g.id);assert.equal(focus(s).length,n);
+  const w=[0,1,2].flatMap(i=>week(s,i)).flat().filter(t=>t.stage);
+  assert.deepEqual(new Set(w.map(t=>t.goal)),new Set(s.focus),String(n));
+  for(const d of week(s))assert.equal(new Set(d.map(t=>t.id)).size,d.length);
+ }
+ const s=fresh();s.focus=['salud','actividad'];assert(week(s)[6].some(t=>t.id===CLOSE)&&week(s)[6].some(t=>t.id==='step-paseo'));
+ s.effort='suave';assert.equal(steps(s,MON).length,1);s.focus=[];assert.equal(steps(s,MON).length,0);
+});
+test('Un paso se repite cada 15 días o una vez al mes, también a fin de mes',()=>{
+ const base={start:'2026-12-31',weekdays:[],steps:['x']},days=(r,n)=>Array.from({length:n},(_,i)=>shift('2026-12-31',i)).filter(k=>due(r,k));
+ assert.deepEqual(days({...base,every:'quincena',from:'2027-01-04'},45),['2027-01-04','2027-01-18','2027-02-01']);
+ assert.deepEqual(days({...base,every:'mes',from:'2026-12-31'},125),['2026-12-31','2027-01-31','2027-02-28','2027-03-31','2027-04-30']);
+ const s=fresh();savePlan(s,form({title:'Sumar el ahorro',goal:'casa',period:'Noche',minutes:5,every:'mes',from:'2030-01-15'}));
+ assert(plan(s,'2030-02-15').tasks.some(t=>t.title==='Sumar el ahorro'));assert(!plan(s,'2030-02-16').tasks.some(t=>t.title==='Sumar el ahorro'));
+ assert(/Una vez al mes/.test(settings(s,'')));
+ assert.throws(()=>savePlan(s,form({title:'x',goal:'casa',period:'Noche',minutes:5,every:'mes',from:'nunca'})));
+ assert.throws(()=>savePlan(s,form({title:'x',goal:'casa',period:'Noche',minutes:5,every:''})));
+});
+test('Los puntos del calendario pasan de vacío a medias y a lleno',()=>{
+ const s=fresh(),k=key();s.focus=['casa'];s.routines=[{id:'r',title:'A',steps:['A'],goal:'salud',period:'Tarde',minutes:5,weekdays:[0,1,2,3,4,5,6],start:k},{id:'q',title:'B',steps:['B'],goal:'salud',period:'Tarde',minutes:5,weekdays:[0,1,2,3,4,5,6],start:k},{id:'m',title:'C',steps:['C'],goal:'casa',period:'Tarde',minutes:5,weekdays:[],every:'mes',from:shift(k,3),start:k}];
+ const at=(id,d=k)=>dots(s,d).find(x=>x.goal.id===id)?.state;
+ ensure(s,k);assert.equal(at('salud'),'todo');assert.equal(at('piel'),undefined);
+ complete(s,k,'r',true);assert.equal(at('salud'),'half');complete(s,k,'q',true);assert.equal(at('salud'),'full');
+ assert.equal(at('casa',shift(k,3)),'todo');assert.equal(at('salud',shift(k,3)),undefined);
+ const html=dayPlan(s,k,'');assert(/data-task="r" checked/.test(html));assert(!/undefined/.test(html));assert(/disabled/.test(dayPlan(s,shift(k,3),'')));assert(/no quedó nada/.test(dayPlan(s,shift(k,-9),'')));
 });
 test('Los pasos avanzan, la etapa lograda da paso a la siguiente y premia una vez',()=>{
  const s=fresh(),t=ensure(s,MON).tasks.find(t=>t.id==='step-lenguas');complete(s,MON,t.id,true);
@@ -35,7 +57,7 @@ test('Los pasos avanzan, la etapa lograda da paso a la siguiente y premia una ve
  for(const e of s.goals[1].stages)stageDone(s,'lenguas',e.id);assert(!focus(s).some(g=>g.id==='lenguas'));assert(/completo/.test(road(s,s.goals[1],'')));
 });
 test('Tres intentos sin hacer proponen un paso más pequeño',()=>{
- const s=fresh(),g=s.goals.find(g=>g.id==='lenguas');for(const i of [0,2,4])ensure(s,shift(MON,i));
+ const s=fresh(),g=s.goals.find(g=>g.id==='lenguas');s.focus=['lenguas'];for(const i of [0,2,4])ensure(s,shift(MON,i));
  assert(stuck(s,g,shift(MON,7)));assert(!stuck(s,g,shift(MON,4)));complete(s,shift(MON,4),'step-lenguas',true);assert(!stuck(s,g,shift(MON,7)));
 });
 test('Etapas y foco se editan, también en metas propias',()=>{

@@ -1,20 +1,21 @@
-import {PURRS} from './sounds.js?v=128';
-import {hoursPanel} from './needs.js?v=128';
-import {restartPanel} from './restart.js?v=128';
-import {looks} from './look.js?v=128';
-import {lines,refreshToday} from './path.js?v=128';
-import {owner} from './connect.js?v=128';
-import {icons} from './icons.js?v=128';
-import {key,shift,uid,BASE,plan} from './model.js?v=128';
+import {PURRS} from './sounds.js?v=129';
+import {hoursPanel} from './needs.js?v=129';
+import {restartPanel} from './restart.js?v=129';
+import {looks} from './look.js?v=129';
+import {lines,refreshToday,focus} from './path.js?v=129';
+import {owner} from './connect.js?v=129';
+import {icons} from './icons.js?v=129';
+import {key,shift,uid,BASE,plan,spaced,fromKey} from './model.js?v=129';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
 const idAttr=id=>'data-id="'+esc(id)+'"';
 const button=(action,label,id='',lock='')=>`<button data-action="${action}" ${idAttr(id)} ${lock}>${label}</button>`;
 const steps=s=>[...(s.routines||[]),...s.custom.map(t=>({...t,legacy:true,steps:[t.title]}))];
+const often=t=>spaced(t)?(t.every==='mes'?'Una vez al mes, desde el ':'Cada 15 días, desde el ')+new Intl.DateTimeFormat('es-CO',{day:'numeric',month:'short'}).format(fromKey(t.from)):t.daily||t.weekdays.length===7?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ');
 export function settings(s,lock,more={}){
  const groups=steps(s).map(t=>`<article class="routine">
- <h3>${esc(t.title)}</h3><small>${esc(t.period)} · ${t.minutes} min por paso · ${t.daily?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ')}</small>
+ <h3>${esc(t.title)}</h3><small>${esc(t.period)} · ${t.minutes} min por paso · ${often(t)}</small>
  ${t.steps.length>1?'<ol>'+t.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}
  <div class="controls">${button('edit-plan','Editar',t.id,lock)}${button('toggle-plan',t.paused?'Reactivar':'Pausar',t.id,lock)}${button('remove-plan','Eliminar',t.id,lock)}</div></article>`).join('');
  return `<header class="heading"><p class="eyebrow">A TU RITMO</p><h1>Personalizar mi espacio</h1></header>
@@ -38,7 +39,9 @@ export function planFields(s,id,multi,goal){
  <label>Sueño<select required name="goal">${s.goals.filter(g=>g.active!==false||t?.goal===g.id).map(g=>`<option value="${esc(g.id)}" ${g.id===(t?.goal||goal)?'selected':''}>${esc(g.title)}</option>`).join('')}<option value="personal" ${t?.goal==='personal'?'selected':''}>Personal</option></select></label>
  <div class="pair"><label>Momento<select name="period">${periods.map(p=>`<option ${p===t?.period?'selected':''}>${p}</option>`).join('')}</select></label>
  <label>Minutos por paso<input type="number" required min="1" max="120" name="minutes" value="${Number(t?.minutes)||5}"></label></div>
- <fieldset><legend>Repetir los días</legend><div class="days">${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="weekday" value="${i}" ${!t||t.daily||t.weekdays.includes(i)?'checked':''}>${weekdays[i]}</label>`).join('')}</div></fieldset>`;
+ <label>¿Cada cuánto?<select name="every">${[['','Cada semana'],['quincena','Cada 15 días'],['mes','Una vez al mes']].map(([v,n])=>`<option value="${v}" ${v===(t?.every||'')?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="from">Empieza el<input type="date" name="from" required value="${esc(t?.from||key())}"></label>
+ <fieldset class="weekly"><legend>Repetir los días</legend><div class="days">${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="weekday" value="${i}" ${!t||t.daily||spaced(t)||t.weekdays.includes(i)?'checked':''}>${weekdays[i]}</label>`).join('')}</div></fieldset>`;
 }
 export function updateToday(s,ids,today=key()){
  const d=s.days[today];if(!d)return;
@@ -50,12 +53,13 @@ export function updateToday(s,ids,today=key()){
 export function savePlan(s,fd){
  const title=fd.get('title').trim(),multi=fd.has('steps');
  const list=multi?fd.get('steps').split('\n').map(x=>x.trim()).filter(Boolean):[title];
- const days=fd.getAll('weekday').map(Number);
- if(!days.length||!title||!list.length||list.length>12||list.some(x=>x.length>100))throw Error('Elige días y escribe de 1 a 12 pasos de hasta 100 caracteres.');
+ const every=['quincena','mes'].includes(fd.get('every'))?fd.get('every'):'',from=String(fd.get('from')||key()),days=every?[]:fd.getAll('weekday').map(Number);
+ if(every&&!/^\d{4}-\d{2}-\d{2}$/.test(from))throw Error('Elige la fecha en que empieza.');
+ if(!every&&!days.length||!title||!list.length||list.length>12||list.some(x=>x.length>100))throw Error('Elige días y escribe de 1 a 12 pasos de hasta 100 caracteres.');
  const id=fd.get('id')||uid(),prev=steps(s).find(t=>t.id===id);
  s.custom=s.custom.filter(t=>t.id!==id);
  s.routines=(s.routines||[]).filter(t=>t.id!==id);
- s.routines.push({id,title,multi,steps:list,goal:fd.get('goal'),period:fd.get('period'),minutes:Number(fd.get('minutes')),weekdays:days,paused:!!prev?.paused,start:prev?.start||key()});
+ s.routines.push({id,title,multi,steps:list,goal:fd.get('goal'),period:fd.get('period'),minutes:Number(fd.get('minutes')),weekdays:days,...(every?{every,from}:{}),paused:!!prev?.paused,start:prev?.start||key()});
  updateToday(s,[id]);
 }
 export function managePlan(s,id,remove){
@@ -114,7 +118,8 @@ export function saveGoal(s,fd){
  if(!title||title.length>120)throw Error('Escribe una meta de hasta 120 caracteres.');
  if(list.length&&!days.length)throw Error('Elige al menos un día para tus pasos.');
  const id=uid();s.goals.push({id,area:get('area'),title,description:get('description'),...(stages.length?{stages:stages.map(title=>({id:uid(),title,steps:[]}))}:{})});
- if(stages.length&&s.focus&&s.focus.length<3)s.focus.push(id);
+ // Un sueño nuevo con etapas entra en foco, para que sus pasos aparezcan.
+ if(stages.length)s.focus=[...new Set([...focus(s).map(g=>g.id),id])];
  const ids=list.map(step=>{const r={id:uid(),title:step,multi:false,steps:[step],goal:id,period:get('period'),minutes:Math.min(120,Math.max(1,Number(get('minutes'))||10)),weekdays:days,paused:false,start:key()};(s.routines??=[]).push(r);return r.id});
  updateToday(s,ids);refreshToday(s);return id;
 }
