@@ -1,10 +1,10 @@
 // La tarjeta de cada sueño: en qué etapa va, qué pasos tiene y qué rutinas lo acompañan.
-import {icons,goalIcons} from './icons.js?v=130';
-import {key,goalStats} from './model.js?v=130';
-import {areaList,areaOf,tintOf} from './areas.js?v=130';
-import {now,focus,stuck,lines,records,refreshToday,where} from './path.js?v=130';
-import {often} from './practice.js?v=130';
-import {uid} from './model.js?v=130';
+import {icons,goalIcons} from './icons.js?v=131';
+import {key,goalStats} from './model.js?v=131';
+import {areaList,areaOf,tintOf} from './areas.js?v=131';
+import {now,focus,stuck,lines,records,refreshToday,where} from './path.js?v=131';
+import {often} from './practice.js?v=131';
+import {uid} from './model.js?v=131';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,data='',lock='')=>`<button data-action="${action}" ${data} ${lock}>${label}</button>`;
 export const MAX=12;

@@ -1,7 +1,7 @@
 // Limpieza de cuarto: una vez por semana, el día que cada quien elija. Mientras tanto, la casita se va empolvando.
-import {icons} from './icons.js?v=130';
-import {key,fromKey} from './model.js?v=130';
-import {kittenArt} from './kittens.js?v=130';
+import {icons} from './icons.js?v=131';
+import {key,fromKey} from './model.js?v=131';
+import {kittenArt} from './kittens.js?v=131';
 export const CLEAN='limpieza',PRIZE=15,DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 export const broom='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3l-8 9M9 10l5 5-2 6H4l2-7ZM8 21l2-4M5 18l2-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const DAY=864e5,RECENT=3;
