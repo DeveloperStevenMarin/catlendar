@@ -1,12 +1,15 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=123';
-import {kittenArt} from './kittens.js?v=123';
-import {toys} from './careicons.js?v=123';
-import {object} from './furniture.js?v=123';
-import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=123';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=123';
+import {icons} from './icons.js?v=124';
+import {kittenArt} from './kittens.js?v=124';
+import {toys} from './careicons.js?v=124';
+import {object} from './furniture.js?v=124';
+import {extras,plays,backdrop,chosen,hasGame,GAMES} from './arcade.js?v=124';
+import {interior} from './furniture.js?v=124';
+import {scene} from './places.js?v=124';
+import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=124';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=124';
 
-export const games={
+const own={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},
  drink:{title:'Agua fresquita',guide:'Mantén presionado para servir y suelta justo en la línea.',goal:3,unit:'vasos',best:'vasos perfectos'},
  eat:{title:'Lluvia de pescaditos',guide:'Mueve a tu minino para atrapar pescaditos. ¡Cuidado con los calcetines!',goal:12,unit:'pescaditos',best:'pescaditos seguidos'},
@@ -16,6 +19,9 @@ export const games={
  walk:{title:'Carrera por el parque',guide:'Toca para saltar los charcos y juntar huellitas. Dos toques, doble salto.',goal:15,unit:'huellas',best:'huellas seguidas'},
  sleep:{title:'Luciérnagas de cuna',guide:'Toca las luciérnagas: cada una canta una nota y se vuelve estrella.',goal:9,unit:'estrellas',best:''}
 };
+// Cada cuidado tiene su juego de siempre; los demás se consiguen con huellitas.
+export const games={...Object.fromEntries(Object.entries(own).map(([k,x])=>[k,{...x,care:k}])),...extras};
+export const BASE_GAMES=own;
 const fish=(body,fin)=>`<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M33 16 46 5v22Z" fill="${fin}"/><ellipse cx="20" cy="16" rx="18" ry="11" fill="${body}"/><path d="M20 6q6 10 0 20" stroke="${fin}" stroke-width="2.5" fill="none"/><circle cx="10" cy="13" r="2.4" fill="#4b3936"/></svg>`;
 const sock='<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M11 3h17v21l9 8q4 8-6 9-10 0-20-12Z" fill="#c3aedb" stroke="#755a90" stroke-width="2" stroke-linejoin="round"/><path d="M11 9h17M11 15h17" stroke="#fff" stroke-width="3"/></svg>';
 const knot='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#8a4f3c" stroke-width="3.4" stroke-linecap="round"><path d="M8 30q-2-22 16-20t12 20q-8 10-18 2t4-16q12-4 12 8M6 18l-4-7m38 4 6-6M14 40l-5 6m24-5 5 6"/></svg>';
@@ -24,14 +30,14 @@ const yarn=`<svg viewBox="0 0 48 48" aria-hidden="true">${object('yarn','#f392ac
 const pawPrint='<svg viewBox="0 0 40 40" aria-hidden="true" fill="#fff6df" stroke="#c0793f" stroke-width="2"><ellipse cx="20" cy="26" rx="10" ry="8"/><circle cx="8" cy="17" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="25" cy="9" r="4"/><circle cx="33" cy="17" r="4"/></svg>';
 
 export function playground(s,kind){
- const x=games[kind],n=s.games?.[kind]?.best;
+ const x=games[kind],n=s.games?.[kind]?.best,care=x.care||kind,where=kind==='clean'&&(s.place==='garden'||s.place==='loft')&&s.expansion?s.place:'home',room=kind==='clean'?(where==='home'?interior(s):scene(s,where)).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" '):'';
  return `<div class="game" data-game="${kind}"><p class="eyebrow">UN RATITO JUNTOS</p><h2>${x.title}</h2><p>${x.guide}</p>
- <div class="stage ${kind}" tabindex="-1">${scenes[kind]||''}<div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(kind==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
+ <div class="stage ${kind}" data-place="${where}" tabindex="-1">${room}${scenes[{pancakes:'drink',mice:'play'}[kind]||kind]||''}${backdrop(kind)}<div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(care==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
  <progress max="${x.goal}" value="0" aria-label="Avance"></progress>
  <p class="counter"><b data-count>0 de ${x.goal} ${x.unit}</b><span data-hint aria-live="polite">${x.best&&n?'Tu mejor marca: '+n+' '+x.best:''}</span></p>
  ${kind==='pet'?`<fieldset class="calm"><legend>Hoy quiero</legend>${[[3,'Tres respiraciones'],[18,'Meditar 3 min'],[30,'5 min'],[60,'10 min']].map(([n,name])=>`<label><input type="radio" name="calm" value="${n}" ${n===3?'checked':''}>${name}</label>`).join('')}</fieldset>`:''}
  ${kind==='drink'?'<button type="button" class="primary pour">Mantén para servir</button>':kind==='walk'?'<button type="button" class="primary jump">Saltar</button>':''}
- <button class="secondary" data-action="quick-care" data-id="${kind}">Hacer el cuidado sin jugar</button></div>`;
+ <div class="game-foot">${x.care?`<button class="secondary" data-action="quick-care" data-id="${x.care}">Hacer el cuidado sin jugar</button>`:''}${kind==='clean'?'<button class="secondary" data-action="clean-skip">Ir directo a mi cuarto</button>':`<button class="secondary" data-action="arcade" data-id="${x.care}">${icons.gift} ${x.care?'Cambiar de juego':'Otros juegos'}</button>`}</div></div>`;
 }
 const mix=list=>list.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const between=(a,b)=>a+Math.random()*(b-a);
@@ -62,10 +68,10 @@ export function startGame(el,s,finish){
   step(n=1){count=Math.min(goal,count+n);show();return count>=goal},
   aim(n){goal=Math.max(n,count+1);show()},
   frame(run,always){let last=performance.now();const loop=now=>{if(signal.aborted)return;if(!el.isConnected)return stop();const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!over||always)run(dt);requestAnimationFrame(loop)};requestAnimationFrame(loop)},
-  end(score,text){if(over)return;over=true;stage.classList.add('happy');g.say(text);if(kind!=='sleep'&&kind!=='pet')cheer();g.after(kind==='sleep'?2600:1300,()=>{stop();finish(kind,score)})}
+  end(score,text){if(over)return;over=true;stage.classList.add('happy');g.say(text);const calm=['sleep','pet'].includes(rules.care);if(!calm)cheer();g.after(rules.care==='sleep'?2600:1300,()=>{stop();finish(kind,score)})}
  };
  g.on(el.closest('dialog'),'close',stop);
- rounds[kind](g);
+ (rounds[kind]||plays[kind])(g);
  return stop;
 }
 const heart=icons.heart;

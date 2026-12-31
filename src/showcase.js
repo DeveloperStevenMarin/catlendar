@@ -1,11 +1,13 @@
 // Vitrina: cada objeto en grande, con el minino disfrutándolo. Tocarlo lo hace reaccionar.
-import {icons} from './icons.js?v=123';
-import {kittenArt,kittenFace} from './kittens.js?v=123';
-import {object} from './objects.js?v=123';
-import {interior,landscape} from './furniture.js?v=123';
-import {available,slots} from './treasures.js?v=123';
-import {chime,scale,cheer} from './sounds.js?v=123';
-import {clock} from './needs.js?v=123';
+import {icons} from './icons.js?v=124';
+import {kittenArt,kittenFace} from './kittens.js?v=124';
+import {object} from './objects.js?v=124';
+import {interior,landscape} from './furniture.js?v=124';
+import {scene} from './places.js?v=124';
+import {phase,PHASES} from './sky.js?v=124';
+import {available,slots,placeOf,PLACES} from './treasures.js?v=124';
+import {chime,scale,cheer} from './sounds.js?v=124';
+import {clock} from './needs.js?v=124';
 const any=list=>list[Math.floor(Math.random()*list.length)],between=(a,b)=>a+Math.random()*(b-a);
 // Movimiento del objeto, partículas, movimiento del minino, notas y lo que se lee.
 const FX={
@@ -69,22 +71,31 @@ const FX={
  rain:['','drop','nod',[3,1,0],['Lluvia afuera, calorcito adentro.']],night:['','star','nod',[4,7],['La luna dejó un camino en el mar.']],
  snow:['','snow','nod',[4,5],['Un copito para ti.']],aurora:['','star','nod',[0,4,7],['El cielo también baila.']],
  beach:['','bubble','nod',[0,2],['¿Escuchas las olas?']],city:['','star','nod',[2,4,7],['Bonsoir, París.']],
- sakura:['','petal','nod',[0,2,4],['Los cerezos florecen a su tiempo. Tú también.']],space:['','star','float',[7,4,9],['Tan lejos como quieras soñar.']]
+ sakura:['','petal','nod',[0,2,4],['Los cerezos florecen a su tiempo. Tú también.']],space:['','star','float',[7,4,9],['Tan lejos como quieras soñar.']],
+ roofs:['','star','nod',[0,4],['Mi primo vive en ese tejado.']],whale:['','bubble','float',[3,0,4],['Las ballenas también sueñan despiertas.']],canopy:['','star','nod',[1,1,3],['¡Uuh, uuh! Buenas noches, señor búho.']],fair:['','confetti','hop',[0,2,4,5],['¿Damos otra vuelta?']],
+ fruittree:['sway','petal','hop',[0,2],['Uno para ti y otro para la merienda.']],blossomtree:['sway','petal','twirl',[0,2,4],['Llueven pétalos para ti.']],willow:['sway','petal','nod',[3,1],['Guarda todos tus secretos.']],treehouse:['nudge','star','peek',[2,4,7],['¿Cuál es la contraseña? ¡Miau!']],
+ tulips:['sway','petal','nod',[2,4],['Una por cada paso de hoy.']],sunflowers:['sway','petal','hop',[0,4],['Siempre buscan la luz, como tú.']],lavender:['sway','petal','nod',[1,3],['Huele a calma.']],mushrooms:['bounce','star','hop',[5,7],['Aquí vive un duende muy ordenado.']],
+ pond:['nudge','bubble','chase',[3,1],['Los peces y yo tenemos un trato.']],fountain:['bubble','drop','hop',[4,2,4],['¡Agua fresquita para todos!']],well:['sway','star','peek',[0,4,7],['Pide un deseo. Yo guardo el secreto.']],birdbath:['nudge','note','nod',[7,9,7],['¡Pío, pío! Hoy hay concierto.']],
+ swing:['strum','star','hop',[0,4,0],['¡Más alto, más alto!']],slide:['nudge','confetti','hop',[7,4,2,0],['¡Yujuuu!']],hammock:['','zzz','',[0],['Cinco minutitos mirando el cielo.']],picnic:['nudge','crumb','eat',[0,2],['Traje galletas. Quedan dos. Bueno, una.']],
+ bookcase:['nudge','star','nod',[0,1],['Hoy leemos el que tú elijas.']],piano:['strum','note','sway',[0,2,4,2,0],['Una melodía solo para ti.']],dollhouse:['bounce','star','peek',[2,4],['¡Hay un minino chiquitito adentro!']],easel:['nudge','petal','nod',[0,2,4],['Te pinté un atardecer.']],
+ armchair:['','zzz','',[0],['Calentito y con cojín.']],fireplace:['glow','star','sway',[0,2],['Chispas, mantita y tú.']],desk:['nudge','star','nod',[2,4],['Aquí nacen las buenas ideas.']],reading:['','zzz','',[0],['Un cuento más y me duermo.']],
+ bulbsline:['glow','star','hop',[4,7],['¡Que se enciendan!']],lanternsline:['sway','star','twirl',[0,4,7],['Cada farol lleva un deseo.']],flagsline:['sway','confetti','hop',[0,2,4,5],['Todos los días son fiesta contigo.']],starsline:['glow','star','float',[4,7,9],['Bajamos el cielo un poquito.']],moonsline:['glow','star','nod',[4,2],['Cuatro lunas para una noche tranquila.']],ivyline:['sway','petal','nod',[0,3],['Creció sin prisa y mira qué linda.']]
 };
 const HOME={wall:['','star','hop',[0,2],['¡La casita estrena vestido!']],floor:['','star','twirl',[0,1],['Patitas felices en piso nuevo.']],rug:['','heart','roll',[0,2],['Suavecito para rodar.']]};
-const fx=i=>FX[i.kind]&&!['wall','floor','rug'].includes(i.slot)?FX[i.kind]:HOME[i.slot]||['bounce','star','hop',[0,2],['¡Qué bonito!']];
-const GLOW=['lamp','candle','moon','tree','crystal','telescope'];
-const scenery=i=>i.slot==='window'?'view':['wall','floor','rug'].includes(i.slot)?'home':i.slot==='accessory'?'wear':i.slot==='bowl'?'meal':i.kind==='bed'?'nap':['house','tent','tower'].includes(i.kind)?'den':'side';
+HOME.mat=HOME.rug;
+const fx=i=>FX[i.kind]&&!['wall','floor','rug','mat'].includes(i.slot)?FX[i.kind]:HOME[i.slot]||['bounce','star','hop',[0,2],['¡Qué bonito!']];
+const GLOW=['lamp','candle','moon','tree','crystal','telescope','bulbsline','lanternsline','starsline','moonsline','fireplace'];
+const scenery=i=>i.slot==='window'||i.slot==='vista'?'view':['wall','floor','rug','mat'].includes(i.slot)?'home':i.slot==='accessory'?'wear':i.slot==='bowl'?'meal':['bed','hammock','armchair','reading'].includes(i.kind)?'nap':['house','tent','tower','treehouse'].includes(i.kind)||i.kind.endsWith('line')?'den':'side';
 export function showcase(s,i,{lock='',esc=String,fresh=false}={}){
  const owned=s.owned.includes(i.id),on=s.equipped[i.slot]===i.id,kind=scenery(i),worn=kind==='wear';
  const look={...s.equipped,...(worn?{accessory:i.id}:{})},cat=kittenArt(s.pet.color,look,kind==='nap',kind==='nap'?{}:{face:'Bien'});
- const room=()=>interior({...s,owned:[...s.owned,i.id],equipped:{...s.equipped,[i.slot]:i.id}}).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" ');
+ const placed={...s,owned:[...s.owned,i.id],equipped:{...s.equipped,[i.slot]:i.id}},where=placeOf(i.slot),room=()=>(where==='home'?interior(placed):scene(placed,where)).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" ');
  return `<div class="vitrina" data-item="${i.id}"><p class="eyebrow">${fresh?'¡YA ES TUYO!':slots[i.slot].toUpperCase()}</p><h2>${esc(i.name)}</h2>
  <button type="button" class="show ${kind} ${i.kind}" style="--tint:${i.color}" aria-label="Jugar con ${esc(i.name)}">
  ${kind==='view'?`<span class="scenery"><svg viewBox="0 0 100 77" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${landscape(i)}</svg></span><span class="sill"></span>`:kind==='home'?`<span class="scenery camera-${i.slot}">${room()}</span>`:`<span class="rays"></span><span class="halo"></span><span class="base"></span>`}
  ${['view','home','wear'].includes(kind)?'':`<span class="piece"><svg viewBox="0 0 48 48" aria-hidden="true">${object(i.kind,i.color)}</svg>${i.kind==='frame'?`<i class="portrait">${kittenFace(s.pet.color,'Genial')}</i>`:''}</span>`}
  <span class="show-cat actor">${cat}</span></button>
- <p class="say" role="status">${fresh?'¡Qué emoción! Tócalo para estrenarlo.':'Tócalo para ver qué pasa.'}</p>
+ <p class="say" role="status">${fresh?'¡Qué emoción! Tócalo para estrenarlo.':kind==='view'?'Tócala para verla a otra hora.':'Tócalo para ver qué pasa.'}</p>
  <div class="turn-actions"><button class="primary" data-action="${owned?'equip':'buy'}" data-id="${i.id}" ${owned||available(s,i)?lock:'disabled'}>${owned?on?'Quitar de la casita':worn?'Ponérselo':'Colocar en la casita':'Canjear · '+i.cost+' huellitas'}</button>
  <button class="secondary" data-action="market" data-id="${i.slot}">${icons.shop} Ver más: ${slots[i.slot]}</button></div></div>`;
 }
@@ -108,6 +119,7 @@ const PAPER=['#f58fa8','#ffd873','#9ed3ec','#b5dbb2','#c9b0ea'];
 const FALLING=['snow','petal','confetti','drop'],RISING=['steam','bubble','zzz','note'];
 export function startShowcase(el,s,i,{sleepy=false}={}){
  const stage=el.querySelector('.show'),piece=stage.querySelector('.piece'),cat=stage.querySelector('.show-cat'),say=el.querySelector('.say'),[move,bits,mood,tune,words]=fx(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let hour=phase();
  const nap=stage.classList.contains('nap');let last='',back;
  const spray=n=>{
   if(still||!bits)return;const W=stage.clientWidth,H=stage.clientHeight,home=(piece||cat).getBoundingClientRect(),box=stage.getBoundingClientRect(),ox=home.left-box.left+home.width/2,oy=home.top-box.top+home.height*(RISING.includes(bits)?.2:.45);
@@ -130,6 +142,8 @@ export function startShowcase(el,s,i,{sleepy=false}={}){
   if(!loud)return;
   if(bits==='confetti')cheer();else tune.forEach((n,k)=>chime(scale(n),{when:k*.13,decay:.6,gain:.08}));
   const now=new Date(),list=i.kind==='clock'?['Son las '+clock(now.getHours()+':'+now.getMinutes())+'. Un buen momento para ti.']:words;
+  // Cada toque en una ventana adelanta el día: amanecer, mañana, tarde, atardecer y noche.
+  if(stage.classList.contains('view')){const all=Object.keys(PHASES);hour=all[(all.indexOf(hour)+1)%5];stage.querySelector('.scenery svg').innerHTML=landscape(i,hour);say.textContent=PHASES[hour]+'. '+any(words);return}
   let text=any(list);if(list.length>1)while(text===last)text=any(list);last=text;say.textContent=text;
  };
  stage.addEventListener('click',()=>act(true));setTimeout(()=>act(false),sleepy?0:480);

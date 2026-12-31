@@ -1,5 +1,6 @@
 // Los cuidados del minino siguen un ritmo humano: su señal recuerda el cuidado propio. Nunca castigan.
-import {bedtime} from './play.js?v=123';
+import {bedtime} from './play.js?v=124';
+import {cleanFields} from './tidy.js?v=124';
 // Minutos entre recordatorios; 0 los apaga.
 export const EVERY={drink:45,brush:90,play:60};
 // Horas del día de cada cuidado con horario.
@@ -69,7 +70,7 @@ export function hoursPanel(s,lock,purrs={}){
  return `<section class="panel rhythm"><p class="eyebrow">CUIDARNOS JUNTOS</p><h2>Mis horarios</h2><p>Tu minino te avisa cuando toca cada cuidado. Elige «Sin hora» en los que no quieras usar.</p>
  <label>Dormir<input type="time" id="bedtime" value="${bedtime(s)}" ${lock}></label>
  ${pick('drink','Tomar agua')}${pick('brush','Peinarme')}${pick('play','Estirarme')}
- ${hours('eat','Comer',['Mañana','Tarde','Noche'])}${hours('bath','Skincare',['Mañana','Tarde','Noche'])}${hours('walk','Pasear',['Hora'])}
+ ${hours('eat','Comer',['Mañana','Tarde','Noche'])}${hours('bath','Skincare',['Mañana','Tarde','Noche'])}${hours('walk','Pasear',['Hora'])}${cleanFields(s,lock)}
  <p>Acariciar no tiene horario: es tu espacio para respirar o meditar.</p>
  <label>Ronroneo<select id="purr" ${lock}>${Object.entries(purrs).map(([k,n])=>`<option value="${k}" ${k===(s.purr||'suave')?'selected':''}>${n}</option>`).join('')}</select></label><button data-action="hear-purr">Escuchar</button></section>`;
 }

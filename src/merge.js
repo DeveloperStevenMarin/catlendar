@@ -1,8 +1,9 @@
 // Une los cambios de dos dispositivos a partir de la última versión que ambos conocían.
-import {SHOP} from './treasures.js?v=123';
-import {SONGS} from './songs.js?v=123';
-import {rewards} from './expansion.js?v=123';
-import {prize} from './achievements.js?v=123';
+import {SHOP} from './treasures.js?v=124';
+import {SONGS} from './songs.js?v=124';
+import {rewards} from './expansion.js?v=124';
+import {GAMES} from './arcade.js?v=124';
+import {prize} from './achievements.js?v=124';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 // La base de datos puede cambiar el orden de las claves.
 export const stable=x=>Array.isArray(x)?'['+x.map(v=>v===undefined?'null':stable(v)).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join()+'}':JSON.stringify(x)??'undefined';
@@ -50,7 +51,7 @@ export function merge(base,mine,theirs){
  for(const k of Object.keys(s.cared||{}))s.cared[k]=[mine.cared?.[k],theirs.cared?.[k]].filter(Boolean).sort().at(-1);
  // Lo que ambos ganaron o canjearon por separado se cuenta una sola vez.
  for(const [k,d] of Object.entries(mine.days))for(const t of d.tasks){
-  if(t.rewarded&&theirs.days[k]?.tasks.find(x=>x.id===t.id)?.rewarded&&!old.days?.[k]?.tasks.find(x=>x.id===t.id)?.rewarded){s.coins-=2;s.xp--}
+  if(t.rewarded&&theirs.days[k]?.tasks.find(x=>x.id===t.id)?.rewarded&&!old.days?.[k]?.tasks.find(x=>x.id===t.id)?.rewarded){s.coins-=t.prize||2;s.xp--}
  }
  for(const h of mine.habits||[])for(const [k,l] of Object.entries(h.logs)){
   const find=x=>x?.habits?.find(y=>y.id===h.id)?.logs[k]?.rewarded;
@@ -61,7 +62,7 @@ export function merge(base,mine,theirs){
   if(e.rewarded&&find(theirs)&&!find(old))s.coins-=10;
  }
  const twice=(list,items)=>{for(const id of mine[list]||[])if(theirs[list]?.includes(id)&&!old[list]?.includes(id))s.coins+=items.find(x=>x.id===id)?.cost||0};
- twice('owned',SHOP);twice('records',SONGS);
+ twice('owned',SHOP);twice('records',SONGS);twice('arcade',GAMES);
  for(let i=old.expansion||0;i<Math.min(mine.expansion||0,theirs.expansion||0);i++)s.coins+=rewards[i].cost;
  for(const id of mine.prizes||[])if(theirs.prizes?.includes(id)&&!old.prizes?.includes(id))s.coins-=prize(id);
  s.coins=Math.max(0,s.coins);s.xp=Math.max(0,s.xp);

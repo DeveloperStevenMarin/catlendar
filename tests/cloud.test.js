@@ -74,5 +74,5 @@ test('Los logros anteriores reciben sus huellitas y dos dispositivos no las cobr
 import {showcase} from '../src/showcase.js';import {KINDS as DRAWINGS} from '../src/objects.js';
 test('Cada objeto tiene dibujo propio y su vitrina',()=>{
  const s=start();s.pet??={name:'Lulú',color:'gray'};s.coins=9999;
- for(const i of SHOP){if(!['wall','floor','rug','window'].includes(i.slot))assert(DRAWINGS.includes(i.kind),i.kind);const h=showcase(s,i);assert(h.includes(i.name)&&!/undefined|NaN/.test(h),i.id)}
+ for(const i of SHOP){if(!['wall','floor','rug','window','mat','vista'].includes(i.slot))assert(DRAWINGS.includes(i.kind),i.kind);const h=showcase(s,i);assert(h.includes(i.name)&&!/undefined|NaN/.test(h),i.id)}
 });

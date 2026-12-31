@@ -1,5 +1,6 @@
-import {icons} from './icons.js?v=123';
-import {steps,prepare} from './path.js?v=123';
+import {icons} from './icons.js?v=124';
+import {steps,prepare} from './path.js?v=124';
+import {CLEAN,cleaning,cleaned} from './tidy.js?v=124';
 export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
@@ -23,7 +24,7 @@ t('piel','piel','Cuidado suave de la piel y protector solar',3,'Mañana'),
 t('pausa','equilibrio','Pausa de bienestar: respirar, caminar o escribir',5,'Noche'),
 t('amor','pareja','Un gesto de cariño o conversación tranquila',5,'Noche')
 ];
-export {SHOP,buy} from './treasures.js?v=123';
+export {SHOP,buy} from './treasures.js?v=124';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
@@ -40,14 +41,14 @@ export function plan(state,k){
  const weekday=fromKey(k).getDay();
  const routines=(state.routines||[]).filter(r=>!r.paused&&r.start<=k&&r.weekdays.includes(weekday))
   .flatMap(r=>r.steps.map((title,i)=>({id:i?r.id+'-'+i:r.id,routine:r.id,group:r.multi?r.title:'',title,period:r.period,minutes:r.minutes,goal:r.goal})));
- const tasks=[...BASE,...steps(state,k),...routines,...state.custom.filter(x=>!x.paused&&(x.daily||x.weekdays?.includes(weekday)))].filter(x=>active(x.goal)&&!state.disabled.includes(x.id)).map(x=>({...x,done:false,rewarded:false,skipped:false}));
+ const tasks=[...BASE,...steps(state,k),...cleaning(state,k),...routines,...state.custom.filter(x=>!x.paused&&(x.daily||x.weekdays?.includes(weekday)))].filter(x=>active(x.goal)&&!state.disabled.includes(x.id)).map(x=>({...x,done:false,rewarded:false,skipped:false}));
  return {tasks,notes:'',mood:'',evidence:[]};
 }
 export function ensure(state,k){return state.days[k]??=plan(state,k)}
 export const level=s=>1+Math.floor(s.xp/15);
 export function complete(s,k,id,value){
  const day=ensure(s,k),task=day.tasks.find(x=>x.id===id);if(!task)return false;
- task.done=value;task.skipped=false;if(value)task.doneAt=new Date().toISOString();else delete task.doneAt;if(value&&!task.rewarded){task.rewarded=true;s.coins+=2;s.xp++;return true}return false;
+ task.done=value;task.skipped=false;if(value)task.doneAt=new Date().toISOString();else delete task.doneAt;if(id===CLEAN)cleaned(s,k,task,value);if(value&&!task.rewarded){task.rewarded=true;s.coins+=task.prize||2;s.xp++;return true}return false;
 }
 export function counts(day){const tasks=day?.tasks||[];return {done:tasks.filter(t=>t.done).length,total:tasks.filter(t=>!t.skipped).length,skipped:tasks.filter(t=>t.skipped).length}}
 export function weekly(s,k){const start=weekStart(k);return Array.from({length:7},(_,i)=>{const date=shift(start,i);return {date,...counts(s.days[date])}})}

@@ -1,10 +1,11 @@
-import {icons} from './icons.js?v=123';
-import {careIcons} from './careicons.js?v=123';
-import {care,SHOP} from './treasures.js?v=123';
-import {level,shift,counts} from './model.js?v=123';
-import {activeDays} from './collection.js?v=123';
-import {SONGS} from './songs.js?v=123';
-import {log} from './diary.js?v=123';
+import {icons} from './icons.js?v=124';
+import {careIcons} from './careicons.js?v=124';
+import {care,SHOP} from './treasures.js?v=124';
+import {level,shift,counts} from './model.js?v=124';
+import {activeDays} from './collection.js?v=124';
+import {SONGS} from './songs.js?v=124';
+import {GAMES,broomIcon} from './arcade.js?v=124';
+import {log} from './diary.js?v=124';
 const CARES=Object.keys(care);
 const kinds=d=>CARES.filter(k=>d?.care?.[k]).length;
 export function streak(s,today){
@@ -21,7 +22,7 @@ export function tally(s,today){
   x.tasks+=c.done;x.mutual+=d.tasks.filter(t=>t.done&&t.id.startsWith('care-')).length;if(c.done>4&&c.done===c.total)x.perfect++;
   x.moods+=d.moods?.length??(d.mood?1:0);x.proofs+=d.evidence.length;
  }
- x.streak=streak(s,today);x.active=activeDays(s,today);x.level=level(s);x.owned=s.owned.length;x.discs=s.records?.length||0;x.rooms=s.expansion||0;x.dressed=s.equipped.accessory?1:0;
+ x.streak=streak(s,today);x.active=activeDays(s,today);x.level=level(s);x.owned=s.owned.length;x.discs=s.records?.length||0;x.rooms=s.expansion||0;x.arcade=s.arcade?.length||0;x.clean=Object.values(s.days).filter(d=>d.tasks.some(t=>t.id==='limpieza'&&t.done)).length;x.dressed=s.equipped.accessory?1:0;
  x.wins=(s.habits||[]).reduce((n,h)=>n+Object.values(h.logs).filter(l=>l.value==='win').length,0);
  x.stages=s.goals.reduce((n,g)=>n+(g.stages||[]).filter(e=>e.done).length,0);
  x.best=k=>s.games?.[k]?.best||0;x.plays=Object.values(s.games||{}).reduce((n,g)=>n+(g.times||0),0);
@@ -43,6 +44,8 @@ const LIST=[[
  m('tesoro','Primer tesoro',1,'Canjea un objeto de la tienda',i.gift,x=>x.owned),
  m('brote','Un brote nuevo',1,'Supera un hábito una vez',i.leaf,x=>x.wins),
  m('tresdias','Tres días juntos',3,'Tres días seguidos de cuidados',i.heart,x=>x.streak),
+ m('escoba','Cuarto reluciente',1,'Haz tu primera limpieza semanal',broomIcon,x=>x.clean),
+ m('sala','Juego nuevo',1,'Consigue un minijuego',i.gift,x=>x.arcade),
  m('diez','Manos a la obra',10,'Tareas completadas',i.check,x=>x.tasks),
  m('nivel3','Creciendo un poquito',3,'Nivel alcanzado',i.plant,x=>x.level)
 ],[
@@ -67,6 +70,8 @@ const LIST=[[
  m('redondo','Día redondo',1,'Completa todas las tareas de un día',i.check,x=>x.perfect),
  m('pulso','Pulso de cristal',3,'Tres vasos perfectos en una partida',careIcons.drink,x=>x.best('drink')),
  m('red','Red de pescador',12,'Pescaditos seguidos sin fallar',careIcons.eat,x=>x.best('eat')),
+ m('ordenada','Cuatro semanas en orden',4,'Limpiezas de cuarto hechas',broomIcon,x=>x.clean),
+ m('jugadora','Noche de juegos',5,'Minijuegos conseguidos',i.gift,x=>x.arcade),
  m('cien','Cien pasitos',100,'Tareas completadas',i.paw,x=>x.tasks)
 ],[
  m('mes','Un mes a tu lado',30,'Treinta días seguidos de cuidados',i.heart,x=>x.streak),
@@ -81,6 +86,7 @@ const LIST=[[
  m('dias60','Sesenta días brillantes',60,'Días con algo logrado',i.history,x=>x.active),
  m('coleccion','Coleccionista',35,'Objetos de la tienda',i.shop,x=>x.owned),
  m('orquesta','Sala de conciertos',10,'Discos desbloqueados',i.spark,x=>x.discs),
+ m('refugio','Refugio impecable',12,'Limpiezas de cuarto hechas',broomIcon,x=>x.clean),
  m('jardin','Más espacio para soñar',1,'Amplía la casita',i.home,x=>x.rooms),
  m('nivel30','Gran corazón',30,'Nivel alcanzado',i.heart,x=>x.level),
  m('partidas','Tarde de juegos',150,'Minijuegos terminados',careIcons.play,x=>x.plays),
@@ -98,6 +104,7 @@ const LIST=[[
  m('suenos','Sueños cumplidos',30,'Etapas logradas de tus sueños',i.goals,x=>x.stages),
  m('bosque','Bosque propio',250,'Veces que superaste un hábito',i.plant,x=>x.wins),
  m('tienda','Toda la tienda',SHOP.length,'Objetos de la tienda',i.shop,x=>x.owned),
+ m('feria','La feria completa',GAMES.length,'Minijuegos conseguidos',i.gift,x=>x.arcade),
  m('discoteca','Discoteca completa',discs,'Discos desbloqueados',i.spark,x=>x.discs),
  m('hogar','Hogar para dos mininos',3,'Completa las ampliaciones de la casita',i.home,x=>x.rooms),
  m('nivel100','Leyenda de la casita',100,'Nivel alcanzado',i.crown,x=>x.level)

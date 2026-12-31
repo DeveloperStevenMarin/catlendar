@@ -1,30 +1,13 @@
-import {equipped} from './treasures.js?v=123';
-import {object,mixed} from './objects.js?v=123';
+import {equipped} from './treasures.js?v=124';
+import {object,mixed} from './objects.js?v=124';
+import {landscape,dots} from './views.js?v=124';
+import {mats} from './places.js?v=124';
+import {phase} from './sky.js?v=124';
 
-export {object};
+export {object,landscape};
 const place=(x,y,w,item)=>`<g transform="translate(${x} ${y}) scale(${w/48})">${object(item.kind,item.color)}</g>`;
 const swatch=(kind,color)=>({kind,color});
-const dots=(list,r,c,name='')=>`<g class="${name}" fill="${c}">${list.map(([x,y,k=1])=>`<circle cx="${x}" cy="${y}" r="${r*k}"/>`).join('')}</g>`;
-const STARS=[[8,9],[21,20,.7],[31,7],[44,16,.6],[55,6,.8],[88,8],[94,24,.7],[80,31,.6],[14,31,.7]];
-const FALL=[[8,6],[22,17],[33,4],[46,22],[58,9],[71,20],[84,5],[94,16],[14,33],[40,38],[64,36],[88,35],[27,51],[53,55],[77,52],[6,58]];
-const puff=(x,y,k=1,c='#fffaf2')=>`<path transform="translate(${x} ${y}) scale(${k})" fill="${c}" d="M4 12a5 5 0 0 1 1-10A8 8 0 0 1 20 1a6 6 0 0 1 8 6q0 5-5 5Z"/>`;
-const sun=(x,y,c='#ffd98a')=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff6d8" opacity=".5"/><circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`;
-const moon='<circle cx="72" cy="19" r="15" fill="#fff5c6" opacity=".18"/><circle cx="72" cy="19" r="10" fill="#fff5c6"/><circle cx="69" cy="17" r="2" fill="#ebdca0"/><circle cx="75" cy="22" r="1.5" fill="#ebdca0"/>'.replace('1.5','1.5');
-const VIEWS={
- hills:c=>sun(74,18)+`<g class="drift">${puff(8,10)}${puff(40,20,.6)}</g><path d="M0 58Q22 34 50 52T100 44V77H0Z" fill="#b5d8ae"/><path d="M0 66Q30 48 62 62T100 57V77H0Z" fill="#8fbd92"/><path d="M20 63v-7m-4 3a4 5 0 1 1 8 0 4 4 0 0 1-8 0Z" fill="#6fa27c" stroke="#8d6a5e" stroke-width="1"/>`+dots([[42,66],[52,70,.8],[72,68],[86,72,.8],[10,71]],1.5,'#fff3c8'),
- sunset:c=>`<path d="M0 30H100V77H0Z" fill="#ffc9a3"/><path d="M0 44H100V77H0Z" fill="#ffe0b5"/>`+sun(52,46,'#ff9b77')+`<g class="drift">${puff(6,14,.9,'#ffd9cf')}${puff(66,9,.7,'#ffd9cf')}</g><path d="M0 58H100V77H0Z" fill="#c88bA0"/><path d="M36 62h32m-26 4h22m-18 4h14" stroke="#ffd9b0" stroke-width="2" stroke-linecap="round"/>`,
- rain:c=>`<path d="M0 0H100V20Q70 32 50 22T0 24Z" fill="#8198b3"/>${puff(10,10,1.3,'#b9c8d8')}${puff(54,8,1.4,'#a9bacd')}<path d="M0 62Q30 48 60 60T100 55V77H0Z" fill="#7fa08f"/><path d="M58 60V46l9-7 9 7v14Z" fill="#f2d3b8"/><path d="M55 47l12-10 12 10Z" fill="#c97f78"/><path d="M64 50h6v6h-6Z" fill="#ffe59a"/><g class="falling" stroke="#e6f1fb" stroke-width="1.6" stroke-linecap="round">${FALL.map(([x,y])=>`<path d="M${x} ${y}l-2 6"/>`).join('')}</g>`,
- night:c=>`<path d="M0 40H100V77H0Z" fill="#5a669b"/>${dots(STARS,1,'#fff','twinkle')}${moon}<path d="M0 52H100V77H0Z" fill="#3c4a7e"/><path d="M62 55h20m-17 4h14m-11 4h9m-6 4h4" stroke="#fff2bd" stroke-width="1.8" stroke-linecap="round"/><path d="M14 56h22q-3 8-8 8h-7q-5 0-7-8Z" fill="#a4778a"/><path d="M25 55V38l11 14Z" fill="#f3e6f2"/>`,
- snow:c=>sun(76,16,'#fff2cf')+`<path d="M0 62L26 22 44 48 66 26 100 64V77H0Z" fill="#8fa2cf"/><path d="M26 22l9 13-6-1-4 5-5-5-4 3ZM66 26l12 13-7-1-5 5-5-6-4 1Z" fill="#fff"/><path d="M0 62Q30 50 58 62T100 58V77H0Z" fill="#f3f6ff"/><g fill="#6d9488"><path d="M14 66l6-15 6 15ZM80 65l5-13 5 13Z"/></g>${dots(FALL,1.5,'#fff','falling')}`,
- aurora:c=>`${dots(STARS,1,'#fff','twinkle')}<g class="veil"><path d="M0 34Q22 4 46 24T100 8V34Q66 54 44 36T0 52Z" fill="#8ff0c8" opacity=".55"/><path d="M0 24Q30 -2 54 14T100 0V16Q70 36 48 24T0 38Z" fill="#b7a6f5" opacity=".5"/></g><path d="M0 60L20 42 36 58 58 40 82 60 100 50V77H0Z" fill="#2c4563"/><path d="M0 67Q30 58 60 67T100 64V77H0Z" fill="#dfeaf6"/><path d="M12 68l5-13 5 13Zm66-1 6-15 6 15Z" fill="#28504f"/>`,
- beach:c=>sun(24,17)+`<g class="drift">${puff(52,9,.9)}</g><path d="M0 40H100V77H0Z" fill="#62c1cf"/><path d="M0 40H100V46H0Z" fill="#8bd5dc"/><path d="M0 62Q30 52 58 62T100 60V77H0Z" fill="#f7dfb0"/><path d="M0 60Q30 50 58 60T100 58" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M80 66Q78 44 86 32" stroke="#b57e62" stroke-width="4" fill="none"/><path d="M86 32Q74 20 64 30q12-2 22 2Zm0 0q-6-14-18-13 12 4 18 13Zm0 0q2-14 14-13-10 4-14 13Zm0 0q10-8 14 4-6-5-14-4Z" fill="#6fae7f"/><path d="M26 70l10-12 10 12Z" fill="#f28d8d"/><path d="M33 61l3-3 4 12h-5Z" fill="#fff6e6"/>`.replace('2.5','2.5'),
- city:c=>`<path d="M0 34H100V77H0Z" fill="#8d6f9f"/>${dots(STARS,1,'#fff','twinkle')}${moon}<path d="M0 77V50h12V40h12v14h10V44h8v33ZM60 77V48h10V38h12v14h8v-8h10v33Z" fill="#4d446f"/><path d="M50 77l-6 0q6-12 6-46 0 34 6 46Z" fill="#3c3459"/><path d="M50 30v47M45 60h10M42 72h16" stroke="#e9bd8b" stroke-width="1.5"/><g class="twinkle" fill="#ffe59a"><path d="M4 55h3v3H4Zm11-9h3v3h-3Zm4 10h3v3h-3Zm17-6h3v3h-3Zm28 4h3v3h-3Zm10-10h3v3h-3Zm4 14h3v3h-3Zm14-8h3v3h-3ZM3 66h3v3H3Zm70 0h3v3h-3Z"/></g>`,
- sakura:c=>`<g class="drift">${puff(56,8,.9)}</g><path d="M0 60L38 20Q48 14 58 20L100 60Z" fill="#9db2d6"/><path d="M34 24l4-4q10-6 20 0l5 5-6 3-5-3-5 5-5-4-5 2Z" fill="#fff"/><path d="M0 60Q50 50 100 60V77H0Z" fill="#a9cfa6"/><path d="M0 5Q20 12 34 6M14 9q2 12 12 14" stroke="#8d6a5e" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#f9b9cb"><circle cx="6" cy="8" r="8"/><circle cx="18" cy="13" r="7"/><circle cx="28" cy="7" r="7"/><circle cx="26" cy="22" r="6"/></g><g fill="#fcdbe5"><circle cx="9" cy="5" r="4"/><circle cx="21" cy="11" r="3"/><circle cx="30" cy="5" r="3"/></g>${dots(FALL,1.4,'#f7a8c0','falling')}`,
- space:c=>`<path d="M0 50Q50 20 100 40V77H0Z" fill="#5b4a8f" opacity=".6"/>${dots(STARS,1,'#fff','twinkle')}${dots(FALL.slice(8),.8,'#ffe9b0','twinkle')}<circle cx="68" cy="28" r="14" fill="#f2b591"/><path d="M80 21a14 14 0 0 1-24 14q18 2 24-14Z" fill="#d98f86"/><path d="M50 36Q44 42 58 38T88 20q4-6-6-3" fill="none" stroke="#ffe3b0" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="#9ed3ec"/><path d="M0 68Q26 56 52 66T100 62V77H0Z" fill="#cfc4ea"/><ellipse cx="30" cy="69" rx="6" ry="1.6" fill="#a99bd0"/><ellipse cx="72" cy="70" rx="8" ry="1.8" fill="#a99bd0"/>`
-};
-// El paisaje solo, sin marco, para verlo en grande.
-export const landscape=i=>`<rect width="100" height="77" fill="${i.color}"/>${(VIEWS[i.kind]||(()=>sun(69,19)+puff(6,18)+puff(30,30,.6)+'<path d="M0 62Q23 43 52 63T100 53V77H0Z" fill="#fff4de"/>'))(i.color)}`;
-const view=i=>`<svg width="100" height="77" viewBox="0 0 100 77">${landscape(i)}</svg>
+const view=(i,p)=>`<svg width="100" height="77" viewBox="0 0 100 77">${landscape(i,p)}</svg>
  <path d="M50 0V77M0 39H100" stroke="#e7d9c6" stroke-width="5.4"/><path d="M50 0V77M0 39H100" stroke="#fffcf2" stroke-width="3.6"/>
  <path d="M8 8l12 0-12 14Z" fill="#fff" opacity=".35"/>
  <rect x="1" y="1" width="98" height="75" rx="6" stroke="#e7d9c6" stroke-width="7" fill="none"/><rect x="2" y="2" width="96" height="73" rx="5" stroke="#fffdf6" stroke-width="5" fill="none"/>`;
@@ -63,21 +46,26 @@ function ground(f){
 }
 export function preview(i){
  const art=i.slot==='window'?`<g transform="translate(0 5.5) scale(.48)">${view(i)}</g>`:
+ i.slot==='vista'?`<svg x="3" y="3" width="42" height="42" viewBox="11 0 77 77"><clipPath id="v-${i.id}"><circle cx="50" cy="38.5" r="37"/></clipPath><g clip-path="url(#v-${i.id})">${landscape(i)}</g></svg><circle cx="24" cy="24" r="20" fill="none" stroke="#fff4df" stroke-width="3.5"/><circle cx="24" cy="24" r="22" fill="none" stroke="#c99a83"/>`:
+ i.slot==='mat'?`<g transform="translate(24 25) scale(.21 .5)">${mats(i)}</g>`:
  i.slot==='rug'?`<g transform="translate(24 24) scale(.19 .53)">${rug(i)}</g>`:
  i.slot==='wall'?`<rect x="2" y="2" width="44" height="44" rx="10" fill="${i.color}"/><g transform="translate(6 5)" opacity=".62">${wallpapers[i.kind]||''}</g><path d="M2 38H46a0 0 0 0 1 0 0q0 8-10 8H12Q2 46 2 38Z" fill="#fff8e8"/>`:
  i.slot==='floor'?`<svg x="2" y="6" width="44" height="36" viewBox="150 212 86 69" preserveAspectRatio="xMidYMid slice">${ground(i)}</svg><rect x="2" y="6" width="44" height="36" rx="6" fill="none" stroke="#fffaf0" stroke-width="3"/>`:object(i.kind,i.color);
  return `<svg class="sample" viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`;
 }
-export function interior(s,last){
+// La luz que entra por la ventana cambia con la hora de Colombia.
+const RAY={dawn:['#ffc9b8',.34],morning:['#fffbe6',.26],afternoon:['#ffe9b0',.32],dusk:['#ff9f6e',.32],night:['#aebcff',.22]},AIR={dawn:['#e7a7c4',.07],dusk:['#d9685e',.1],night:['#2a2f63',.24]};
+export function interior(s,last,now=new Date(),more=''){
+ const p=phase(now),[ray,k]=RAY[p],air=AIR[p];
  const get=(slot,kind,color)=>equipped(s,slot)||swatch(kind,color);
  const wall=get('wall','plain','#f7ded1'),floor=get('floor','plain','#e8c4a5');
  return `<svg viewBox="0 0 400 281" class="interior" aria-hidden="true">
  <defs><pattern id="paper-${wall.kind}" width="34" height="38" patternUnits="userSpaceOnUse">${wallpapers[wall.kind]||''}</pattern></defs>
  <rect width="400" height="213" fill="${wall.color}"/><rect width="400" height="210" fill="url(#paper-${wall.kind})" opacity=".4"/>
- <path d="M150 131L60 212H300L250 131Z" fill="#fffbe6" opacity=".22"/>
+ 
  ${ground(floor)}
  <rect y="196" width="400" height="16" fill="#fff8e8"/><path d="M0 196H400M0 211H400" stroke="#e8d8c2" stroke-width="2"/>
- <g transform="translate(150 54)">${view(get('window','sun','#ffdcad'))}</g>
+ <g transform="translate(150 54)">${view(get('window','sun','#ffdcad'),p)}</g>
  <path d="M145 133H255M18 105H120M275 105H382M36 164H117M282 164H365" stroke="#c08b65" stroke-width="6" stroke-linecap="round"/>
  <path d="M145 131H255M18 103H120M275 103H382M36 162H117M282 162H365" stroke="#e6b78d" stroke-width="4" stroke-linecap="round"/>
  <path d="M36 109v7m66-7v7m190-7v7m76-7v7M50 168v7m54-7v7m192-7v7m56-7v7" stroke="#b98a68" stroke-width="4" stroke-linecap="round"/>
@@ -85,6 +73,7 @@ export function interior(s,last){
  ${place(280,68,35,swatch('frame','#e5848d'))}${place(326,65,38,get('right','globe','#74bdca'))}
  ${place(42,128,34,swatch('cap','#73668a'))}${place(85,133,28,swatch('lamp','#ffd570'))}
  ${place(285,129,33,swatch('clock','#eca890'))}${place(327,127,36,swatch('house','#d18472'))}
+ <path class="ray" d="M152 131L84 281H316L248 131Z" fill="${ray}" opacity="${k}"/>
  <g transform="translate(200 248)">${rug(get('rug','oval','#a5cca6'))}</g>
  <ellipse cx="45" cy="244" rx="30" ry="5" fill="#5b3a2a" opacity=".14"/><ellipse cx="341" cy="251" rx="28" ry="5" fill="#5b3a2a" opacity=".14"/>
  ${place(18,190,53,get('decor','plant','#7ab692'))}
@@ -92,5 +81,6 @@ export function interior(s,last){
  ${place(258,224,48,get('bowl','bowl','#b999cb'))}
  ${last==='eat'?'<g fill="#ab6844" stroke="#89503c"><circle cx="274" cy="246" r="4"/><circle cx="281" cy="244" r="5"/><circle cx="289" cy="246" r="4"/></g>':''}
  ${last==='drink'?'<g class="droplets" fill="#81ccf2"><path d="M280 225q-10 14 0 14t0-14Z"/><circle cx="291" cy="232" r="3"/></g>':''}
+ ${air?`<path d="M0 0H400V281H0ZM150 54V131H250V54Z" fill-rule="evenodd" fill="${air[0]}" opacity="${air[1]}"/>`:''}${more}
  </svg>`;
 }

@@ -1,10 +1,11 @@
 // Avisos del minino con la app cerrada: qué se avisa, cuándo y el permiso de este dispositivo.
-import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=123';
-import {bedtime} from './play.js?v=123';
-import {key} from './model.js?v=123';
-import {config,call} from './cloud.js?v=123';
-import {apple,standalone} from './install.js?v=123';
-export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false]};
+import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=124';
+import {bedtime} from './play.js?v=124';
+import {key} from './model.js?v=124';
+import {cleanDay,cleanTime,cleaning} from './tidy.js?v=124';
+import {config,call} from './cloud.js?v=124';
+import {apple,standalone} from './install.js?v=124';
+export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false],clean:['Limpiar mi cuarto',true]};
 export const wants=(s,k)=>s.notices?.[k]??KINDS[k][1];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
 const need=k=>Object.keys(NEEDS).find(n=>NEEDS[n].care===k);
@@ -18,6 +19,8 @@ export function schedule(s,now=new Date()){
  for(let day=0;day<14;day++)for(const k of Object.keys(HOURS))if(wants(s,k))times(s,k).forEach((x,i)=>{const t=on(day,mins(x));if(!quietAt(s,t)&&!(day===0&&covers(s,d,k,i,now)))add(k,t)});
  const bed=mins(bedtime(s));
  if(wants(s,'sleep'))for(let day=0;day<14;day++){const t=on(day+(bed<300?1:0),bed);if(day||!d?.care?.sleep)add('sleep',t)}
+ // La limpieza de la semana, a la hora elegida.
+ if(wants(s,'clean')&&cleanDay(s)>=0)for(let day=0;day<14;day++){const t=on(day,mins(cleanTime(s)));if(t.getDay()===cleanDay(s)&&(day||cleaning(s,key(now),now).length&&!d?.tasks.some(x=>x.id==='limpieza'&&x.done)))add('clean',t)}
  for(const k of ['drink','brush','play']){
   const e=every(s,k)*6e4;if(!wants(s,k)||!e)continue;
   let t=Math.max(+now+6e4,(Date.parse(s.cared?.[k]??'')||+now)+e);const end=+now+2*864e5;
@@ -26,7 +29,7 @@ export function schedule(s,now=new Date()){
  // Lo que toca casi a la vez llega en un solo aviso.
  const out=[];
  for(const x of all.sort((a,b)=>a.t-b.t)){const g=out.at(-1);if(g&&x.t-g.t<=12*6e4){if(!g.ks.includes(x.k))g.ks.push(x.k)}else out.push({t:x.t,ks:[x.k]})}
- return out.slice(0,390).map(g=>({at:g.t.toISOString(),title:s.pet.name||'Tu minino',body:g.ks.slice(0,3).map(k=>say(s,need(k),g.t)).join(' ')}));
+ return out.slice(0,390).map(g=>({at:g.t.toISOString(),title:s.pet.name||'Tu minino',body:g.ks.slice(0,3).map(k=>k==='clean'?'Hoy toca limpiar el cuarto. ¡Yo sacudo mi camita!':say(s,need(k),g.t)).join(' ')}));
 }
 // Memoria que también lee el service worker.
 export function shelf(mode,work){return new Promise((ok,no)=>{const r=indexedDB.open('catlendar-avisos',1);r.onupgradeneeded=()=>r.result.createObjectStore('x');r.onerror=()=>no(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('x',mode),q=work(tx.objectStore('x'));tx.oncomplete=()=>{db.close();ok(q?.result)};tx.onerror=()=>{db.close();no(tx.error)}}})}

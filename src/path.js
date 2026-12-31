@@ -1,6 +1,6 @@
 // El camino de cada sueño: etapas, un paso principal al día, calendario de avances y cierre semanal.
-import {icons} from './icons.js?v=123';
-import {GOALS,BASE,AREAS,key,shift,fromKey,weekStart,plan,uid} from './model.js?v=123';
+import {icons} from './icons.js?v=124';
+import {GOALS,BASE,AREAS,key,shift,fromKey,weekStart,plan,uid} from './model.js?v=124';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const PATHS={
  lenguas:[['Rutina de escucha',['Escuchar un audio corto en inglés y repetir cinco frases','Ver un video de cinco minutos con subtítulos en inglés','Escuchar una canción y buscar tres palabras nuevas']],['Presentarme',['Escribir cinco frases sobre mí en inglés','Practicar mi presentación en voz alta','Grabarme presentándome y escucharme']],['Conversar 10 minutos',['Responder tres preguntas en voz alta','Contar mi día en inglés durante dos minutos','Conversar diez minutos con alguien o con una app']],['Prueba de nivel',['Hacer una parte de una prueba de nivel gratuita','Repasar lo que más me costó','Elegir la meta de los próximos meses']]],

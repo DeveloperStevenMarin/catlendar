@@ -1,39 +1,43 @@
-import {saveCare,repeat,bedtimeMessage,yourTurn} from './play.js?v=123';
-import {games,playground,startGame} from './games.js?v=123';
-import {showcase,startShowcase} from './showcase.js?v=123';
-import {award,medalBook} from './achievements.js?v=123';
-import {memory,totals} from './memories.js?v=123';
-import {merge,pack,unpack} from './merge.js?v=123';
-import {log} from './diary.js?v=123';
-import {wear,curtain} from './face.js?v=123';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=123';
-import {picking,preparePickers} from './pick.js?v=123';
-import {preview} from './furniture.js?v=123';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=123';
-import {meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=123';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=123';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=123';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=123';
-import {records,sceneDeck,playerBar} from './turntable.js?v=123';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=123';
-import {lineToday,nextLine} from './lines.js?v=123';
-import {room,market} from './room.js?v=123';
-import {care,careTask,available} from './treasures.js?v=123';
-import {invitation,readLink,owner} from './connect.js?v=123';
-import {kittenArt} from './kittens.js?v=123';
-import {cameraBox,camera} from './camera.js?v=123';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=123';
-import {adoption,collection,trophy} from './adoption.js?v=123';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=123';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=123';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=123';
-import {restarted,restartForm} from './restart.js?v=123';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=123';
-import {tone,COLORS} from './look.js?v=123';
-import {icons,goalIcons} from './icons.js?v=123';
+import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=124';
+import {games,playground,startGame,BASE_GAMES} from './games.js?v=124';
+import {arcadeMenu,buyGame,chosen,hasGame,ticket} from './arcade.js?v=124';
+import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=124';
+import {phase} from './sky.js?v=124';
+import {scene} from './places.js?v=124';
+import {showcase,startShowcase} from './showcase.js?v=124';
+import {award,medalBook} from './achievements.js?v=124';
+import {memory,totals} from './memories.js?v=124';
+import {merge,pack,unpack} from './merge.js?v=124';
+import {log} from './diary.js?v=124';
+import {wear,curtain} from './face.js?v=124';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=124';
+import {picking,preparePickers} from './pick.js?v=124';
+import {preview} from './furniture.js?v=124';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=124';
+import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=124';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=124';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=124';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=124';
+import {records,sceneDeck,playerBar} from './turntable.js?v=124';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=124';
+import {lineToday,nextLine} from './lines.js?v=124';
+import {room,market} from './room.js?v=124';
+import {care,careTask,available} from './treasures.js?v=124';
+import {invitation,readLink,owner} from './connect.js?v=124';
+import {kittenArt} from './kittens.js?v=124';
+import {cameraBox,camera} from './camera.js?v=124';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=124';
+import {adoption,collection,trophy} from './adoption.js?v=124';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=124';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=124';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=124';
+import {restarted,restartForm} from './restart.js?v=124';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=124';
+import {tone,COLORS} from './look.js?v=124';
+import {icons,goalIcons} from './icons.js?v=124';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=123';
-import * as cloud from './cloud.js?v=123';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=124';
+import * as cloud from './cloud.js?v=124';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -197,7 +201,10 @@ const heading=(tag,title,sub)=>'<header class="heading"><p class="eyebrow">'+tag
 const pet=()=>{let p=s.pet||{name:'Tu minino',color:'orange'};let items=Object.values(s.equipped).map(id=>SHOP.find(x=>x.id===id)?.icon||'').join(' ');return '<div class="pet-art '+esc(p.color)+'"><span class="spark one">'+icons.spark+'</span><span class="spark two">'+icons.heart+'</span>'+kittenArt(p.color,s.equipped)+'<span class="pet-items">'+items+'</span>'+trophy(s,key())+'</div>'};
 const progress=(n,d)=>'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(d?Math.round(n/d*100):0)+'"><i style="width:'+(d?Math.min(100,n/d*100):0)+'%"></i></div>';
 // La barra del celular toma el color de fondo de la app, y se recuerda para la próxima apertura.
-function paintBar(){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=$('meta[name=theme-color]');if(m.content!==c)m.content=c;try{localStorage.setItem('catlendar:fondo',s.theme==='dark'?c:'')}catch{}}
+function paintBar(){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),m=$('meta[name=theme-color]');if(m.content!==c)m.content=c;try{localStorage.setItem('catlendar:fondo',s.theme==='dark'?c:'')}catch{}
+ // La app instalada toma la barra de su ficha: se le deja anotado el color para que la reciba ya cambiada.
+ if(c!==painted&&globalThis.caches){painted=c;caches.open('catlendar-icono').then(x=>x.put('./barra',new Response(c))).catch(()=>{})}}
+let painted='';
 function render(){
  wear(s.pet?.color,apple);
  stale=false;choosePurr(s.purr);document.documentElement.dataset.color=outside?'coral':tone(s);
@@ -272,7 +279,7 @@ function markTask(id,checked){
  const earned=complete(s,date,id,checked);
  changed();
  if(checked&&!s.days[date].evidence.some(e=>e.task===id))evidencePrompt(id,date);
- else if(earned)toast('¡Dos huellitas para ti!');
+ else if(earned)toast(id===CLEAN?'¡Quince huellitas para ti!':'¡Dos huellitas para ti!');
 }
 
 // Actualiza solo el tocadiscos, para no interrumpir lo que se está haciendo.
@@ -292,16 +299,27 @@ const field=(label,name,value='',type='text')=>'<label>'+label+'<input name="'+n
 function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+kind+'">'+body+'<button class="primary" type="submit">Guardar</button></form>')}
 function goalOptions(){return s.goals.filter(g=>g.active!==false).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'<option value="personal">Personal</option>'}
 function findEvidence(id){return Object.values(s.days).flatMap(d=>d.evidence).find(e=>e.id===id)}
-function finishCare(id,score=null){
+function finishCare(game,score=null){
  stopGame?.();stopGame=null;if(readOnly())return;
- const before=s.games?.[id]?.best||0,t=saveCare(s,id,key(),score);if(!t)return;
+ if(game==='clean')return swept();
+ const id=games[game].care||game,before=s.games?.[game]?.best||0;
+ if(!games[game].care)return finishPlay(game,score,before);
+ const t=saveCare(s,id,key(),score,game);if(!t)return;
  // En los mimos la respiración ocurre dentro del juego: la tarea personal queda hecha.
  const earned=id==='pet'&&score!==null&&!t.done&&complete(s,key(),t.id,true);
  if(id==='pet'&&score!==null&&!earned)repeat(s.days[key()],t,uid());
- openDialog(yourTurn(s,s.days[key()],id,{score,record:score>before,earned},esc));
+ openDialog(yourTurn(s,s.days[key()],id,{score,record:score>before,earned,game},esc));
  changed();
  $('.scene')?.classList.add('react-'+id);
 }
+// Los juegos libres no piden una tarea: solo se guarda la partida.
+function finishPlay(id,score,before){
+ savePlay(s,id,score);const x=games[id],e=log(ensure(s,key()),'juego-'+id,{type:'play',what:x.title});e.times=(e.times||0)+1;
+ openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet.color,s.equipped,false,{face:'Genial'})+'</div>'+(score&&x.best?'<p class="pill">'+(score>before?'¡Nueva marca! ':'')+score+' '+x.best+'</p>':'')+'<h2>¡Qué buen rato juntos!</h2><p>'+esc(s.pet.name)+' quiere otra partida cuando tú quieras.</p><div class="turn-actions">'+btn('Jugar otra vez','game-play','class="primary" data-id="'+id+'"')+btn(icons.gift+' Otros juegos','arcade','class="secondary"')+'</div></div>');changed();
+}
+function openGame(id){stopGame?.();openDialog(playground(s,id));stopGame=startGame($('.game'),s,finishCare)}
+// Primero se barre la casita; queda reluciente cuando el cuarto de verdad también está limpio.
+function swept(){(s.cared??={}).swept=new Date().toISOString();const t=cleanTask(s,ensure(s,key()));openDialog(cleanTurn(s,t,esc));changed()}
 function stroke(b){
  meow(plan(s,key()));
  const scene=b.closest('.scene'),box=b.getBoundingClientRect(),from=scene.getBoundingClientRect();
@@ -312,7 +330,7 @@ function stroke(b){
  }
  b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','arcade','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
  if(a==='reload')return location.reload();
  if(a==='phrase'){nextLine(s,key(),true);if(!readOnly())quiet();$('.daily-line p').textContent=lineToday(s,key(),owner(s));return}
  if(a==='install'){if(await install())toast('Catlendar ya está en tu celular');return render()}
@@ -398,8 +416,22 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  }
  if(a==='evidence')return evidencePrompt(id||'',taskDay());
  if(a==='care'&&s.pet&&Object.hasOwn(games,id)){
-  stopGame?.();openDialog(playground(s,id));stopGame=startGame($('.game'),s,finishCare);return
+  return openGame(chosen(s,id));
  }
+ if(a==='clean'&&s.pet)return openGame('clean');
+ if(a==='clean-skip'){stopGame?.();stopGame=null;const t=cleanTask(s,ensure(s,key()));openDialog(cleanTurn(s,t,esc));return changed()}
+ if(a==='clean-done'&&s.pet){
+  const t=cleanTask(s,ensure(s,key()));$('#dialog').close();log(s.days[key()],'limpieza',{type:'clean',what:''});
+  if(t.done){repeat(s.days[key()],t,uid());changed();return evidencePrompt(CLEAN,key())}
+  complete(s,key(),CLEAN,true);cheer();changed();return evidencePrompt(CLEAN,key())
+ }
+ if(a==='arcade'&&s.pet){stopGame?.();stopGame=null;return openDialog(arcadeMenu(s,BASE_GAMES,lock(),{care:id||null,esc}))}
+ if(a==='game-pick'&&games[id]?.care&&(games[id].care===id||hasGame(s,id))){
+  (s.picked??={})[games[id].care]=id;const one=!$('.arcade [data-action=arcade]')?null:games[id].care,top=$('#dialog').scrollTop;changed();
+  openDialog(arcadeMenu(s,BASE_GAMES,lock(),{care:one,esc}));$('#dialog').scrollTop=top;return toast(games[id].title+' quedó elegido')
+ }
+ if(a==='game-play'&&s.pet&&games[id]&&(games[id].care===id||hasGame(s,id)))return openGame(id);
+ if(a==='game-buy'){const x=buyGame(s,id);if(!x)return;remember('game',x.title);changed();openDialog(ticket(s,x,esc));return cheer()}
  if(a==='quick-care'&&Object.hasOwn(games,id))return finishCare(id);
  if(a==='wake'){const d=ensure(s,key());if(d.care){d.care.asleep=false;d.care.last=null;changed()}return}
  if(a==='visit'&&['home','garden','loft'].slice(0,1+s.expansion).includes(id)){
@@ -411,7 +443,7 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
   return
  }
  if(a==='build'&&id!=='friend'){
-  if(upgrade(s,id)){remember('upgrade',rewards.find(r=>r.id===id).name);$('#dialog').close();changed();window.scrollTo(0,0);toast('¡Estrenamos un espacio!')}
+  if(upgrade(s,id)){remember('upgrade',rewards.find(r=>r.id===id).name);changed();window.scrollTo(0,0);openDialog(unveil(id));cheer()}
   return
  }
  if(a==='care-done'&&s.pet&&Object.hasOwn(care,id)){
@@ -426,6 +458,8 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='equip'){const i=SHOP.find(x=>x.id===id);if(i&&s.owned.includes(id)){if(s.equipped[i.slot]===id)delete s.equipped[i.slot];else s.equipped[i.slot]=id;$('#dialog').close();changed()}return}
  if(a==='retry'){if(!ready)return boot();return upToDate()}
 }
+// Al ampliar la casita se levanta el telón del espacio nuevo.
+const unveil=id=>'<div class="ticket"><p class="eyebrow">¡YA ES TUYO!</p><h2>'+rewards.find(r=>r.id===id).name+'</h2><div class="unveil">'+scene(s,id)+'<i></i><i></i><span class="fan">'+kittenArt(s.pet.color,s.equipped,false,{face:'Genial',arms:true})+'</span></div><p>Aquí caben objetos que no existen en ningún otro lugar. Las marcas con + esperan los tuyos.</p><div class="turn-actions">'+btn('Entrar','close','class="primary"')+btn(icons.shop+' Ver su colección','market','class="secondary" data-id="'+(id==='garden'?'tree':'vista')+'"')+'</div></div>';
 function openItem(i,fresh=false){openDialog(showcase(s,i,{lock:lock(),esc,fresh}));startShowcase($('.vitrina'),s,i)}
 const remember=(type,what)=>log(ensure(s,key()),uid(),{type,what});
 // Cambia una parte del diseño y redibuja el minino sin mover la pantalla.
@@ -455,6 +489,7 @@ if(e.target.id==='nick'&&!readOnly()){s.nick=e.target.value.trim();changed();ret
 if(e.target.id==='purr'){if(Object.hasOwn(PURRS,e.target.value)){if(!readOnly()){s.purr=e.target.value;quiet()}tryPurr(e.target.value)}return}
 if(e.target.dataset.notice&&!readOnly()){(s.notices??={})[e.target.dataset.notice]=e.target.checked;quiet();return toast('Avisos guardados')}
 if(e.target.dataset.every&&!readOnly()){(s.hours??={})[e.target.dataset.every]=Number(e.target.value);quiet();return toast('Horario guardado')}
+if((e.target.id==='cleanday'||e.target.id==='cleantime')&&!readOnly()){if(e.target.id==='cleanday')s.cleanday=Number(e.target.value);else if(e.target.value)s.cleantime=e.target.value;replan(s);quiet();return toast('Limpieza semanal guardada')}
 if(e.target.dataset.hour&&Object.hasOwn(HOURS,e.target.dataset.hour)&&!readOnly()){const k=e.target.dataset.hour;(s.hours??={})[k]=[...document.querySelectorAll('[data-hour='+k+']')].map(x=>x.value).filter(Boolean).sort();quiet();return toast('Horario guardado')}
 if(e.target.id==='friend-color'){$('#friend-art').innerHTML=kittenArt(e.target.value);return}
 if(e.target.id==='category'){$('#dialog-body').innerHTML=market(s,e.target.value,lock());$('#dialog').scrollTop=0;return}
@@ -504,7 +539,7 @@ $('#dialog').addEventListener('close',()=>{if(!$('#dialog').open)stopSoundTest()
  if($('#dialog').open)return;lens?.stop();lens=null;setTimeout(settle,0)});document.addEventListener('focusout',()=>setTimeout(settle,0));
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icons[el.dataset.icon]);
 const wants=()=>s.pet?needs(s,plan(s,key())).join():'';
-let lastWants='';
+let lastWants='',lastPhase=phase();
 let lastDay=key(),lastMinute=new Date().getMinutes();
 // Las barritas bajan solas, sin volver a dibujar la casita.
 function showEnergy(now){
@@ -520,7 +555,8 @@ function tick(){
  if(rollover||now.getMinutes()!==lastMinute){
   lastMinute=now.getMinutes();
   if(page==='minino'&&s.pet)showEnergy(now);
-  const current=wants(),changedWants=current!==lastWants;lastWants=current;
+  const light=phase(now),turned=light!==lastPhase;lastPhase=light;
+  const current=wants(),changedWants=current!==lastWants||turned&&page==='minino';lastWants=current;
   if(rollover||(page==='minino'||page==='hoy')&&changedWants||((page==='minino'||page==='hoy')&&!!$('.night-prompt')!==!!bedtimeMessage(s,plan(s,today),now)))render()
  }
 }

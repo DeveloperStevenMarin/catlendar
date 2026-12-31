@@ -1,7 +1,13 @@
 export const slots={
  accessory:'Vestuario',wall:'Pared',window:'Ventana',rug:'Tapete',floor:'Piso',
- toy:'Juguetes',decor:'Rincón',left:'Repisa izquierda',right:'Repisa derecha',bowl:'Plato'
+ toy:'Juguetes',decor:'Rincón',left:'Repisa izquierda',right:'Repisa derecha',bowl:'Plato',
+ tree:'Jardín · Árbol',bed:'Jardín · Flores',water:'Jardín · Agua',yard:'Jardín · Juegos',fence:'Jardín · Luces',
+ vista:'Altillo · Vista',shelves:'Altillo · Mueble',nook:'Altillo · Rincón',mat:'Altillo · Tapete',string:'Altillo · Luces'
 };
+// Los espacios de la casita que hay que ampliar antes de poder decorarlos.
+export const PLACES={garden:{name:'el jardín',need:1,slots:['tree','bed','water','yard','fence']},loft:{name:'el altillo',need:2,slots:['vista','shelves','nook','mat','string']}};
+export const placeOf=slot=>Object.keys(PLACES).find(k=>PLACES[k].slots.includes(slot))||'home';
+export const open=(s,slot)=>(s.expansion||0)>=(PLACES[placeOf(slot)]?.need||0);
 // Color swatches and object types are used for both the preview and the room.
 const catalog={
  accessory:[
@@ -80,10 +86,50 @@ const catalog={
   ['mintbowl','Porcelana del bosque',115,'bowl','#7db69f'],['gold','Platito dorado',500,'bowl','#e9ad39'],
   ['fishy','Platito de pez',22,'fishbowl','#7dbfe0'],['ramen','Ramen calientito',66,'ramen','#e8766d'],
   ['sushi','Barquito de sushi',170,'sushi','#b57e62'],['cake','Pastel de celebración',310,'cake','#f7a8bb']
+ ],
+ tree:[
+  ['peach','Duraznero dulce',60,'fruittree','#b5d88f'],['cerezo','Cerezo en flor',120,'blossomtree','#f9b3c8'],
+  ['sauce','Sauce de los secretos',210,'willow','#9ccf9a'],['refugio','Casa del árbol',480,'treehouse','#86b98d']
+ ],
+ bed:[
+  ['tulipanes','Tulipanes de abril',35,'tulips','#f28d9c'],['lavanda','Maceta de lavanda',80,'lavender','#b79be8'],
+  ['girasoles','Girasoles gigantes',140,'sunflowers','#ffcf5c'],['setas','Setas de cuento',260,'mushrooms','#ee7f78']
+ ],
+ water:[
+  ['pajaritos','Bañera de pajaritos',55,'birdbath','#a9d8ec'],['estanque','Estanque de peces',130,'pond','#8fcfe0'],
+  ['pozo','Pozo de los deseos',230,'well','#d98a7c'],['fuente','Fuente de la plaza',420,'fountain','#9ddaea']
+ ],
+ yard:[
+  ['picnicmat','Tarde de picnic',45,'picnic','#ee8f8f'],['resbaladero','Resbaladero del castillo',110,'slide','#ffb562'],
+  ['columpio','Columpio con enredadera',190,'swing','#8fc3e8'],['hamaca','Hamaca de siesta',340,'hammock','#c9a6e8']
+ ],
+ fence:[
+  ['banderines','Banderines de fiesta',40,'flagsline','#f28d9c'],['bombillos','Bombillos de verano',95,'bulbsline','#ffd76b'],
+  ['faroles','Faroles de papel',180,'lanternsline','#f59a7e'],['lluviadeestrellas','Guirnalda de estrellas',360,'starsline','#ffe08a']
+ ],
+ vista:[
+  ['tejados','Tejados del barrio',90,'roofs','#f3c0a8'],['bosquecito','El búho del bosque',150,'canopy','#a9d8c0'],
+  ['feria','Noria de la feria',280,'fair','#f6b8c8'],['ballena','La ballena de las nubes',620,'whale','#a9c4ee']
+ ],
+ shelves:[
+  ['biblioteca','Biblioteca de menta',85,'bookcase','#8fc7b0'],['pintura','Taller de pintura',160,'easel','#8fd0ea'],
+  ['munecas','Casita de muñecas',320,'dollhouse','#e58a94'],['pianito','Piano de pared',560,'piano','#a77fb8']
+ ],
+ nook:[
+  ['sillon','Sillón de abuelita',75,'armchair','#e2908a'],['escritorio','Escritorio de ideas',145,'desk','#9ab6e0'],
+  ['leer','Nido de lectura',300,'reading','#b79be8'],['chimenea','Chimenea encendida',520,'fireplace','#cf9a86']
+ ],
+ mat:[
+  ['retazos','Tapete de retazos',50,'patch','#fbe3cf'],['solecito','Tapete de sol',105,'sunny','#ffd06b'],
+  ['michi','Tapete de gatito',200,'kitty','#f3b98c'],['luna2','Tapete de luna',330,'moony','#6f74b5']
+ ],
+ string:[
+  ['hiedra','Hiedra con frutos',55,'ivyline','#9ccf9a'],['bombillitos','Bombillos cálidos',115,'bulbsline','#ffc76b'],
+  ['lunitas','Lunas de papel',220,'moonsline','#ffe08a'],['estrellitas','Estrellas de lectura',390,'starsline','#c9b0f2']
  ]
 };
 export const SHOP=Object.entries(catalog).flatMap(([slot,rows])=>rows.map(([id,name,cost,kind,color])=>({id,name,cost,kind,color,slot}))).sort((a,b)=>a.cost-b.cost);
-export const available=(s,i)=>s.owned.includes(i.id)||s.coins>=i.cost;
+export const available=(s,i)=>s.owned.includes(i.id)||open(s,i.slot)&&s.coins>=i.cost;
 export const equipped=(s,slot)=>SHOP.find(i=>i.slot===slot&&i.id===s.equipped[slot]&&s.owned.includes(i.id));
 
 export function buy(s,id){

@@ -1,3 +1,4 @@
+import {YARD} from './yard.js?v=124';
 // Dibujos de los objetos en un cuadro de 48×48: color base, sombra, luz y brillo salen de un solo tono.
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 export const mixed=(a,b,k)=>'#'+hex(a).map((x,i)=>Math.round(x+(hex(b)[i]-x)*k).toString(16).padStart(2,'0')).join('');
@@ -9,6 +10,7 @@ const star='<path d="M24 3l6 14 15 2-11 10 3 15-13-8-13 8 3-15L3 19l15-2Z"/>';
 const pot=(c,d,l)=>`<path d="M13 32h22l-3 13H16Z" fill="${c}"/><path d="M28 32h7l-3 13h-7Z" fill="${d}" ${n}/><rect x="11" y="28" width="26" height="6" rx="2.5" fill="${l}"/><path d="M13 32h22l-3 13H16Z" ${w}/>`;
 const clay=['#e6a183','#cd8064','#f2bb9f'];
 const S={
+ ...YARD,
  bow:(c,d,l)=>`<path d="M21 26l-7 17 7-3 4 5 2-18Z" fill="${d}"/><path d="M27 26l7 17-7-3-3 5-1-18Z" fill="${d}"/><path d="M24 22Q5 2 4 13T5 33Q9 38 24 24Q39 38 43 33T44 13Q43 2 24 22Z"/><path d="M6 27q8 4 17-3Q10 37 6 33ZM42 27q-8 4-17-3Q38 37 42 33Z" fill="${d}" ${n}/><path d="M20 21q-6-6-9-6m17 6q6-6 9-6M20 26q-5 2-7 4m15-4q5 2 7 4" ${w} stroke-width="1.4"/>${shine('M7 14q1-4 5-2m24-1q4-1 5 3')}<rect x="19" y="17" width="10" height="13" rx="4.5" fill="${l}"/>`,
  scarf:(c,d,l)=>`<path d="M5 15Q24 23 43 15L25 43Q24 44 23 43Z"/><path d="M43 15L25 43Q24 44 23 43L21 39Q34 32 38 17Z" fill="${d}" ${n}/><g fill="${l}" ${n}><circle cx="17" cy="25" r="2"/><circle cx="26" cy="26" r="2"/><circle cx="22" cy="33" r="2"/><circle cx="33" cy="22" r="2"/></g><path d="M5 15Q24 23 43 15L25 43Q24 44 23 43Z" ${w}/><path d="M3 10Q24 16 45 10V17Q24 24 3 17Z" fill="${l}"/>${shine('M7 13q8 2 14 2')}`,
  crown:(c,d,l)=>`<path d="M6 38L3 13 14 22 24 6 34 22 45 13 42 38Q24 43 6 38Z"/><path d="M6 38l-1-8q19 6 38 0l-1 8Q24 43 6 38Z" fill="${d}"/><path d="M24 11l6 11-6 7-6-7Z" fill="${l}" ${n}/><g><circle cx="3.5" cy="12" r="2.6" fill="${l}"/><circle cx="24" cy="5" r="3" fill="${l}"/><circle cx="44.5" cy="12" r="2.6" fill="${l}"/><circle cx="24" cy="36" r="3" fill="#f58fa8"/><circle cx="13" cy="35" r="2.2" fill="#9ed3ec"/><circle cx="35" cy="35" r="2.2" fill="#9ed3ec"/></g>${shine('M8 20l1 8')}`,
