@@ -1,11 +1,11 @@
-import {icons} from './icons.js?v=126';
-import {careIcons} from './careicons.js?v=126';
-import {care,SHOP} from './treasures.js?v=126';
-import {level,shift,counts} from './model.js?v=126';
-import {activeDays} from './collection.js?v=126';
-import {SONGS} from './songs.js?v=126';
-import {GAMES,broomIcon} from './arcade.js?v=126';
-import {log} from './diary.js?v=126';
+import {icons} from './icons.js?v=127';
+import {careIcons} from './careicons.js?v=127';
+import {care,SHOP} from './treasures.js?v=127';
+import {level,shift,counts} from './model.js?v=127';
+import {activeDays} from './collection.js?v=127';
+import {SONGS} from './songs.js?v=127';
+import {GAMES,broomIcon} from './arcade.js?v=127';
+import {log} from './diary.js?v=127';
 const CARES=Object.keys(care);
 const kinds=d=>CARES.filter(k=>d?.care?.[k]).length;
 export function streak(s,today){

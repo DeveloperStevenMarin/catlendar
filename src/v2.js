@@ -1,43 +1,43 @@
-import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=126';
-import {games,playground,startGame,BASE_GAMES} from './games.js?v=126';
-import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=126';
-import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=126';
-import {phase} from './sky.js?v=126';
-import {scene} from './places.js?v=126';
-import {showcase,startShowcase} from './showcase.js?v=126';
-import {award,medalBook} from './achievements.js?v=126';
-import {memory,totals} from './memories.js?v=126';
-import {merge,pack,unpack} from './merge.js?v=126';
-import {log} from './diary.js?v=126';
-import {wear,curtain} from './face.js?v=126';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=126';
-import {picking,preparePickers} from './pick.js?v=126';
-import {preview} from './furniture.js?v=126';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=126';
-import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=126';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=126';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=126';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=126';
-import {records,sceneDeck,playerBar} from './turntable.js?v=126';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=126';
-import {lineToday,nextLine} from './lines.js?v=126';
-import {room,market} from './room.js?v=126';
-import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=126';
-import {invitation,readLink,owner} from './connect.js?v=126';
-import {kittenArt} from './kittens.js?v=126';
-import {cameraBox,camera} from './camera.js?v=126';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=126';
-import {adoption,collection,trophy} from './adoption.js?v=126';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=126';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=126';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=126';
-import {restarted,restartForm} from './restart.js?v=126';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=126';
-import {tone,COLORS} from './look.js?v=126';
-import {icons,goalIcons} from './icons.js?v=126';
+import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=127';
+import {games,playground,startGame,BASE_GAMES} from './games.js?v=127';
+import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=127';
+import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=127';
+import {phase} from './sky.js?v=127';
+import {scene} from './places.js?v=127';
+import {showcase,startShowcase} from './showcase.js?v=127';
+import {award,medalBook} from './achievements.js?v=127';
+import {memory,totals} from './memories.js?v=127';
+import {merge,pack,unpack} from './merge.js?v=127';
+import {log} from './diary.js?v=127';
+import {wear,curtain} from './face.js?v=127';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=127';
+import {picking,preparePickers} from './pick.js?v=127';
+import {preview} from './furniture.js?v=127';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=127';
+import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=127';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=127';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=127';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=127';
+import {records,sceneDeck,playerBar} from './turntable.js?v=127';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=127';
+import {lineToday,nextLine} from './lines.js?v=127';
+import {room,market} from './room.js?v=127';
+import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=127';
+import {invitation,readLink,owner} from './connect.js?v=127';
+import {kittenArt} from './kittens.js?v=127';
+import {cameraBox,shutter,camera} from './camera.js?v=127';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=127';
+import {adoption,collection,trophy} from './adoption.js?v=127';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=127';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=127';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=127';
+import {restarted,restartForm} from './restart.js?v=127';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=127';
+import {tone,COLORS} from './look.js?v=127';
+import {icons,goalIcons} from './icons.js?v=127';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=126';
-import * as cloud from './cloud.js?v=126';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=127';
+import * as cloud from './cloud.js?v=127';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -265,11 +265,11 @@ function evidencePrompt(id,date){
  <input type="hidden" name="date" value="${date}">
  ${t?`<input type="hidden" name="title" value="${esc(label)}">`:''}
  ${cameraBox()}
- ${t?'':'<label>Título (opcional)<input name="title" maxlength="240" placeholder="Un momento bonito"></label>'}
- <label>Nota (opcional)<textarea name="note" maxlength="2000" placeholder="Hoy logré…"></textarea></label>
+ <div class="after-photo">${t?'':'<label>Título (opcional)<input name="title" maxlength="240" placeholder="Un momento bonito"></label>'}
+ <label>Nota (opcional)<textarea name="note" maxlength="2000" rows="2" placeholder="Hoy logré…"></textarea></label></div>
  <p role="alert" class="form-error"></p>
- <button class="primary" type="submit">Guardar evidencia</button></form>`);
- lens=camera($('.camera'),f=>id.startsWith('care-')?cloud.resizePhoto(f,800,.6):cloud.resizePhoto(f));
+ ${shutter('Guardar evidencia')}</form>`);
+ lens=camera($('[data-form=evidence]'),f=>id.startsWith('care-')?cloud.resizePhoto(f,800,.6):cloud.resizePhoto(f));
  if(t?.done)$('#dialog > button').textContent='Añadir más tarde';
 }
 function markTask(id,checked){
