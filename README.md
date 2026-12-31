@@ -19,7 +19,7 @@ Hay un espacio por persona y cada uno se abre con su enlace, `#nombre/<llave>`. 
 
 `supabase/enlaces.sql` crea los espacios que falten y muestra sus enlaces en el SQL Editor. Las llaves nunca se guardan en el repositorio. Los espacios nuevos empiezan sin metas y cada persona crea las suyas en Mis sueños, salvo el de Angie, que recibe sus 13 una sola vez y sin tocar lo que ya exista (`prepare` en `src/path.js`). `supabase/revisar.sql` es de solo lectura y muestra cuánto hay guardado en cada espacio.
 
-Las evidencias se toman con la cámara dentro de la app (`src/camera.js`), sin opción de galería. Primero se guardan en el dispositivo y luego suben. Si una foto falla, el resto del día se guarda igual y la foto se reintenta sola.
+Las evidencias se toman con la cámara dentro de la app (`src/camera.js`), sin opción de galería. Con el permiso ya dado, la cámara se abre sola. Primero se guardan en el dispositivo y luego suben. Si una foto falla, el resto del día se guarda igual y la foto se reintenta sola.
 
 Cuando dos dispositivos guardan a la vez, `src/merge.js` une los cambios a partir de la última versión común: conserva tareas, ánimos, notas y evidencias de ambos y cuenta una sola vez las huellitas repetidas. Sin conexión los cambios quedan en el dispositivo y se suben al volver. Si los datos locales se dañan, se aparta una copia (`catlendar:v2:copia-…`) antes de escribir.
 
