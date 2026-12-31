@@ -1,9 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {due,fresh,plan,ensure,complete,GOALS,key,shift,weekStart} from '../src/model.js';
-import {prepare,steps,focus,stuck,stageDone,saveStages,saveFocus,saveClosing,refreshToday,isAngie,calendar,road,pathPanel,CLOSE,dots,dayPlan,mustChoose} from '../src/path.js';
+import {prepare,steps,focus,stuck,stageDone,saveFocus,saveClosing,refreshToday,isAngie,calendar,pathPanel,CLOSE,dots,dayPlan,where} from '../src/path.js';
 import {merge} from '../src/merge.js';
+import {areaOf,tintOf,saveArea,dropArea} from '../src/areas.js';import {card,dreamAreas,saveStage,dropStage,stageForm,tally} from '../src/dreams.js';import {link} from '../src/linked.js';
 import {looks,tone} from '../src/look.js';
-import {saveGoal,savePlan,settings} from '../src/practice.js';
+import {saveGoal,savePlan,settings,goalFields} from '../src/practice.js';
 const form=o=>{const f=new FormData();for(const [k,v] of Object.entries(o))for(const x of [v].flat())f.append(k,x);return f};
 const MON='2026-12-28';
 test('Angie, con su apodo o sin nombre en el enlace, recibe sus trece sueños con etapas',()=>{
@@ -46,7 +47,7 @@ test('Los puntos del calendario pasan de vacío a medias y a lleno',()=>{
  const at=(id,d=k)=>dots(s,d).find(x=>x.goal.id===id)?.state;
  ensure(s,k);assert.equal(at('salud'),'todo');assert.equal(at('piel'),undefined);
  complete(s,k,'r',true);assert.equal(at('salud'),'half');complete(s,k,'q',true);assert.equal(at('salud'),'full');
- assert.equal(at('casa',shift(k,3)),'todo');assert.equal(at('salud',shift(k,3)),undefined);
+ assert.equal(at('casa',shift(k,3)),'todo');assert.equal(at('salud',shift(k,3)),undefined);assert.equal(at('piel',shift(k,3)),undefined);
  const html=dayPlan(s,k,'');assert(/data-task="r" checked/.test(html));assert(!/undefined/.test(html));assert(/disabled/.test(dayPlan(s,shift(k,3),'')));assert(/no quedó nada/.test(dayPlan(s,shift(k,-9),'')));
 });
 test('Los pasos avanzan, la etapa lograda da paso a la siguiente y premia una vez',()=>{
@@ -54,21 +55,41 @@ test('Los pasos avanzan, la etapa lograda da paso a la siguiente y premia una ve
  assert.notEqual(steps(s,shift(MON,2))[0].title,t.title);
  const c=s.coins;assert(stageDone(s,'lenguas','lenguas-e1'));assert.equal(steps(s,shift(MON,7))[0].stage,'lenguas-e2');
  stageDone(s,'lenguas','lenguas-e1',false);assert(!stageDone(s,'lenguas','lenguas-e1'));assert.equal(s.coins,c+10);
- for(const e of s.goals[1].stages)stageDone(s,'lenguas',e.id);assert(!focus(s).some(g=>g.id==='lenguas'));assert(/completo/.test(road(s,s.goals[1],'')));
+ for(const e of s.goals[1].stages)stageDone(s,'lenguas',e.id);assert(!focus(s).some(g=>g.id==='lenguas'));assert(/completo/.test(card(s,s.goals[1],'')));
 });
 test('Tres intentos sin hacer proponen un paso más pequeño',()=>{
  const s=fresh(),g=s.goals.find(g=>g.id==='lenguas');s.focus=['lenguas'];for(const i of [0,2,4])ensure(s,shift(MON,i));
  assert(stuck(s,g,shift(MON,7)));assert(!stuck(s,g,shift(MON,4)));complete(s,shift(MON,4),'step-lenguas',true);assert(!stuck(s,g,shift(MON,7)));
 });
-test('Etapas y foco se editan, también en metas propias',()=>{
- const s=fresh('Nia');saveGoal(s,form({title:'Guitarra <b>',stages:'Acordes\nPrimera canción',steps:'',area:'carrera',period:'Tarde',minutes:10,weekday:['1']}));
- const g=s.goals[0];assert.equal(g.stages.length,2);assert.equal(steps(s,MON)[0].title,'Avanzar en: Acordes');
- saveStages(s,g,form({stage:[g.stages[0].id,g.stages[1].id,''],'stage-title':['Acordes','','Tocar'],'stage-steps':['Practicar Do','','']}));
- assert.deepEqual(g.stages.map(e=>e.title),['Acordes','Tocar']);assert.equal(steps(s,MON)[0].title,'Practicar Do');
- assert.throws(()=>saveStages(s,g,form({stage:'','stage-title':'','stage-steps':'algo'})));
- for(const html of [road(s,g,''),pathPanel(s,''),calendar(s,key().slice(0,7)),settings(s,''),looks(s,'Nia','')])assert(!/undefined|<b><\/b>|Guitarra <b>/.test(html));
+test('Primero el sueño, después sus etapas en orden, y siempre se sabe en cuál va',()=>{
+ const s=fresh('Nia');const id=saveGoal(s,form({title:'Guitarra <b>',description:'',area:'new','area-name':'Música','area-tint':'limon'})),g=s.goals[0];
+ assert.equal(areaOf(s,g.area).name,'Música');assert.equal(tintOf(s,g),'t-limon');assert.equal(steps(s,MON).length,0);
+ const add=(title,more={})=>saveStage(s,form({goal:id,id:'',title,steps:'',...more}));
+ const one=add('Acordes',{steps:'Practicar Do'});add('Canción');add('Afinar',{place:'0'});
+ assert.deepEqual(g.stages.map(e=>e.title),['Afinar','Acordes','Canción']);assert.equal(steps(s,MON)[0].title,'Avanzar en: Afinar');
+ stageDone(s,id,g.stages[0].id);assert.equal(where(g),'Etapa 2 de 3: Acordes');assert.equal(steps(s,MON)[0].title,'Practicar Do');
+ ensure(s,MON);complete(s,MON,'step-'+id,true);assert.deepEqual(tally(s,g.stages[1]),[{title:'Practicar Do',times:1}]);assert(/Ya hiciste todos/.test(card(s,g,'')));
+ dropStage(s,id,one);assert.equal(g.stages.length,2);assert.throws(()=>add(''));assert.throws(()=>add('x',{steps:'a\n'.repeat(9)}));
+ for(const html of [card(s,g,''),dreamAreas(s,''),stageForm(g,g.stages[0].id),stageForm(g),goalFields(s),goalFields(s,g),pathPanel(s,''),calendar(s,key().slice(0,7)),settings(s,''),looks(s,'Nia','')])assert(!/undefined|<b><\/b>|Guitarra <b>/.test(html));
+ saveGoal(s,form({id,title:'Piano',description:'',area:'futuro',tint:'uva'}));assert.equal(g.title,'Piano');assert.equal(g.active,false);assert.equal(tintOf(s,g),'t-uva');
  const a=fresh();saveFocus(a,form({focus:['casa','casa',''],effort:'intenso'}));assert.deepEqual(focus(a).map(g=>g.id),['casa']);assert.equal(steps(a,MON)[0].minutes,25);
  saveClosing(a,form({note:' bien ',effort:'suave',focus:['visa']}));assert.equal(a.closings[weekStart(key())].note,'bien');assert.deepEqual(a.focus,['visa']);
+});
+test('Las áreas cambian de nombre y color, y solo se quitan las propias sin sueños',()=>{
+ const s=fresh();assert.equal(areaOf(s,'uni').name,'Estudio');
+ saveArea(s,form({id:'uni','area-name':'Cole','area-tint':'coral'}));assert.equal(areaOf(s,'uni').name,'Cole');assert.equal(tintOf(s,{area:'uni'}),'t-coral');
+ const id=saveArea(s,form({id:'','area-name':'Arte','area-tint':'miel'}));s.goals[0].area=id;assert(!dropArea(s,id));s.goals[0].area='bienestar';assert(dropArea(s,id));assert(!dropArea(s,'uni'));
+ assert.throws(()=>saveArea(s,form({id:'','area-name':'cole'})));assert.equal(tintOf(s,{area:'perdida'}),'t-arena');
+});
+test('La evidencia de un cuidado completa la misma tarea de la rutina, y solo esa',()=>{
+ const s=fresh(),k=key(),all=[0,1,2,3,4,5,6],r=(id,period,care)=>({id,title:id,steps:[id],goal:'salud',period,minutes:5,weekdays:all,start:k,care});
+ s.routines=[r('des','Mañana','eat'),r('alm','Tarde','eat'),r('cena','Noche','eat'),r('pielnoche','Noche','bath'),r('otra','Mañana')];
+ const done=id=>!!s.days[k].tasks.find(t=>t.id===id).done;
+ assert.deepEqual(link(s,k,'care-eat-1').map(t=>t.id),['alm']);assert(!done('des')&&!done('cena'));
+ assert.deepEqual(link(s,k,'care-eat').map(t=>t.id),['des']);assert.deepEqual(link(s,k,'care-drink').map(t=>t.id),['agua']);
+ assert.deepEqual(link(s,k,'care-bath').map(t=>t.id),['piel']);assert.deepEqual(link(s,k,'care-bath-2').map(t=>t.id),['pielnoche']);
+ assert.equal(link(s,k,'care-bath').length,0);assert.equal(link(s,k,'otra').length,0);assert(!done('otra'));
+ savePlan(s,form({title:'Caminar',goal:'actividad',period:'Tarde',minutes:5,weekday:['1'],care:'walk'}));assert.equal(s.routines.at(-1).care,'walk');
 });
 test('Cambiar de foco hoy conserva lo hecho',()=>{
  const s=fresh(),d=ensure(s,key()),t=d.tasks.find(t=>t.path);complete(s,key(),t.id,true);s.focus=['casa'];refreshToday(s);

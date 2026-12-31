@@ -1,7 +1,7 @@
-import {icons} from './icons.js?v=129';
-import {steps,prepare} from './path.js?v=129';
-import {CLEAN,cleaning,cleaned} from './tidy.js?v=129';
-export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Universidad'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
+import {icons} from './icons.js?v=130';
+import {steps,prepare} from './path.js?v=130';
+import {CLEAN,cleaning,cleaned} from './tidy.js?v=130';
+export const AREAS=[['bienestar',icons.leaf,'Bienestar'],['idiomas',icons.diary,'Idiomas'],['carrera',icons.brush,'Creatividad'],['uni',icons.cap,'Estudio'],['amor',icons.heart,'Vínculos'],['futuro',icons.moon,'Futuro']];
 export const GOALS=[
 ['salud','bienestar','Salud y alimentación equilibrada','Cultivar hábitos de alimentación variada, descanso y cuidado.'],
 ['lenguas','idiomas','Inglés, francés, portugués e italiano','Practicar con constancia, un idioma principal y otros en rotación.'],
@@ -24,7 +24,7 @@ t('piel','piel','Cuidado suave de la piel y protector solar',3,'Mañana'),
 t('pausa','equilibrio','Pausa de bienestar: respirar, caminar o escribir',5,'Noche'),
 t('amor','pareja','Un gesto de cariño o conversación tranquila',5,'Noche')
 ];
-export {SHOP,buy} from './treasures.js?v=129';
+export {SHOP,buy} from './treasures.js?v=130';
 export const key=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
 export const shift=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)};
@@ -62,7 +62,7 @@ export function complete(s,k,id,value){
 }
 export function counts(day){const tasks=day?.tasks||[];return {done:tasks.filter(t=>t.done).length,total:tasks.filter(t=>!t.skipped).length,skipped:tasks.filter(t=>t.skipped).length}}
 export function weekly(s,k){const start=weekStart(k);return Array.from({length:7},(_,i)=>{const date=shift(start,i);return {date,...counts(s.days[date])}})}
-export function goalStats(s,id){let done=0,total=0,evidence=0;for(const d of Object.values(s.days)){const ts=d.tasks.filter(t=>t.goal===id);done+=ts.filter(t=>t.done).length;total+=ts.filter(t=>!t.skipped).length;evidence+=d.evidence.filter(e=>ts.some(t=>t.id===e.task)).length}return {done,total,evidence}}
+export function goalStats(s,id){let done=0,total=0,evidence=0;for(const d of Object.values(s.days)){const ts=d.tasks.filter(t=>t.goal===id);done+=ts.filter(t=>t.done).length;total+=ts.filter(t=>!t.skipped).length;evidence+=d.evidence.filter(e=>ts.some(t=>t.id===e.task||e.also?.includes(t.id))).length}return {done,total,evidence}}
 export function valid(s){return !!s&&s.version===2&&Array.isArray(s.goals)&&Array.isArray(s.custom)&&Array.isArray(s.disabled)&&s.days&&typeof s.days==='object'&&Number.isFinite(s.coins)&&Number.isFinite(s.xp)&&Array.isArray(s.owned)&&s.equipped&&Object.values(s.days).every(d=>Array.isArray(d.tasks)&&Array.isArray(d.evidence))}
 export function migrate(old){const s=fresh();if(old?.version!==1)return s;s.theme=old.theme==='dark'?'dark':'light';for(const [k,d] of Object.entries(old.days||{})){s.days[k]={tasks:(d.tasks||[]).map(t=>({...t,goal:'equilibrio',minutes:5,period:'Personal',rewarded:!!t.done})),notes:d.note||'',mood:d.mood||'',evidence:[]};s.xp+=s.days[k].tasks.filter(t=>t.done).length}for(const h of old.habits||[])s.custom.push({id:h.id,title:h.title,goal:'equilibrio',minutes:5,period:'Personal',daily:true});s.coins=s.xp*2;return s}
 

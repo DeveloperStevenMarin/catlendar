@@ -1,18 +1,20 @@
-import {PURRS} from './sounds.js?v=129';
-import {hoursPanel} from './needs.js?v=129';
-import {restartPanel} from './restart.js?v=129';
-import {looks} from './look.js?v=129';
-import {lines,refreshToday,focus} from './path.js?v=129';
-import {owner} from './connect.js?v=129';
-import {icons} from './icons.js?v=129';
-import {key,shift,uid,BASE,plan,spaced,fromKey} from './model.js?v=129';
+import {PURRS} from './sounds.js?v=130';
+import {hoursPanel} from './needs.js?v=130';
+import {restartPanel} from './restart.js?v=130';
+import {looks} from './look.js?v=130';
+import {refreshToday,focus} from './path.js?v=130';
+import {LINKS} from './linked.js?v=130';
+import {areaFields,pickArea,swatches} from './areas.js?v=130';
+import {owner} from './connect.js?v=130';
+import {icons} from './icons.js?v=130';
+import {key,shift,uid,BASE,plan,spaced,fromKey} from './model.js?v=130';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const weekdays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const periods=['Mañana','Tarde','Noche'];
 const idAttr=id=>'data-id="'+esc(id)+'"';
 const button=(action,label,id='',lock='')=>`<button data-action="${action}" ${idAttr(id)} ${lock}>${label}</button>`;
 const steps=s=>[...(s.routines||[]),...s.custom.map(t=>({...t,legacy:true,steps:[t.title]}))];
-const often=t=>spaced(t)?(t.every==='mes'?'Una vez al mes, desde el ':'Cada 15 días, desde el ')+new Intl.DateTimeFormat('es-CO',{day:'numeric',month:'short'}).format(fromKey(t.from)):t.daily||t.weekdays.length===7?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ');
+export const often=t=>spaced(t)?(t.every==='mes'?'Una vez al mes, desde el ':'Cada 15 días, desde el ')+new Intl.DateTimeFormat('es-CO',{day:'numeric',month:'short'}).format(fromKey(t.from)):t.daily||t.weekdays.length===7?'Todos los días':t.weekdays.map(x=>weekdays[x]).join(' ');
 export function settings(s,lock,more={}){
  const groups=steps(s).map(t=>`<article class="routine">
  <h3>${esc(t.title)}</h3><small>${esc(t.period)} · ${t.minutes} min por paso · ${often(t)}</small>
@@ -39,6 +41,7 @@ export function planFields(s,id,multi,goal){
  <label>Sueño<select required name="goal">${s.goals.filter(g=>g.active!==false||t?.goal===g.id).map(g=>`<option value="${esc(g.id)}" ${g.id===(t?.goal||goal)?'selected':''}>${esc(g.title)}</option>`).join('')}<option value="personal" ${t?.goal==='personal'?'selected':''}>Personal</option></select></label>
  <div class="pair"><label>Momento<select name="period">${periods.map(p=>`<option ${p===t?.period?'selected':''}>${p}</option>`).join('')}</select></label>
  <label>Minutos por paso<input type="number" required min="1" max="120" name="minutes" value="${Number(t?.minutes)||5}"></label></div>
+ <label>¿Se completa con un cuidado del minino?<select name="care"><option value="">No</option>${Object.entries(LINKS).map(([k,n])=>`<option value="${k}" ${k===t?.care?'selected':''}>${n}</option>`).join('')}</select></label>
  <label>¿Cada cuánto?<select name="every">${[['','Cada semana'],['quincena','Cada 15 días'],['mes','Una vez al mes']].map(([v,n])=>`<option value="${v}" ${v===(t?.every||'')?'selected':''}>${n}</option>`).join('')}</select></label>
  <label class="from">Empieza el<input type="date" name="from" required value="${esc(t?.from||key())}"></label>
  <fieldset class="weekly"><legend>Repetir los días</legend><div class="days">${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="weekday" value="${i}" ${!t||t.daily||spaced(t)||t.weekdays.includes(i)?'checked':''}>${weekdays[i]}</label>`).join('')}</div></fieldset>`;
@@ -59,7 +62,7 @@ export function savePlan(s,fd){
  const id=fd.get('id')||uid(),prev=steps(s).find(t=>t.id===id);
  s.custom=s.custom.filter(t=>t.id!==id);
  s.routines=(s.routines||[]).filter(t=>t.id!==id);
- s.routines.push({id,title,multi,steps:list,goal:fd.get('goal'),period:fd.get('period'),minutes:Number(fd.get('minutes')),weekdays:days,...(every?{every,from}:{}),paused:!!prev?.paused,start:prev?.start||key()});
+ s.routines.push({id,title,multi,steps:list,goal:fd.get('goal'),period:fd.get('period'),minutes:Number(fd.get('minutes')),weekdays:days,...(every?{every,from}:{}),...(Object.hasOwn(LINKS,fd.get('care')||'')?{care:fd.get('care')}:{}),paused:!!prev?.paused,start:prev?.start||key()});
  updateToday(s,[id]);
 }
 export function managePlan(s,id,remove){
@@ -101,25 +104,19 @@ export function habits(s,lock,today=key()){
  <div class="habit-grid">${list.map(card).join('')||'<section class="panel"><h2>Empieza por algo pequeño</h2><p>Por ejemplo, cambia esos diez minutos en redes al despertar por una canción mientras te preparas.</p></section>'}</div>`;
 }
 
-// Una meta propia puede empezar con sus primeros pasos diarios.
-export function goalFields(areas){
- return `<label>¿Qué sueñas lograr?<input name="title" required maxlength="120" placeholder="Correr mi primera carrera"></label>
- <label>¿Por qué es importante para ti?<textarea name="description" maxlength="500"></textarea></label>
- <label>Área<select name="area">${areas.map(a=>`<option value="${a[0]}">${a[2]}</option>`).join('')}</select></label>
- <label>Etapas del camino, una por línea (opcional)<textarea name="stages" maxlength="900" placeholder="Correr 1 km&#10;Correr 3 km&#10;Mi primera carrera"></textarea></label>
- <p>Con etapas, la app te propondrá un paso de esta meta en Mi día.</p>
- <label>Hábitos fijos, uno por línea (opcional)<textarea name="steps" maxlength="600" placeholder="Caminar 15 minutos&#10;Estirar antes de dormir"></textarea></label>
- <div class="pair"><label>Momento<select name="period">${periods.map(p=>`<option>${p}</option>`).join('')}</select></label>
- <label>Minutos por paso<input type="number" required min="1" max="120" name="minutes" value="10"></label></div>
- <fieldset><legend>Repetir los días</legend><div class="days">${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="weekday" value="${i}" checked>${weekdays[i]}</label>`).join('')}</div></fieldset>`;
+// Primero el sueño; sus etapas y pasos se crean después.
+export function goalFields(s,g){
+ return `${g?`<input type="hidden" name="id" value="${esc(g.id)}">`:''}<label>¿Qué sueñas lograr?<input name="title" required maxlength="120" value="${esc(g?.title)}" placeholder="Correr mi primera carrera"></label>
+ <label>¿Por qué es importante para ti? (opcional)<textarea name="description" maxlength="500">${esc(g?.description)}</textarea></label>
+ ${areaFields(s,g?.area)}
+ <details class="more" ${g?.tint?'open':''}><summary>Darle un color propio</summary>${swatches('tint',g?.tint,'El del área')}</details>
+ ${g?`<label class="inline"><input type="checkbox" name="active" ${g.active!==false?'checked':''}> Seguir avanzando en este sueño</label>`:'<p class="muted">Después crearás sus etapas y pasos.</p>'}`;
 }
 export function saveGoal(s,fd){
- const get=k=>String(fd.get(k)||'').trim(),title=get('title'),list=lines(get('steps'),5,'pasos'),stages=lines(get('stages'),10,'etapas'),days=fd.getAll('weekday').map(Number);
- if(!title||title.length>120)throw Error('Escribe una meta de hasta 120 caracteres.');
- if(list.length&&!days.length)throw Error('Elige al menos un día para tus pasos.');
- const id=uid();s.goals.push({id,area:get('area'),title,description:get('description'),...(stages.length?{stages:stages.map(title=>({id:uid(),title,steps:[]}))}:{})});
- // Un sueño nuevo con etapas entra en foco, para que sus pasos aparezcan.
- if(stages.length)s.focus=[...new Set([...focus(s).map(g=>g.id),id])];
- const ids=list.map(step=>{const r={id:uid(),title:step,multi:false,steps:[step],goal:id,period:get('period'),minutes:Math.min(120,Math.max(1,Number(get('minutes'))||10)),weekdays:days,paused:false,start:key()};(s.routines??=[]).push(r);return r.id});
- updateToday(s,ids);refreshToday(s);return id;
+ const get=k=>String(fd.get(k)||'').trim(),title=get('title'),old=s.goals.find(g=>g.id===fd.get('id'));
+ if(!title||title.length>120)throw Error('Escribe un sueño de hasta 120 caracteres.');
+ const data={title,description:get('description'),area:pickArea(s,fd)},tint=get('tint');
+ if(old){Object.assign(old,data,{active:fd.has('active')});if(tint)old.tint=tint;else delete old.tint;refreshToday(s);return old.id}
+ const id=uid();s.focus=[...focus(s).map(g=>g.id),id];
+ s.goals.push({id,...data,...(tint?{tint}:{}),stages:[]});return id;
 }

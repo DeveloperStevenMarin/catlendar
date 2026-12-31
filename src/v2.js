@@ -1,43 +1,46 @@
-import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=129';
-import {games,playground,startGame,BASE_GAMES} from './games.js?v=129';
-import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=129';
-import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=129';
-import {phase} from './sky.js?v=129';
-import {scene} from './places.js?v=129';
-import {showcase,startShowcase} from './showcase.js?v=129';
-import {award,medalBook} from './achievements.js?v=129';
-import {memory,totals} from './memories.js?v=129';
-import {merge,pack,unpack} from './merge.js?v=129';
-import {log} from './diary.js?v=129';
-import {wear,curtain} from './face.js?v=129';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=129';
-import {picking,preparePickers} from './pick.js?v=129';
-import {preview} from './furniture.js?v=129';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=129';
-import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=129';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=129';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=129';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=129';
-import {records,sceneDeck,playerBar} from './turntable.js?v=129';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=129';
-import {lineToday,nextLine} from './lines.js?v=129';
-import {room,market} from './room.js?v=129';
-import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=129';
-import {invitation,readLink,owner} from './connect.js?v=129';
-import {kittenArt} from './kittens.js?v=129';
-import {cameraBox,shutter,camera} from './camera.js?v=129';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=129';
-import {adoption,collection,trophy} from './adoption.js?v=129';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=129';
-import {dayPlan,mustChoose,focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=129';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=129';
-import {restarted,restartForm} from './restart.js?v=129';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=129';
-import {tone,COLORS} from './look.js?v=129';
-import {icons,goalIcons} from './icons.js?v=129';
+import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=130';
+import {games,playground,startGame,BASE_GAMES} from './games.js?v=130';
+import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=130';
+import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=130';
+import {phase} from './sky.js?v=130';
+import {scene} from './places.js?v=130';
+import {showcase,startShowcase} from './showcase.js?v=130';
+import {award,medalBook} from './achievements.js?v=130';
+import {memory,totals} from './memories.js?v=130';
+import {merge,pack,unpack} from './merge.js?v=130';
+import {log} from './diary.js?v=130';
+import {wear,curtain} from './face.js?v=130';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=130';
+import {picking,preparePickers} from './pick.js?v=130';
+import {preview} from './furniture.js?v=130';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=130';
+import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=130';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=130';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=130';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=130';
+import {records,sceneDeck,playerBar} from './turntable.js?v=130';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=130';
+import {lineToday,nextLine} from './lines.js?v=130';
+import {room,market} from './room.js?v=130';
+import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=130';
+import {invitation,readLink,owner} from './connect.js?v=130';
+import {kittenArt} from './kittens.js?v=130';
+import {cameraBox,shutter,camera} from './camera.js?v=130';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=130';
+import {adoption,collection,trophy} from './adoption.js?v=130';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=130';
+import {areaOf,tintOf,areaPanel,areaForm,saveArea,dropArea} from './areas.js?v=130';
+import {dreamAreas,stageForm,saveStage,dropStage} from './dreams.js?v=130';
+import {link} from './linked.js?v=130';
+import {dayPlan,mustChoose,focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,calendar,prepare,stageDone,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=130';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=130';
+import {restarted,restartForm} from './restart.js?v=130';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=130';
+import {tone,COLORS} from './look.js?v=130';
+import {icons,goalIcons} from './icons.js?v=130';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=129';
-import * as cloud from './cloud.js?v=129';
+import {SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=130';
+import * as cloud from './cloud.js?v=130';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -193,7 +196,7 @@ function welcome(){
  box.addEventListener('click',bye);document.body.append(box);setTimeout(bye,2600);
 }
 const doorway=()=>'<div class="doorway">'+kittenArt('orange',{},true)+'<p class="eyebrow">CATLENDAR</p><h1>Este refugio se abre con tu enlace</h1><p>Cada persona tiene el suyo. Ábrelo desde el mensaje donde lo recibiste y entrarás directo a tu espacio.</p>'+(standalone?'<form data-form="link"><label>O pega tu enlace aquí<input name="link" autocomplete="off" required></label><button class="primary" type="submit">Abrir mi espacio</button></form>':'')+(hasProgress(local)?btn('Seguir con lo guardado en este dispositivo','stay','class="secondary"'):'')+'</div>';
-const area=id=>AREAS.find(a=>a[0]===id)||['',icons.paw,'Personal'];
+
 const goal=id=>s.goals.find(g=>g.id===id)||{title:'Personal',area:'bienestar'};
 const btn=(label,action,extra='')=>'<button data-action="'+action+'" '+extra+'>'+label+'</button>';
 const lock=()=>readOnly()?' disabled':'';
@@ -228,7 +231,7 @@ function home(){const d=plan(s,day),c=counts(d),name=esc(s.pet?.name||'tu minino
 '<div class="metrics"><article><span>'+icons.spark+' Misiones</span><strong>'+c.done+' / '+c.total+'</strong>'+progress(c.done,c.total)+'</article><article><span>'+icons.paw+' Huellitas</span><strong>'+s.coins+'</strong><small>Para tu minino</small></article><article><span>'+icons.leaf+' Crecimiento</span><strong>Nivel '+level(s)+'</strong>'+progress(s.xp%15,15)+'</article></div>'+
 '<div><section class="panel"><div class="panel-title"><div><p class="eyebrow">MI RUTINA</p><h2>'+esc(fmt(day))+'</h2></div><div class="controls">'+btn(icons.prev,'day-prev','aria-label="Día anterior"')+btn('Hoy','day-today')+btn(icons.next,'day-next','aria-label="Día siguiente"')+'</div></div><p class="muted">Completa, adapta o descansa. Cada misión aporta 2 huellitas la primera vez.</p>'+
 (groups.length?groups.map(period=>'<h3 class="period">'+esc(period)+'</h3>'+list.filter(t=>t.period===period).map(t=>task(t,d,future)).join('')).join(''):'<p class="empty">'+(s.goals.length?'Un espacio libre para ti.':'Cuando crees tu primera meta, sus pasos aparecerán aquí.')+'</p>'+(s.goals.length?'':'<button class="primary" data-page="suenos">Crear mi primera meta</button>'))+(!future?btn('+ Agregar microtarea','add-task','class="secondary"'+lock()):'')+'</section></div>'}
-function task(t,d,future){if(t.id===MOOD_TASK)return '<article class="mission '+(t.done?'done':'')+'"><label><span><strong>'+esc(t.title)+'</strong><small>'+moods(d).map(m=>esc(m.mood)).join(' · ')+'</small></span></label><div class="mission-actions"><button data-page="hoy">Ver en Mi día</button></div></article>';const proofs=d.evidence.filter(e=>e.task===t.id);const g=goal(t.goal),a=area(g.area),disabled=future?' disabled':lock();return '<article class="mission '+(t.done?'done':t.skipped?'skipped':'')+'"><label><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+disabled+'><span><strong>'+(t.group?esc(t.group)+' · ':'')+esc(t.title)+'</strong><small>'+'<span class="emblem '+a[0]+'">'+(goalIcons[g.id]||a[1])+'</span> '+esc(g.title)+' · '+Number(t.minutes)+' min'+(t.soft?' · versión suave':'')+(t.skipped?' · descanso':'')+'</small></span></label><div class="mission-actions">'+btn(icons.photo+(proofs.length?' Otra':t.done?' Falta evidencia':' Evidencia'),'evidence','class="'+(t.done&&!proofs.length?'pending':'')+'" data-id="'+esc(t.id)+'"'+disabled)+(t.path&&t.stage&&!t.done&&!t.soft&&t.minutes>5?btn('Versión de 5 min','soft','data-id="'+esc(t.id)+'"'+disabled):'')+(t.path&&!t.done&&t.stage&&stuck(s,g)?btn('Hacerlo más pequeño','edit-goal','data-id="'+esc(g.id)+'"'+disabled):'')+btn(t.skipped?'Retomar':'Pausar','skip','data-id="'+esc(t.id)+'"'+disabled)+'</div></article>'}
+function task(t,d,future){if(t.id===MOOD_TASK)return '<article class="mission '+(t.done?'done':'')+'"><label><span><strong>'+esc(t.title)+'</strong><small>'+moods(d).map(m=>esc(m.mood)).join(' · ')+'</small></span></label><div class="mission-actions"><button data-page="hoy">Ver en Mi día</button></div></article>';const proofs=d.evidence.filter(e=>e.task===t.id||e.also?.includes(t.id));const g=goal(t.goal),a=areaOf(s,g.area),disabled=future?' disabled':lock();return '<article class="mission '+(t.done?'done':t.skipped?'skipped':'')+'"><label><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+disabled+'><span><strong>'+(t.group?esc(t.group)+' · ':'')+esc(t.title)+'</strong><small>'+'<span class="emblem '+tintOf(s,g)+'">'+(goalIcons[g.id]||a.icon)+'</span> '+esc(g.title)+' · '+Number(t.minutes)+' min'+(t.soft?' · versión suave':'')+(t.skipped?' · descanso':'')+'</small></span></label><div class="mission-actions">'+btn(icons.photo+(proofs.length?' Otra':t.done?' Falta evidencia':' Evidencia'),'evidence','class="'+(t.done&&!proofs.length?'pending':'')+'" data-id="'+esc(t.id)+'"'+disabled)+(t.path&&t.stage&&!t.done&&!t.soft&&t.minutes>5?btn('Versión de 5 min','soft','data-id="'+esc(t.id)+'"'+disabled):'')+(t.path&&!t.done&&t.stage&&stuck(s,g)?btn('Hacerlo más pequeño','edit-stage','data-id="'+esc(g.id)+'" data-value="'+esc(t.stage)+'"'+disabled):'')+btn(t.skipped?'Retomar':'Pausar','skip','data-id="'+esc(t.id)+'"'+disabled)+'</div></article>'}
 // Las fotos se cargan solo cuando se ven, y se recuerdan mientras la app está abierta.
 const seen=new Map(),PHOTO=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 async function getPhoto(id){
@@ -241,8 +244,7 @@ async function getPhoto(id){
 const watcher=new IntersectionObserver(all=>{for(const x of all)if(x.isIntersecting){watcher.unobserve(x.target);getPhoto(x.target.dataset.photo).then(d=>{if(d)x.target.src=d}).catch(()=>{})}},{rootMargin:'150px'});
 const showPhotos=()=>{watcher.disconnect();document.querySelectorAll('[data-photo]:not([src])').forEach(x=>watcher.observe(x))};
 function evidenceList(es){return es.length?'<div class="evidence-list">'+es.map(e=>'<article><button class="evidence-icon" aria-label="Ver evidencia" data-action="view-evidence" data-id="'+esc(e.id)+'">'+(e.photo?'<img alt="" data-photo="'+esc(e.id)+'"'+(seen.has(e.id)?' src="'+esc(seen.get(e.id))+'"':'')+'>':icons.note)+'</button><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.note||'Recuerdo guardado')+'</p>'+(e.photo&&cfg?'<small class="cloud-mark">'+(e.uploaded?icons.check+' Foto en la nube':lost.has(e.id)?'La foto se quedó en otro dispositivo o enlace':'Subiendo la foto…')+'</small>':'')+'</div></article>').join('')+'</div>':'<p class="empty">Tus pequeños logros tendrán un lugar aquí.</p>'}
-const dreamState=g=>{const all=g.stages||[],n=all.filter(e=>e.done).length;return (g.active===false?'En pausa':focus(s).includes(g)?'En foco':all.length&&n===all.length?'Camino completo':'En espera')+(all.length?' · '+n+' de '+all.length+' etapas':'')};
-function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+(s.goals.length?calendar(s,month):'')+pathPanel(s,lock())+'<div class="actions new-dream">'+btn(icons.spark+' Crear una meta','new-goal',lock())+'</div>'+(s.goals.length?'':'<section class="panel empty-dream"><h2>Tu primer sueño empieza aquí</h2><p>Escribe algo que quieras lograr y uno o dos pasos pequeños para empezar. Aparecerán en Mi día los días que elijas.</p></section>')+AREAS.filter(a=>s.goals.some(g=>g.area===a[0])).map(a=>'<section class="panel area-panel dream '+a[0]+'"><h2>'+a[1]+' '+a[2]+'</h2><div class="goal-grid">'+s.goals.filter(g=>g.area===a[0]).map(g=>{const p=goalStats(s,g.id);return '<details class="goal" data-keep="goal-'+esc(g.id)+'"><summary><h3>'+(goalIcons[g.id]||a[1])+' '+esc(g.title)+'</h3><small>'+dreamState(g)+'</small></summary><div class="panel-title"><p>'+esc(g.description)+'</p><button aria-label="Editar sueño" data-action="edit-goal" data-id="'+esc(g.id)+'"'+lock()+'>'+icons.brush+'</button></div>'+progress(p.done,p.total)+'<small>'+p.done+(p.done===1?' acción · ':' acciones · ')+p.evidence+(p.evidence===1?' recuerdo':' recuerdos')+'</small>'+road(s,g,lock())+btn('+ Agregar un paso','new-step','class="step" data-id="'+esc(g.id)+'"'+lock())+'</details>'}).join('')+'</div></section>').join('')}
+function dreams(){return heading('MI VIDA SOÑADA','Un universo de posibilidades','Avanza en lo que importa. Los números son acciones realizadas, no una medida de tu valor.')+(s.goals.length?calendar(s,month):'')+pathPanel(s,lock())+'<div class="actions new-dream">'+btn(icons.spark+' Crear un sueño','new-goal',lock())+btn('Áreas y colores','areas')+'</div>'+(s.goals.length?'':'<section class="panel empty-dream"><h2>Tu primer sueño empieza aquí</h2><p>Escribe algo que quieras lograr. Después lo dividimos en etapas y pasos pequeños.</p></section>')+dreamAreas(s,lock())}
 // Recuerdos muestra un solo día: el que se elige en el resumen semanal.
 function history(){
  const rows=weekly(s,recall),done=rows.reduce((n,r)=>n+r.done,0),total=rows.reduce((n,r)=>n+r.total,0),today=key();
@@ -298,6 +300,9 @@ function openDialog(html){lens?.stop();lens=null;$('#dialog > button').textConte
  const h=$('#dialog-body h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}showPhotos()}
 const field=(label,name,value='',type='text')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" required></label>';
 function form(title,kind,body){openDialog('<h2>'+title+'</h2><form data-form="'+kind+'">'+body+'<button class="primary" type="submit">Guardar</button></form>')}
+// Deja abierta la tarjeta del sueño que se acaba de tocar.
+function openGoal(id){const d=document.querySelector('[data-keep="goal-'+CSS.escape(id)+'"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}}
+const stageSaved=g=>'<h2>Etapa guardada</h2><p>«'+esc(g.title)+'» ya tiene '+g.stages.length+(g.stages.length===1?' etapa':' etapas')+'. '+(focus(s).includes(g)?'Está en foco, así que sus pasos aparecerán en tu día.':'Ponlo en foco cuando quieras que sus pasos aparezcan en tu día.')+'</p><div class="turn-actions">'+(g.stages.length<12?btn('Añadir otra etapa','edit-stage','class="primary" data-id="'+esc(g.id)+'"'):'')+btn('Terminar','close','class="secondary"')+'</div>';
 function goalOptions(){return s.goals.filter(g=>g.active!==false).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>').join('')+'<option value="personal">Personal</option>'}
 function findEvidence(id){return Object.values(s.days).flatMap(d=>d.evidence).find(e=>e.id===id)}
 function finishCare(game,score=null){
@@ -331,7 +336,7 @@ function stroke(b){
  }
  b.classList.remove('petted');void b.offsetWidth;b.classList.add('petted');
 }
-async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','go-day','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','arcade','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
+async function action(a,id,value){if(['close','day-prev','day-next','day-today','week-prev','week-next','week-today','month-prev','month-next','open-day','go-day','areas','install','no-banner','recall','hear-purr','notices-test','notices-off','sound-test','sound-go','sound-copy','view-evidence','proofs','market','arcade','item','medals','records','disc','disc-stop','retry','reload','stay','theme','phrase','stroke'].includes(a)){}else if(readOnly())return;
  if(a==='reload')return location.reload();
  if(a==='phrase'){nextLine(s,key(),true);if(!readOnly())quiet();$('.daily-line p').textContent=lineToday(s,key(),owner(s));return}
  if(a==='install'){if(await install())toast('Catlendar ya está en tu celular');return render()}
@@ -378,10 +383,16 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
   return openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet?.color||'orange',s.equipped,false,{face:'Genial'})+'</div><p class="eyebrow">ETAPA LOGRADA</p><h2>'+esc(e.title)+'</h2><p>'+(next?'Lo que sigue: '+esc(next.title)+'.':'¡Completaste todo el camino de este sueño!')+(earned?' Ganaste 10 huellitas.':'')+'</p><div class="turn-actions">'+btn('Seguir','close','class="primary"')+'</div></div>');
  }
  if(a==='add-task')return form('Una microtarea para hoy',a,field('¿Qué quieres hacer?','title')+'<label>Meta<select name="goal">'+goalOptions()+'</select></label><label>Minutos<input type="number" name="minutes" min="1" max="120" value="10" required></label><label>Momento<select name="period"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></label>');
- if(a==='edit-goal'){const g=goal(id);return form('Personaliza tu sueño','edit-goal','<input type="hidden" name="id" value="'+esc(id)+'">'+field('Título','title',g.title)+'<label>Descripción<textarea name="description" maxlength="500">'+esc(g.description)+'</textarea></label><label class="inline"><input type="checkbox" name="active" '+(g.active!==false?'checked':'')+'> Incluir en próximas rutinas</label>'+stageFields(g))}
+ if(a==='edit-goal')return form('Editar sueño','goal',goalFields(s,goal(id)));
+ if(a==='edit-stage')return form(value?'Editar etapa':'Nueva etapa','stage',stageForm(goal(id),value));
+ if(a==='ask-drop-stage'){const e=goal(id).stages?.find(e=>e.id===value);return e&&openDialog('<h2>¿Quitar esta etapa?</h2><p>«'+esc(e.title)+'» y sus pasos saldrán del camino. Lo que ya hiciste se queda en Recuerdos.</p><div class="turn-actions">'+btn('Sí, quitarla','drop-stage','class="primary" data-id="'+esc(id)+'" data-value="'+esc(value)+'"')+'</div>')}
+ if(a==='drop-stage'){dropStage(s,id,value);$('#dialog').close();return changed()}
+ if(a==='areas')return openDialog(areaPanel(s,lock()));
+ if(a==='edit-area')return form(id?'Editar área':'Un área nueva','area',areaForm(s,id));
+ if(a==='drop-area'){if(dropArea(s,id))changed();return openDialog(areaPanel(s,lock()))}
  if(['new-plan','new-micro','edit-plan'].includes(a))return form(a==='edit-plan'?'Editar actividad':a==='new-plan'?'Crear rutina':'Crear microtarea','plan',planFields(s,id,a==='new-plan'));
- if(a==='new-step')return form('Un paso que se repite','plan',planFields(s,'',false,id));
- if(a==='new-goal')return form('Un sueño nuevo','goal',goalFields(AREAS));
+ if(a==='new-step')return form('Una rutina para este sueño','plan',planFields(s,'',false,id));
+ if(a==='new-goal')return form('Un sueño nuevo','goal',goalFields(s));
  if(a==='toggle-plan'||a==='remove-plan'){
   if(a==='remove-plan'&&!confirm('¿Eliminar esta actividad? Conservarás el historial.'))return;
   managePlan(s,id,a==='remove-plan');return changed()
@@ -510,7 +521,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
   window.scrollTo(0,0);
  }
  if(kind==='friend')remember('friend',v('name'));
- if(kind==='goal')saveGoal(s,fd);
+ if(kind==='goal'){const fresh=!v('id'),id=saveGoal(s,fd);if(fresh){changed();openGoal(id);return form('Tu sueño ya está. Ahora, su primera etapa','stage',stageForm(goal(id)))}}
+ if(kind==='stage'){const more=!v('id'),gid=v('goal');saveStage(s,fd);if(more){changed();openGoal(gid);return openDialog(stageSaved(goal(gid)))}}
+ if(kind==='area'){saveArea(s,fd);changed();return openDialog(areaPanel(s,lock()))}
  if(kind==='plan')savePlan(s,fd);
  if(kind==='habit'){
   if(!v('title')||!v('instead'))throw Error('Completa ambos campos.');
@@ -518,7 +531,6 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
  }
  if(kind==='adopt'){if(!v('name')||v('name').length>40)throw Error('Elige un nombre de hasta 40 caracteres');if(!s.pet)remember('adopt',v('name'));s.pet={name:v('name'),color:clean(v('color'))};page='minino';window.scrollTo(0,0)}
  if(kind==='add-task'){if(!v('title')||v('title').length>120)throw Error('Escribe una microtarea de hasta 120 caracteres');const t={id:uid(),title:v('title'),goal:v('goal'),minutes:Number(v('minutes')),period:v('period'),daily:true};ensure(s,day).tasks.push({...t,done:false,rewarded:false,skipped:false})}
- if(kind==='edit-goal'){const g=goal(v('id'));if(!v('title')||v('title').length>120)throw Error('Título inválido');g.title=v('title');g.description=v('description');saveStages(s,g,fd);g.active=fd.has('active');refreshToday(s)}
  if(kind==='restart'){
   if(!fd.has('sure'))throw Error('Marca la casilla para continuar.');
   // Sin copia no se borra nada.
@@ -528,7 +540,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form
  if(kind==='link'){const x=v('link'),h=x.includes('#')?x.slice(x.indexOf('#')):'';if(!readLink(h))throw Error('Ese enlace no es de Catlendar. Cópialo completo.');location.hash=h;return}
  if(kind==='focus')saveFocus(s,fd);
  if(kind==='closing'){saveClosing(s,fd);const d=ensure(s,key());log(d,'close',{type:'close',what:''}).what=v('note').slice(0,200);complete(s,key(),CLOSE,true)}
- if(kind==='evidence'){const id=uid(),photo=lens?.photo;if(!photo)throw Error('Toma una foto para guardar tu evidencia.');await cloud.storePhoto(id,photo);seen.set(id,photo);ensure(s,v('date')).evidence.push({id,task:v('task'),title:v('title')||'Un momento bonito',note:v('note'),at:new Date().toISOString(),photo:true,uploaded:false})}
+ if(kind==='evidence'){const id=uid(),photo=lens?.photo,date=v('date'),task=v('task');if(!photo)throw Error('Toma una foto para guardar tu evidencia.');await cloud.storePhoto(id,photo);seen.set(id,photo);const also=link(s,date,task);ensure(s,date).evidence.push({id,task,...(also.length?{also:also.map(t=>t.id)}:{}),title:v('title')||'Un momento bonito',note:v('note'),at:new Date().toISOString(),photo:true,uploaded:false});if(also.length){$('#dialog').close();changed();return toast('Guardado. También quedó lista en tu rutina: '+also.map(t=>t.title).join(', '))}}
  $('#dialog').close();changed();toast('Guardado con cariño')
  }catch(err){if(f.querySelector(':scope>.form-error'))f.querySelector(':scope>.form-error').textContent=err.message;else toast(err.message)}finally{submit.disabled=false}});
 window.addEventListener('hashchange',()=>{if(readLink(location.hash))location.reload()});
