@@ -42,7 +42,7 @@ test('Hábitos sin premios duplicados ni penalización',()=>{
  assert(!habits(s,'').includes('<b></h2>'));
  assert(!/365|año|Vincular/i.test(collection(s,key(),'')+adoption()+settings(s,'')));
 });
-import {care,careTask,SHOP,slots,equipped} from '../src/treasures.js';
+import {care,careTask,SHOP,slots,equipped,placedIn} from '../src/treasures.js';
 import {market,room} from '../src/room.js';
 test('Ningún nombre ni dibujo del catálogo se revela antes de reunir su precio',()=>{
  const s=fresh();s.pet={name:'Lulú',color:'spots'};
@@ -57,7 +57,7 @@ test('Ningún nombre ni dibujo del catálogo se revela antes de reunir su precio
   assert(market(s,item.slot,'').includes('<b>'+item.name+'</b>'));
   assert(buy(s,item.id));
   assert.equal(s.coins,0);
-  assert.equal(equipped(s,item.slot),item);
+  assert.equal(equipped(s,placedIn(s,item)),item);
   assert(market(s,'owned','').includes('<b>'+item.name+'</b>'));
   const html=room(s,'',String);
   assert(!html.includes('undefined'));

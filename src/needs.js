@@ -1,6 +1,6 @@
 // Los cuidados del minino siguen un ritmo humano: su señal recuerda el cuidado propio. Nunca castigan.
-import {bedtime} from './play.js?v=125';
-import {cleanFields} from './tidy.js?v=125';
+import {bedtime} from './play.js?v=126';
+import {cleanFields} from './tidy.js?v=126';
 // Minutos entre recordatorios; 0 los apaga.
 export const EVERY={drink:45,brush:90,play:60};
 // Horas del día de cada cuidado con horario.

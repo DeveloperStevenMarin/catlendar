@@ -1,5 +1,5 @@
 // Original daily notes. The stride interleaves topics and visits each entry once.
-import {more} from './lines2.js?v=125';
+import {more} from './lines2.js?v=126';
 export const messages=[...`Empieza por lo que cabe en tus manos.
 Un comienzo pequeño sigue siendo tuyo.
 Hazle espacio a esa idea que insiste.

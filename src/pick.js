@@ -1,6 +1,6 @@
 // Selectores propios de Catlendar: el campo original sigue debajo y conserva formularios y avisos de cambio.
-import {icons} from './icons.js?v=125';
-import {clock} from './needs.js?v=125';
+import {icons} from './icons.js?v=126';
+import {clock} from './needs.js?v=126';
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const two=n=>String(n).padStart(2,'0');
 export const timeParts=v=>{const [h,m]=v.split(':').map(Number);return {h,m}};

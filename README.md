@@ -53,7 +53,7 @@ Cada cuidado sugiere una microtarea personal que requiere confirmación. Al comp
 
 Hay casi mil frases originales (`src/lines.js` y `src/lines2.js`, siempre se añaden al final). Cada espacio recuerda las últimas 600 leídas y no las repite. Cada cuidado propone una tarea diaria. Solo al confirmarla se reciben las dos huellitas, una vez por fecha y tarea. Los minijuegos se pueden omitir. El recordatorio de descanso se muestra con la app abierta y la hora se modifica en Ajustes.
 
-El jardín cuesta 600 huellitas, el altillo cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.
+El jardín cuesta 600 huellitas, el ático cuesta 1200 y la segunda adopción cuesta 3500. Son canjes consecutivos. Los dos mininos comparten los cuidados diarios. Los objetos de decoración se colocan en la sala.
 
 ## Señales, sonidos y música
 

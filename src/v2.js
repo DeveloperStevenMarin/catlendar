@@ -1,43 +1,43 @@
-import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=125';
-import {games,playground,startGame,BASE_GAMES} from './games.js?v=125';
-import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=125';
-import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=125';
-import {phase} from './sky.js?v=125';
-import {scene} from './places.js?v=125';
-import {showcase,startShowcase} from './showcase.js?v=125';
-import {award,medalBook} from './achievements.js?v=125';
-import {memory,totals} from './memories.js?v=125';
-import {merge,pack,unpack} from './merge.js?v=125';
-import {log} from './diary.js?v=125';
-import {wear,curtain} from './face.js?v=125';
-import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=125';
-import {picking,preparePickers} from './pick.js?v=125';
-import {preview} from './furniture.js?v=125';
-import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=125';
-import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=125';
-import {needs,energy,say,when,times,HOURS} from './needs.js?v=125';
-import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=125';
-import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=125';
-import {records,sceneDeck,playerBar} from './turntable.js?v=125';
-import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=125';
-import {lineToday,nextLine} from './lines.js?v=125';
-import {room,market} from './room.js?v=125';
-import {care,careTask,available,placeOf} from './treasures.js?v=125';
-import {invitation,readLink,owner} from './connect.js?v=125';
-import {kittenArt} from './kittens.js?v=125';
-import {cameraBox,camera} from './camera.js?v=125';
-import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=125';
-import {adoption,collection,trophy} from './adoption.js?v=125';
-import {activeDays,YEAR_REWARDS} from './collection.js?v=125';
-import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=125';
-import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=125';
-import {restarted,restartForm} from './restart.js?v=125';
-import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=125';
-import {tone,COLORS} from './look.js?v=125';
-import {icons,goalIcons} from './icons.js?v=125';
+import {saveCare,savePlay,repeat,bedtimeMessage,yourTurn} from './play.js?v=126';
+import {games,playground,startGame,BASE_GAMES} from './games.js?v=126';
+import {arcadeMenu,buyGame,recordPrize,chosen,hasGame,ticket} from './arcade.js?v=126';
+import {CLEAN,cleanTask,cleanTurn,replan} from './tidy.js?v=126';
+import {phase} from './sky.js?v=126';
+import {scene} from './places.js?v=126';
+import {showcase,startShowcase} from './showcase.js?v=126';
+import {award,medalBook} from './achievements.js?v=126';
+import {memory,totals} from './memories.js?v=126';
+import {merge,pack,unpack} from './merge.js?v=126';
+import {log} from './diary.js?v=126';
+import {wear,curtain} from './face.js?v=126';
+import {noticesPanel,wakeNotices,plan as planNotices,flushPlan,readLog,turnOn,turnOff,ringMe,KINDS} from './notices.js?v=126';
+import {picking,preparePickers} from './pick.js?v=126';
+import {preview} from './furniture.js?v=126';
+import {VERSION,soundPanel,soundIntro,runSoundTest,stopSoundTest} from './soundtest.js?v=126';
+import {cheer,meow,choosePurr,tryPurr,PURRS,wake,restAudio,prepareSounds,audio} from './sounds.js?v=126';
+import {needs,energy,say,when,times,HOURS} from './needs.js?v=126';
+import {MOOD_TASK,moodPanel,moods,saveMood,momentHistory} from './moods.js?v=126';
+import {SONGS,playSong,stopSong,setVolume,buySong,hasSong,player} from './music.js?v=126';
+import {records,sceneDeck,playerBar} from './turntable.js?v=126';
+import {rewards,upgrade,confirmUpgrade} from './expansion.js?v=126';
+import {lineToday,nextLine} from './lines.js?v=126';
+import {room,market} from './room.js?v=126';
+import {care,careTask,available,placeOf,placedIn,putAway,putOut,hasDeck} from './treasures.js?v=126';
+import {invitation,readLink,owner} from './connect.js?v=126';
+import {kittenArt} from './kittens.js?v=126';
+import {cameraBox,camera} from './camera.js?v=126';
+import {goalFields,saveGoal,settings,habits,habitFields,checkHabit,planFields,savePlan,managePlan,updateToday} from './practice.js?v=126';
+import {adoption,collection,trophy} from './adoption.js?v=126';
+import {activeDays,YEAR_REWARDS} from './collection.js?v=126';
+import {focus,focusFields,saveFocus,closingFields,saveClosing,pathPanel,road,calendar,prepare,stageDone,stageFields,saveStages,refreshToday,stuck,isAngie,CLOSE} from './path.js?v=126';
+import {turn,surprise,clean,isMine,PARTS,parse,builder,START} from './design.js?v=126';
+import {restarted,restartForm} from './restart.js?v=126';
+import {apple,standalone,prepareInstall,install,installPanel,keepLink,handed,wantsBanner} from './install.js?v=126';
+import {tone,COLORS} from './look.js?v=126';
+import {icons,goalIcons} from './icons.js?v=126';
 let skippedAdoption=false;
-import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=125';
-import * as cloud from './cloud.js?v=125';
+import {AREAS,SHOP,key,shift,fromKey,fresh,plan,ensure,complete,buy,counts,weekly,goalStats,level,valid,migrate,uid} from './model.js?v=126';
+import * as cloud from './cloud.js?v=126';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=k=>new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short'}).format(fromKey(k));
 const LOCAL='catlendar:v2';
@@ -290,7 +290,7 @@ function showMusic(){
   if(focus)$('.records [data-id="'+focus+'"]')?.focus({preventScroll:true});
  }
  if($('.player'))$('.player').outerHTML=playerBar(s);
- if($('.turntable'))$('.turntable').outerHTML=sceneDeck(s);
+ if($('.turntable'))$('.turntable').outerHTML=sceneDeck(s,s.place||'home');
 }
 function openDialog(html){lens?.stop();lens=null;$('#dialog > button').textContent='Cerrar';$('#dialog-body').innerHTML=html;if(!$('#dialog').open)$('#dialog').showModal();$('#dialog').scrollTop=0;
  // El foco va al título del cuadro: así el teclado del celular no se abre solo.
@@ -314,8 +314,8 @@ function finishCare(game,score=null){
 }
 // Los juegos libres no piden una tarea: solo se guarda la partida.
 function finishPlay(id,score,before){
- const prize=recordPrize(before,score);savePlay(s,id,score);s.coins+=prize;const x=games[id],e=log(ensure(s,key()),'juego-'+id,{type:'play',what:x.title});e.times=(e.times||0)+1;if(prize)e.best=score;
- openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet.color,s.equipped,false,{face:'Genial'})+'</div>'+(prize?'<p class="eyebrow">¡NUEVO RÉCORD!</p><h2>'+score+' '+x.best+'</h2><p class="prize">'+icons.paw+' +'+prize+' huellitas</p><p>'+(before?'Superaste tu marca de '+before+'.':'Esta es tu primera marca.')+' '+esc(s.pet.name)+' ya quiere romperla otra vez.</p>':'<h2>'+score+' '+x.best+'</h2><p>'+(!before?'Fue un calentamiento. La próxima ya pones tu primera marca.':score===before?'¡Empataste tu récord! Una más y es tuyo.':'Tu récord es '+before+'. Te faltaron '+(before-score+1)+' para romperlo.')+'</p>')+'<div class="turn-actions">'+btn('Jugar otra vez','game-play','class="primary" data-id="'+id+'"')+btn(icons.gift+' Otros juegos','arcade','class="secondary"')+'</div></div>');changed();
+ const won=score>before,prize=recordPrize(before,score,s.games?.[id]?.paid===key());savePlay(s,id,score);if(prize){s.coins+=prize;s.games[id].paid=key()}const x=games[id],e=log(ensure(s,key()),'juego-'+id,{type:'play',what:x.title});e.times=(e.times||0)+1;if(won)e.best=score;
+ openDialog('<div class="your-turn"><div class="tiny">'+kittenArt(s.pet.color,s.equipped,false,{face:'Genial'})+'</div>'+(won?'<p class="eyebrow">¡NUEVO RÉCORD!</p><h2>'+score+' '+x.best+'</h2>'+(prize?'<p class="prize">'+icons.paw+' +'+prize+' huellitas</p>':'')+'<p>'+(before?'Superaste tu marca de '+before+'.':'Esta es tu primera marca.')+' '+esc(s.pet.name)+(prize?' ya quiere romperla otra vez.':' lo celebra contigo. Mañana un nuevo récord vuelve a dar huellitas.')+'</p>':'<h2>'+score+' '+x.best+'</h2><p>'+(!before?'Fue un calentamiento. La próxima ya pones tu primera marca.':score===before?'¡Empataste tu récord! Una más y es tuyo.':'Tu récord es '+before+'. Te faltaron '+(before-score+1)+' para romperlo.')+'</p>')+'<div class="turn-actions">'+btn('Jugar otra vez','game-play','class="primary" data-id="'+id+'"')+btn(icons.gift+' Otros juegos','arcade','class="secondary"')+'</div></div>');changed();
 }
 function openGame(id){stopGame?.();openDialog(playground(s,id));stopGame=startGame($('.game'),s,finishCare)}
 // Primero se barre la casita; queda reluciente cuando el cuarto de verdad también está limpio.
@@ -399,6 +399,7 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  if(a==='notices-off'){await turnOff();render();return toast('Este celular ya no recibirá avisos')}
  if(a==='notices-test'){setTimeout(()=>readLog().then(()=>{if(page==='ajustes'&&!busy())render()}),9000);return toast(await ringMe()?'Enviado. Debe llegar en unos segundos.':'No se pudo enviar. Apaga los avisos y actívalos otra vez.')}
  if(a==='hear-purr')return tryPurr($('#purr').value);
+ if(['records','disc','disc-buy'].includes(a)&&s.pet&&!hasDeck(s))return openDialog(market(s,'deck',lock()));
  if(a==='records')return openDialog(records(s,lock()));
  if(a==='disc'){if(hasSong(s,id))await playSong(id,showMusic);return}
  if(a==='disc-stop'){stopSong();return showMusic()}
@@ -452,12 +453,12 @@ async function action(a,id,value){if(['close','day-prev','day-next','day-today',
  }
  if(a==='medals'&&s.pet)return openDialog(medalBook(s,key()));
  // Después de comprar, a buscarlo en su lugar de la casita.
- if(a==='visit'){const i=SHOP.find(x=>x.id===id);$('#dialog').close();if(!i)return;s.place=placeOf(i.slot);changed();$('.scene')?.scrollIntoView({block:'center'});$('.spot[data-id="'+id+'"]')?.classList.add('calling');return}
+ if(a==='visit'){const i=SHOP.find(x=>x.id===id);$('#dialog').close();if(!i)return;s.place=placeOf(i.slot);changed();$('.scene')?.scrollIntoView({block:'center'});$('.scene [data-id="'+id+'"]')?.classList.add('calling');return}
  if(a==='item'){const i=SHOP.find(x=>x.id===id);if(i&&s.pet&&available(s,i))openItem(i);return}
  if(a==='market'&&s.pet)return openDialog(market(s,id,lock()));
  if(a==='view-evidence'){const e=findEvidence(id);if(!e)return;openDialog('<h2>'+esc(e.title)+'</h2>'+(e.at?'<p class="muted">'+esc(new Intl.DateTimeFormat('es-CO',{dateStyle:'full',timeStyle:'short'}).format(new Date(e.at)))+'</p>':'')+'<p class="pre">'+esc(e.note)+'</p>'+(e.photo?'<p id="photo-view">Cargando foto…</p>':''));if(e.photo){const data=await getPhoto(id).catch(()=>null),v=$('#photo-view');if(v){if(data)v.innerHTML='<img class="photo" alt="Evidencia" src="'+esc(data)+'">';else v.textContent='No pude mostrar la foto ahora. Revisa tu conexión y vuelve a intentar.'}}return}
  if(a==='buy'){if(s.pet&&buy(s,id)){remember('buy',SHOP.find(x=>x.id===id).name);changed();openItem(SHOP.find(x=>x.id===id),true)}return}
- if(a==='equip'){const i=SHOP.find(x=>x.id===id);if(i&&s.owned.includes(id)){if(s.equipped[i.slot]===id)delete s.equipped[i.slot];else s.equipped[i.slot]=id;$('#dialog').close();changed()}return}
+ if(a==='equip'){const i=SHOP.find(x=>x.id===id);if(i&&s.owned.includes(id)){if(placedIn(s,i))putAway(s,i);else putOut(s,i);$('#dialog').close();changed()}return}
  if(a==='retry'){if(!ready)return boot();return upToDate()}
 }
 // Al ampliar la casita se levanta el telón del espacio nuevo.

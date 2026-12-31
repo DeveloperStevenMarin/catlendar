@@ -1,11 +1,11 @@
-import {kittenArt} from './kittens.js?v=125';
-import {icons} from './icons.js?v=125';
-import {START,builder,isMine} from './design.js?v=125';
-import {CATS} from './collection.js?v=125';
+import {kittenArt} from './kittens.js?v=126';
+import {icons} from './icons.js?v=126';
+import {START,builder,isMine} from './design.js?v=126';
+import {CATS} from './collection.js?v=126';
 
 export const rewards=[
  {id:'garden',name:'Jardín de margaritas',cost:600,text:'Un patio para jugar al aire libre, con su propia colección de árboles, flores, fuentes y luces.'},
- {id:'loft',name:'Altillo de lectura',cost:1200,text:'Un segundo piso de lectura con vistas, rincones, tapetes y luces que solo existen allí.'},
+ {id:'loft',name:'Ático de lectura',cost:1200,text:'Un segundo piso de lectura con vistas, rincones, tapetes y luces que solo existen allí.'},
  {id:'friend',name:'Adoptar otro minino',cost:3500,text:'Invita a un segundo gatito a vivir contigo y ponle nombre.'}
 ];
 export const coats=['orange','gray','cream','midnight','spots'];
@@ -43,5 +43,5 @@ export function confirmUpgrade(r){
 }
 export function rooms(s,lock){
  if(!s.expansion)return '';
- return `<div class="locations">${[['home','Sala'],['garden','Jardín'],['loft','Altillo']].slice(0,1+s.expansion).map(([k,title])=>`<button data-action="visit" data-id="${k}" aria-pressed="${(s.place||'home')===k}" ${lock}>${title}</button>`).join('')}</div>`;
+ return `<div class="locations">${[['home','Sala'],['garden','Jardín'],['loft','Ático']].slice(0,1+s.expansion).map(([k,title])=>`<button data-action="visit" data-id="${k}" aria-pressed="${(s.place||'home')===k}" ${lock}>${title}</button>`).join('')}</div>`;
 }

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {phase,shade} from '../src/sky.js';
 import {landscape} from '../src/views.js';
 import {scene} from '../src/places.js';
-import {SHOP,PLACES,buy,placeOf} from '../src/treasures.js';
+import {SHOP,PLACES,buy,placeOf,equipped,placedIn,putAway,hasDeck,deckOf} from '../src/treasures.js';
 import {fresh,key,shift,plan,ensure,complete,fromKey} from '../src/model.js';
 import {CLEAN,PRIZE,cleanDue,cleanTask,grime,mess,replan,tidyCard} from '../src/tidy.js';
 import {GAMES,arcadeMenu,buyGame,byRecord,chosen,plays,extras,recordPrize} from '../src/arcade.js';
 import {games,playground,BASE_GAMES} from '../src/games.js';
 import {schedule} from '../src/notices.js';
 import {showcase} from '../src/showcase.js';
+import {interior,object} from '../src/furniture.js';
 import {merge} from '../src/merge.js';
 const pet={name:'Lulú',color:'gray'},start=()=>Object.assign(fresh('Nia'),{pet,created:key()});
 test('La luz sigue la hora de Colombia en cualquier lugar del mundo',()=>{
@@ -50,9 +51,19 @@ test('Los juegos se canjean, se eligen por cuidado y se devuelven si se compraro
 });
 test('Los juegos libres premian solo al superar la propia marca',()=>{
  assert.deepEqual(GAMES.filter(x=>byRecord(x.id)).map(x=>x.id),['pairs','fishing','clouds']);
- assert.deepEqual([[0,0],[0,9],[9,8],[9,9],[9,10],[9,300]].map(x=>recordPrize(...x)),[0,5,0,0,6,30]);
+ assert.deepEqual([[0,0],[0,9],[9,8],[9,9],[9,10],[9,300],[9,300,true]].map(x=>recordPrize(...x)),[0,3,0,0,3,3,0]);
 });
 test('La sorpresa de un objeto solo se ve cuando ya está en la casita',()=>{
  const s=start();s.coins=9999;s.expansion=2;
  for(const i of SHOP){assert(!showcase(s,i).includes('<button type="button" class="show'),i.id);buy(s,i.id);assert(!showcase(s,i,{fresh:true}).includes('<button type="button" class="show'),i.id);assert(showcase(s,i).includes('<button type="button" class="show'),i.id);s.coins=9999}
+});
+test('La sala empieza vacía y cada repisa guarda cuatro adornos sin repetir',()=>{
+ const s=start();s.coins=1e5;const empty=interior(s);for(const i of SHOP.filter(i=>!['wall','floor','rug','window'].includes(i.slot)))assert(!empty.includes(object(i.kind,i.color)),i.id);
+ const left=SHOP.filter(i=>i.slot==='left');left.slice(0,4).forEach(i=>assert(buy(s,i.id)));assert(left.slice(0,4).every(i=>placedIn(s,i)));assert.equal(new Set(['left','left2','left3','left4'].map(k=>equipped(s,k).id)).size,4);
+ assert(buy(s,left[4].id)&&placedIn(s,left[4])==='left'&&!placedIn(s,left[0]));putAway(s,left[4]);assert(!equipped(s,'left'));
+ s.equipped.left='tea';s.equipped.left2='tea';s.owned.push('tea');assert(equipped(s,'left')&&!equipped(s,'left2'));
+});
+test('El tocadiscos se estrena con pocas huellitas y cambia de estilo',()=>{
+ const s=start();assert(!hasDeck(s)&&!deckOf(s));s.coins=5;assert(buy(s,'clasico')&&hasDeck(s)&&deckOf(s).id==='clasico');s.coins=600;assert(buy(s,'ovni')&&deckOf(s).id==='ovni');
+ const old=start();old.records=['x'];assert(hasDeck(old)&&deckOf(old).id==='clasico');
 });

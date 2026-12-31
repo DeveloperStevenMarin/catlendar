@@ -1,20 +1,20 @@
-import {bedtimeMessage,justCared} from './play.js?v=125';
-import {needs,look,NEEDS,energy,when,say} from './needs.js?v=125';
-import {sceneDeck,playerBar} from './turntable.js?v=125';
-import {expandPanel,rooms} from './expansion.js?v=125';
-import {scene,YARD_SPOTS} from './places.js?v=125';
-import {tidyCard,grime,mess,sneeze} from './tidy.js?v=125';
-import {phase} from './sky.js?v=125';
-import {careIcons} from './careicons.js?v=125';
-import {medalPanel} from './achievements.js?v=125';
-import {lineToday} from './lines.js?v=125';
-import {icons} from './icons.js?v=125';
-import {kittenArt} from './kittens.js?v=125';
-import {interior,preview} from './furniture.js?v=125';
-import {care,careId,SHOP,available,slots,equipped,open,placeOf,PLACES} from './treasures.js?v=125';
-import {collection,trophy} from './adoption.js?v=125';
-import {owner} from './connect.js?v=125';
-import {plan,key} from './model.js?v=125';
+import {bedtimeMessage,justCared} from './play.js?v=126';
+import {needs,look,NEEDS,energy,when,say} from './needs.js?v=126';
+import {sceneDeck,playerBar} from './turntable.js?v=126';
+import {expandPanel,rooms} from './expansion.js?v=126';
+import {scene,YARD_SPOTS} from './places.js?v=126';
+import {tidyCard,grime,mess,sneeze} from './tidy.js?v=126';
+import {phase} from './sky.js?v=126';
+import {careIcons} from './careicons.js?v=126';
+import {medalPanel} from './achievements.js?v=126';
+import {lineToday} from './lines.js?v=126';
+import {icons} from './icons.js?v=126';
+import {kittenArt} from './kittens.js?v=126';
+import {interior,preview,SHELF} from './furniture.js?v=126';
+import {care,careId,SHOP,available,slots,equipped,placedIn,open,placeOf,PLACES} from './treasures.js?v=126';
+import {collection,trophy} from './adoption.js?v=126';
+import {owner} from './connect.js?v=126';
+import {plan,key} from './model.js?v=126';
 
 const stats={eat:'Pancita',drink:'Agua',play:'Juego',pet:'Mimos'};
 const personalities={orange:'Juguetón',gray:'Soñador',cream:'Cariñoso',midnight:'Aventurero',spots:'Curioso',pink:'Dulce'};
@@ -40,7 +40,7 @@ export function room(s,lock,esc,now=new Date()){
  <div role="status" class="speech">${bubble}</div>
  <button class="cat-touch" data-action="stroke" aria-label="Acariciar a ${esc(s.pet.name)}" ${lock}>${kittenArt(s.pet.color,gear,asleep,mood)}</button>
  ${s.friend?`<button class="cat-touch second" data-action="stroke" aria-label="Acariciar a ${esc(s.friend.name)}" ${lock}>${kittenArt(s.friend.color,{},asleep,mood)}</button>`:''}
- ${sceneDeck(s)}
+ ${sceneDeck(s,spot)}
  ${asleep?`<button class="wake" data-action="wake" ${lock}>${icons.spark} Encender luz</button>`:''}
  </div>
  <div class="cat-info">${rooms(s,lock)}${playerBar(s)}
@@ -64,9 +64,9 @@ export function room(s,lock,esc,now=new Date()){
 }
 
 // Los objetos de la sala se pueden tocar; los que aún son de la casa llevan a su sección de la tienda.
-const SPOTS={window:[150,54,100,77],rug:[120,232,136,36],left:[64,62,44,44],right:[323,62,44,44],decor:[18,190,53,53],toy:[315,201,52,52],bowl:[258,224,48,48]};
+const SPOTS={window:[150,54,100,77],rug:[120,232,136,36],...Object.fromEntries(Object.entries(SHELF).map(([k,[x,y]])=>[k,[x-2,y-3,42,44]])),decor:[18,190,53,53],toy:[315,201,52,52],bowl:[258,224,48,48]};
 export const whereAt=s=>['loft','garden'].includes(s.place)&&(s.expansion||0)>=PLACES[s.place].need?s.place:'home';
-const spots=(s,where)=>Object.entries(where==='home'?SPOTS:YARD_SPOTS[where]).map(([k,[x,y,w,h]])=>{const i=equipped(s,k);return `<button class="spot" data-action="${i?'item':'market'}" data-id="${i?i.id:k}" aria-label="${i?'Ver '+i.name:'Elegir '+slots[k].toLowerCase()}" style="left:${x/4}%;top:${(y/2.81).toFixed(1)}%;width:${w/4}%;height:${(h/2.81).toFixed(1)}%"></button>`}).join('');
+const spots=(s,where)=>Object.entries(where==='home'?SPOTS:YARD_SPOTS[where]).map(([k,[x,y,w,h]])=>{const i=equipped(s,k);return `<button class="spot" data-action="${i?'item':'market'}" data-id="${i?i.id:k.replace(/\d$/,'')}" aria-label="${i?'Ver '+i.name:'Elegir '+slots[k.replace(/\d$/,'')].toLowerCase()}" style="left:${x/4}%;top:${(y/2.81).toFixed(1)}%;width:${w/4}%;height:${(h/2.81).toFixed(1)}%"></button>`}).join('');
 
 export function market(s,category,lock){
  const items=SHOP.filter(i=>category==='all'&&open(s,i.slot)||category===i.slot||category==='owned'&&s.owned.includes(i.id));
@@ -76,7 +76,7 @@ export function market(s,category,lock){
  <label>Ver colección<select id="category">${Object.entries({all:'Todos los paquetes',owned:'Mis objetos',...slots}).map(([k,label])=>`<option value="${k}" ${k===category?'selected':''}>${label}</option>`).join('')}</select></label>
  ${slots[category]&&!open(s,category)?`<div class="info">Esta colección es para ${PLACES[placeOf(category)].name}. Podrás canjearla cuando amplíes la casita.</div>`:''}<div class="packets">${items.map(i=>{
   if(!available(s,i))return `<article class="locked"><div class="mystery" aria-hidden="true">${preview(i)}</div>${icons.gift}<b>¿Qué será?</b><span>${icons.lock} ${open(s,i.slot)?i.cost+' huellitas':'Con '+PLACES[placeOf(i.slot)].name}</span></article>`;
-  const owned=s.owned.includes(i.id),on=equipped(s,i.slot)?.id===i.id;
+  const owned=s.owned.includes(i.id),on=!!placedIn(s,i);
   return `<article><button class="look" data-action="item" data-id="${i.id}" aria-label="Ver ${i.name} en grande">${preview(i)}</button><b>${i.name}</b>
   <button data-action="${owned?'equip':'buy'}" data-id="${i.id}" ${lock}>${owned?(on?'Quitar':'Colocar'):'Canjear · '+i.cost+' huellitas'}</button></article>`;
  }).join('')||'<p>Aquí aparecerán tus objetos al canjearlos.</p>'}</div></div>`;

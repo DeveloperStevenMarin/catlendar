@@ -68,3 +68,9 @@ dialog:has(.arcade),dialog:has(.ticket){width:min(96vw,560px)}
 /* Lo recién comprado llama desde su lugar */
 .show.quiet *{animation:none}.spot.calling{border-radius:50%;animation:calling 1.1s ease-in-out 6}@keyframes calling{0%{box-shadow:0 0 0 0 #ffd873,inset 0 0 0 3px #ffd873}100%{box-shadow:0 0 0 20px #ffd87300,inset 0 0 0 3px #ffd873}}
 @media(prefers-reduced-motion:reduce){.time,.new-record,.spot.calling{animation:none!important}}
+/* Fuegos y alas giran sobre sí mismos, no sobre toda la escena */
+.interior .flame,.interior .wings,.scenery .flame{transform-box:fill-box}
+/* Tocadiscos con estilo propio */
+.turntable.vacant{height:13%;display:grid;place-items:center}.turntable.vacant i{display:grid;place-items:center;width:38px;height:19px;border:2px dashed #fffaf0;border-radius:50%;background:#fff3;color:#fffaf0;font:800 17px/1 system-ui;animation:twinkling 2.6s ease-in-out infinite alternate}
+.restyle{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:6px 14px 6px 8px}.restyle .deck{width:44px}.turntable.calling{border-radius:50%;animation:calling 1.1s ease-in-out 6}
+.scene .free{opacity:.8}

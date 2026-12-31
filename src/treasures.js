@@ -1,11 +1,11 @@
 export const slots={
  accessory:'Vestuario',wall:'Pared',window:'Ventana',rug:'Tapete',floor:'Piso',
- toy:'Juguetes',decor:'Rincón',left:'Repisa izquierda',right:'Repisa derecha',bowl:'Plato',
+ toy:'Juguetes',decor:'Rincón',left:'Repisa izquierda',right:'Repisa derecha',bowl:'Plato',deck:'Tocadiscos',
  tree:'Jardín · Árbol',bed:'Jardín · Flores',water:'Jardín · Agua',yard:'Jardín · Juegos',fence:'Jardín · Luces',
- vista:'Altillo · Vista',shelves:'Altillo · Mueble',nook:'Altillo · Rincón',mat:'Altillo · Tapete',string:'Altillo · Luces'
+ vista:'Ático · Vista',shelves:'Ático · Mueble',nook:'Ático · Rincón',mat:'Ático · Tapete',string:'Ático · Luces'
 };
 // Los espacios de la casita que hay que ampliar antes de poder decorarlos.
-export const PLACES={garden:{name:'el jardín',need:1,slots:['tree','bed','water','yard','fence']},loft:{name:'el altillo',need:2,slots:['vista','shelves','nook','mat','string']}};
+export const PLACES={garden:{name:'el jardín',need:1,slots:['tree','bed','water','yard','fence']},loft:{name:'el ático',need:2,slots:['vista','shelves','nook','mat','string']}};
 export const placeOf=slot=>Object.keys(PLACES).find(k=>PLACES[k].slots.includes(slot))||'home';
 export const open=(s,slot)=>(s.expansion||0)>=(PLACES[placeOf(slot)]?.need||0);
 // Color swatches and object types are used for both the preview and the room.
@@ -87,6 +87,14 @@ const catalog={
   ['fishy','Platito de pez',22,'fishbowl','#7dbfe0'],['ramen','Ramen calientito',66,'ramen','#e8766d'],
   ['sushi','Barquito de sushi',170,'sushi','#b57e62'],['cake','Pastel de celebración',310,'cake','#f7a8bb']
  ],
+ deck:[
+  ['clasico','Tocadiscos clásico',5,'dkwood','#c98f68'],['maleta','Maletita viajera',25,'dkcase','#8fc7c0'],
+  ['fresita','Tocadiscos de fresa',40,'dkberry','#f28a94'],['nubecita','Nube cantarina',60,'dkcloud','#f3f4ff'],
+  ['margarita','Flor de vinilo',85,'dkflower','#f9b3c8'],['michideck','Michi DJ',110,'dkcat','#f3b27a'],
+  ['casetera','Grabadora de barrio',140,'dkradio','#a9c4ee'],['pastelito','Pastel musical',175,'dkcake','#f7a8bb'],
+  ['gramofono','Gramófono de la abuela',220,'dkhorn','#e9b95c'],['lunar','Luna de serenata',290,'dkmoon','#ffd873'],
+  ['rocola','Rocola de neón',380,'dkjuke','#e0708a'],['ovni','Ovni bailable',560,'dkufo','#b7a6e6']
+ ],
  tree:[
   ['peach','Duraznero dulce',60,'fruittree','#b5d88f'],['cerezo','Cerezo en flor',120,'blossomtree','#f9b3c8'],
   ['sauce','Sauce de los secretos',210,'willow','#9ccf9a'],['refugio','Casa del árbol',480,'treehouse','#86b98d']
@@ -130,12 +138,24 @@ const catalog={
 };
 export const SHOP=Object.entries(catalog).flatMap(([slot,rows])=>rows.map(([id,name,cost,kind,color])=>({id,name,cost,kind,color,slot}))).sort((a,b)=>a.cost-b.cost);
 export const available=(s,i)=>s.owned.includes(i.id)||open(s,i.slot)&&s.coins>=i.cost;
-export const equipped=(s,slot)=>SHOP.find(i=>i.slot===slot&&i.id===s.equipped[slot]&&s.owned.includes(i.id));
+// Cada repisa tiene varios lugares: comprar otro adorno no quita el anterior.
+const SPACES={left:['left','left2','left3','left4'],right:['right','right2','right3','right4']};
+export const spacesOf=slot=>SPACES[slot]||[slot];
+export const placedIn=(s,i)=>s.owned.includes(i.id)?spacesOf(i.slot).find(k=>s.equipped[k]===i.id):undefined;
+export const equipped=(s,space)=>{const slot=space.replace(/\d$/,''),i=SHOP.find(i=>i.slot===slot&&i.id===s.equipped[space]);return i&&placedIn(s,i)===space?i:undefined};
+export function putAway(s,i){for(const k of spacesOf(i.slot))if(s.equipped[k]===i.id)delete s.equipped[k]}
+export function putOut(s,i){putAway(s,i);const all=spacesOf(i.slot);s.equipped[all.find(k=>!equipped(s,k))||all[0]]=i.id}
+// El tocadiscos se estrena con unas pocas huellitas. Quien ya había canjeado discos conserva el clásico.
+const CLASSIC=SHOP.find(i=>i.id==='clasico');
+export const DECK_COST=CLASSIC.cost;
+const anyDeck=s=>SHOP.some(i=>i.slot==='deck'&&s.owned.includes(i.id));
+export const hasDeck=s=>anyDeck(s)||!!s.records?.length;
+export const deckOf=s=>equipped(s,'deck')||(!anyDeck(s)&&s.records?.length?CLASSIC:undefined);
 
 export function buy(s,id){
  const i=SHOP.find(x=>x.id===id);
  if(!i||s.owned.includes(id)||!available(s,i))return false;
- s.coins-=i.cost;s.owned.push(id);s.equipped[i.slot]=id;
+ s.coins-=i.cost;s.owned.push(id);putOut(s,i);
  return true;
 }
 

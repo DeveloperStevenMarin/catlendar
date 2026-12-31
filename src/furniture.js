@@ -1,8 +1,8 @@
-import {equipped} from './treasures.js?v=125';
-import {object,mixed} from './objects.js?v=125';
-import {landscape,dots} from './views.js?v=125';
-import {mats} from './places.js?v=125';
-import {phase} from './sky.js?v=125';
+import {equipped} from './treasures.js?v=126';
+import {object,mixed} from './objects.js?v=126';
+import {landscape,dots} from './views.js?v=126';
+import {mats} from './places.js?v=126';
+import {phase} from './sky.js?v=126';
 
 export {object,landscape};
 const place=(x,y,w,item)=>`<g transform="translate(${x} ${y}) scale(${w/48})">${object(item.kind,item.color)}</g>`;
@@ -53,11 +53,16 @@ export function preview(i){
  i.slot==='floor'?`<svg x="2" y="6" width="44" height="36" viewBox="150 212 86 69" preserveAspectRatio="xMidYMid slice">${ground(i)}</svg><rect x="2" y="6" width="44" height="36" rx="6" fill="none" stroke="#fffaf0" stroke-width="3"/>`:object(i.kind,i.color);
  return `<svg class="sample" viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`;
 }
+// Lugares de las repisas en la sala.
+export const SHELF={left:[67,65,38],left2:[22,65,38],left3:[40,125,37],left4:[80,125,37],right:[326,65,38],right2:[279,65,38],right3:[284,125,37],right4:[326,125,37]};
+// Un lugar vacío solo deja una marca suave: nada de la tienda aparece antes de canjearse.
+const vacant=(x,y,r,flat=.45)=>`<g class="free" fill="none" stroke="#fffaf0" stroke-linecap="round"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*flat}" stroke-width="2" stroke-dasharray="4 5" fill="#fff" fill-opacity=".22"/><path d="M${x-4} ${y}h8M${x} ${y-4}v8" stroke-width="2.6"/></g>`;
 // La luz que entra por la ventana cambia con la hora de Colombia.
 const RAY={dawn:['#ffc9b8',.34],morning:['#fffbe6',.26],afternoon:['#ffe9b0',.32],dusk:['#ff9f6e',.32],night:['#aebcff',.22]},AIR={dawn:['#e7a7c4',.07],dusk:['#d9685e',.1],night:['#2a2f63',.24]};
 export function interior(s,last,now=new Date(),more=''){
  const p=phase(now),[ray,k]=RAY[p],air=AIR[p];
  const get=(slot,kind,color)=>equipped(s,slot)||swatch(kind,color);
+ const at=(slot,x,y,w,mark)=>{const i=equipped(s,slot);return i?place(x,y,w,i):mark},rugged=equipped(s,'rug');
  const wall=get('wall','plain','#f7ded1'),floor=get('floor','plain','#e8c4a5');
  return `<svg viewBox="0 0 400 281" class="interior" aria-hidden="true">
  <defs><pattern id="paper-${wall.kind}" width="34" height="38" patternUnits="userSpaceOnUse">${wallpapers[wall.kind]||''}</pattern></defs>
@@ -69,18 +74,14 @@ export function interior(s,last,now=new Date(),more=''){
  <path d="M145 133H255M18 105H120M275 105H382M36 164H117M282 164H365" stroke="#c08b65" stroke-width="6" stroke-linecap="round"/>
  <path d="M145 131H255M18 103H120M275 103H382M36 162H117M282 162H365" stroke="#e6b78d" stroke-width="4" stroke-linecap="round"/>
  <path d="M36 109v7m66-7v7m190-7v7m76-7v7M50 168v7m54-7v7m192-7v7m56-7v7" stroke="#b98a68" stroke-width="4" stroke-linecap="round"/>
- ${place(22,68,35,swatch('books','#b297bd'))}${place(67,65,38,get('left','plant','#7ba777'))}
- ${place(280,68,35,swatch('frame','#e5848d'))}${place(326,65,38,get('right','globe','#74bdca'))}
- ${place(42,128,34,swatch('cap','#73668a'))}${place(85,133,28,swatch('lamp','#ffd570'))}
- ${place(285,129,33,swatch('clock','#eca890'))}${place(327,127,36,swatch('house','#d18472'))}
+ ${Object.entries(SHELF).map(([k,[x,y,w]])=>at(k,x,y,w,vacant(x+w/2,y+w-13,11,.8))).join('')}
  <path class="ray" d="M152 131L84 281H316L248 131Z" fill="${ray}" opacity="${k}"/>
- <g transform="translate(200 248)">${rug(get('rug','oval','#a5cca6'))}</g>
- <ellipse cx="45" cy="244" rx="30" ry="5" fill="#5b3a2a" opacity=".14"/><ellipse cx="341" cy="251" rx="28" ry="5" fill="#5b3a2a" opacity=".14"/>
- ${place(18,190,53,get('decor','plant','#7ab692'))}
- <g class="floor-toy">${place(315,201,52,get('toy','car','#d86a62'))}</g>
- ${place(258,224,48,get('bowl','bowl','#b999cb'))}
- ${last==='eat'?'<g fill="#ab6844" stroke="#89503c"><circle cx="274" cy="246" r="4"/><circle cx="281" cy="244" r="5"/><circle cx="289" cy="246" r="4"/></g>':''}
- ${last==='drink'?'<g class="droplets" fill="#81ccf2"><path d="M280 225q-10 14 0 14t0-14Z"/><circle cx="291" cy="232" r="3"/></g>':''}
+ <g transform="translate(200 248)">${rugged?rug(rugged):'<ellipse rx="111" ry="23" fill="#fff" fill-opacity=".14" stroke="#fffaf0" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>'}</g>
+ ${equipped(s,'decor')?'<ellipse cx="45" cy="244" rx="30" ry="5" fill="#5b3a2a" opacity=".14"/>':''}${equipped(s,'toy')?'<ellipse cx="341" cy="251" rx="28" ry="5" fill="#5b3a2a" opacity=".14"/>':''}
+ ${at('decor',18,190,53,vacant(45,238,19))}
+ <g class="floor-toy">${at('toy',315,201,52,vacant(341,244,19))}</g>
+ ${at('bowl',258,224,48,vacant(284,264,16))}
+ ${!equipped(s,'bowl')?'':last==='eat'?'<g fill="#ab6844" stroke="#89503c"><circle cx="274" cy="246" r="4"/><circle cx="281" cy="244" r="5"/><circle cx="289" cy="246" r="4"/></g>':last==='drink'?'<g class="droplets" fill="#81ccf2"><path d="M280 225q-10 14 0 14t0-14Z"/><circle cx="291" cy="232" r="3"/></g>':''}
  ${air?`<path d="M0 0H400V281H0ZM150 54V131H250V54Z" fill-rule="evenodd" fill="${air[0]}" opacity="${air[1]}"/>`:''}${more}
  </svg>`;
 }

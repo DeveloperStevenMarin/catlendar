@@ -1,13 +1,13 @@
 // Vitrina: cada objeto en grande, con el minino disfrutándolo. Tocarlo lo hace reaccionar.
-import {icons} from './icons.js?v=125';
-import {kittenArt,kittenFace} from './kittens.js?v=125';
-import {object} from './objects.js?v=125';
-import {interior,landscape} from './furniture.js?v=125';
-import {scene} from './places.js?v=125';
-import {phase,PHASES} from './sky.js?v=125';
-import {available,slots,placeOf,PLACES} from './treasures.js?v=125';
-import {chime,scale,cheer} from './sounds.js?v=125';
-import {clock} from './needs.js?v=125';
+import {icons} from './icons.js?v=126';
+import {kittenArt,kittenFace} from './kittens.js?v=126';
+import {object} from './objects.js?v=126';
+import {interior,landscape} from './furniture.js?v=126';
+import {scene} from './places.js?v=126';
+import {phase,PHASES} from './sky.js?v=126';
+import {available,slots,placeOf,PLACES,placedIn} from './treasures.js?v=126';
+import {chime,scale,cheer} from './sounds.js?v=126';
+import {clock} from './needs.js?v=126';
 const any=list=>list[Math.floor(Math.random()*list.length)],between=(a,b)=>a+Math.random()*(b-a);
 // Movimiento del objeto, partículas, movimiento del minino, notas y lo que se lee.
 const FX={
@@ -81,13 +81,21 @@ const FX={
  armchair:['','zzz','',[0],['Calentito y con cojín.']],fireplace:['glow','star','sway',[0,2],['Chispas, mantita y tú.']],desk:['nudge','star','nod',[2,4],['Aquí nacen las buenas ideas.']],reading:['','zzz','',[0],['Un cuento más y me duermo.']],
  bulbsline:['glow','star','hop',[4,7],['¡Que se enciendan!']],lanternsline:['sway','star','twirl',[0,4,7],['Cada farol lleva un deseo.']],flagsline:['sway','confetti','hop',[0,2,4,5],['Todos los días son fiesta contigo.']],starsline:['glow','star','float',[4,7,9],['Bajamos el cielo un poquito.']],moonsline:['glow','star','nod',[4,2],['Cuatro lunas para una noche tranquila.']],ivyline:['sway','petal','nod',[0,3],['Creció sin prisa y mira qué linda.']]
 };
+Object.assign(FX,{
+ dkwood:['strum','note','sway',[0,2,4],['Un clásico nunca falla.']],dkcase:['strum','note','twirl',[0,4,2],['Música para llevar a todas partes.']],
+ dkberry:['bounce','heart','sway',[2,4,5],['Suena dulcecito.']],dkcloud:['sway','note','float',[4,7],['Esponjosa y afinada.']],
+ dkflower:['turn','petal','twirl',[0,2,4,5],['Cada pétalo es una nota.']],dkcat:['wiggle','note','sway',[0,2,4,2],['¡Miau en la mezcla!']],
+ dkradio:['shake','note','hop',[0,0,3,0],['¡Súbele, súbele!']],dkcake:['bounce','confetti','hop',[0,0,1,0,3,2],['¿Se escucha o se come?']],
+ dkhorn:['strum','note','nod',[0,2,4,7],['Así sonaban los domingos de antes.']],dkmoon:['sway','star','float',[7,4,0],['Una serenata solo para ti.']],
+ dkjuke:['glow','star','twirl',[0,4,5,7],['¿Qué canción pedimos?']],dkufo:['fly','star','peek',[9,7,4,2],['Música de otro planeta.']]
+});
 const HOME={wall:['','star','hop',[0,2],['¡La casita estrena vestido!']],floor:['','star','twirl',[0,1],['Patitas felices en piso nuevo.']],rug:['','heart','roll',[0,2],['Suavecito para rodar.']]};
 HOME.mat=HOME.rug;
 const fx=i=>FX[i.kind]&&!['wall','floor','rug','mat'].includes(i.slot)?FX[i.kind]:HOME[i.slot]||['bounce','star','hop',[0,2],['¡Qué bonito!']];
 const GLOW=['lamp','candle','moon','tree','crystal','telescope','bulbsline','lanternsline','starsline','moonsline','fireplace'];
 const scenery=i=>i.slot==='window'||i.slot==='vista'?'view':['wall','floor','rug','mat'].includes(i.slot)?'home':i.slot==='accessory'?'wear':i.slot==='bowl'?'meal':['bed','hammock','armchair','reading'].includes(i.kind)?'nap':['house','tent','tower','treehouse'].includes(i.kind)||i.kind.endsWith('line')?'den':'side';
 export function showcase(s,i,{lock='',esc=String,fresh=false}={}){
- const owned=s.owned.includes(i.id),on=s.equipped[i.slot]===i.id,live=on&&!fresh,scene0=scenery(i),kind=!live&&['meal','nap','den'].includes(scene0)?'side':scene0,worn=kind==='wear',spot=!worn;
+ const owned=s.owned.includes(i.id),on=!!placedIn(s,i),live=on&&!fresh,scene0=scenery(i),kind=!live&&['meal','nap','den'].includes(scene0)?'side':scene0,worn=kind==='wear',spot=!worn,deck=i.slot==='deck';
  const look={...s.equipped,...(worn?{accessory:i.id}:{})},cat=kittenArt(s.pet.color,look,kind==='nap',kind==='nap'?{}:{face:'Bien'});
  const placed={...s,owned:[...s.owned,i.id],equipped:{...s.equipped,[i.slot]:i.id}},where=placeOf(i.slot),room=()=>(where==='home'?interior(placed):scene(placed,where)).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" ');
  return `<div class="vitrina" data-item="${i.id}"><p class="eyebrow">${fresh?'¡YA ES TUYO!':slots[i.slot].toUpperCase()}</p><h2>${esc(i.name)}</h2>
@@ -95,7 +103,7 @@ export function showcase(s,i,{lock='',esc=String,fresh=false}={}){
  ${kind==='view'?`<span class="scenery"><svg viewBox="0 0 100 77" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${landscape(i)}</svg></span><span class="sill"></span>`:kind==='home'?`<span class="scenery camera-${i.slot}">${room()}</span>`:`<span class="rays"></span><span class="halo"></span><span class="base"></span>`}
  ${['view','home','wear'].includes(kind)?'':`<span class="piece"><svg viewBox="0 0 48 48" aria-hidden="true">${object(i.kind,i.color)}</svg>${i.kind==='frame'?`<i class="portrait">${kittenFace(s.pet.color,'Genial')}</i>`:''}</span>`}
  <span class="show-cat actor">${cat}</span></${live?'button':'div'}>
- <p class="say" role="status">${fresh?spot?'Ya está en la casita. Tócalo allí y descubre su sorpresa.':'¡Le queda perfecto! Ábrelo de nuevo en la tienda para ver su sorpresa.':!owned?'Guarda una sorpresa que solo se descubre en tu casita.':!live?worn?'Pónselo para ver su sorpresa.':'Colócalo en la casita para ver su sorpresa.':kind==='view'?'Tócala para verla a otra hora.':'Tócalo para ver qué pasa.'}</p>
+ <p class="say" role="status">${fresh?deck?'Ya está en la casita. Tócalo allí para elegir un disco.':spot?'Ya está en la casita. Tócalo allí y descubre su sorpresa.':'¡Le queda perfecto! Ábrelo de nuevo en la tienda para ver su sorpresa.':!owned?deck?'La misma música, con otro estilo para tu casita.':'Guarda una sorpresa que solo se descubre en tu casita.':!live?worn?'Pónselo para ver su sorpresa.':'Colócalo en la casita para ver su sorpresa.':kind==='view'?'Tócala para verla a otra hora.':'Tócalo para ver qué pasa.'}</p>
  <div class="turn-actions"><button class="primary" data-action="${fresh?spot?'visit':'close':owned?'equip':'buy'}" data-id="${i.id}" ${owned||available(s,i)?lock:'disabled'}>${fresh?spot?'Verlo en la casita':'¡Qué lindo!':owned?on?worn?'Quitárselo':'Quitar de la casita':worn?'Ponérselo':'Colocar en la casita':'Canjear · '+i.cost+' huellitas'}</button>
  <button class="secondary" data-action="market" data-id="${i.slot}">${icons.shop} Ver más: ${slots[i.slot]}</button></div></div>`;
 }

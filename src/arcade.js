@@ -1,12 +1,12 @@
 // Juegos que se consiguen con huellitas: variedades de cada cuidado y juegos libres. Tampoco se pierde en ninguno.
-import {icons} from './icons.js?v=125';
-import {kittenArt} from './kittens.js?v=125';
-import {object} from './objects.js?v=125';
-import {heaven,phase} from './sky.js?v=125';
-import {puff} from './views.js?v=125';
-import {pieces,grime,broom} from './tidy.js?v=125';
+import {icons} from './icons.js?v=126';
+import {kittenArt} from './kittens.js?v=126';
+import {object} from './objects.js?v=126';
+import {heaven,phase} from './sky.js?v=126';
+import {puff} from './views.js?v=126';
+import {pieces,grime,broom} from './tidy.js?v=126';
 export {broom as broomIcon};
-import {chime,pop,oops,purr,scale} from './sounds.js?v=125';
+import {chime,pop,oops,purr,scale} from './sounds.js?v=126';
 const G=(id,care,title,cost,color,text,guide,goal,unit,best='')=>({id,care,title,cost,color,text,guide,goal,unit,best});
 export const GAMES=[
  G('flower','pet','Respiración de flor',40,'#f9b4c6','Una flor se abre y se cierra contigo.','Sigue a la flor: inhala, sostén, exhala y descansa, cuatro tiempos cada vez.',4,'respiraciones'),
@@ -23,9 +23,9 @@ export const GAMES=[
 ];
 export const CLEANING={id:'clean',care:'',title:'¡A limpiar!',guide:'Frota cada mancha, telaraña y pelusa hasta que desaparezca.',goal:8,unit:'rincones',best:''};
 export const extras=Object.fromEntries([...GAMES,CLEANING].map(x=>[x.id,x]));
-// Los juegos libres no tienen meta: se juega por superar la propia marca, y cada récord da huellitas.
+// Los juegos libres no tienen meta: se juega por superar la propia marca. El primer récord del día en cada juego da un premio pequeño.
 export const byRecord=id=>!!extras[id]&&!extras[id].care&&id!=='clean';
-export const recordPrize=(before,score)=>score<=before?0:before?Math.min(30,5+score-before):5;
+export const RECORD=3,recordPrize=(before,score,paid)=>score>before&&!paid?RECORD:0;
 export const hasGame=(s,id)=>!!s.arcade?.includes(id);
 export const chosen=(s,care)=>{const x=GAMES.find(x=>x.id===s.picked?.[care]);return x?.care===care&&hasGame(s,x.id)?x.id:care};
 export function buyGame(s,id){
@@ -165,17 +165,17 @@ export const plays={
   });
  },
  balloon(g){
-  const things=new Set();let y=.5,v=0,up=false,wait=.6,far=0,streak=0,best=0,slow=0,clock=0;
+  const things=new Set();let y=.5,v=0,up=false,calm=1,wait=.6,far=0,streak=0,best=0,slow=0,clock=0;
   g.cat.innerHTML=`<svg class="envelope" viewBox="0 0 100 150" aria-hidden="true"><path d="M50 3Q96 5 95 48 92 82 62 108H38Q8 82 5 48 4 5 50 3Z" fill="#f59a92"/><path d="M50 3Q74 8 72 50 70 84 57 108H43Q30 84 28 50 26 8 50 3Z" fill="#fff1dc"/><path d="M50 3Q58 10 58 50 57 86 53 108H47Q43 86 42 50 42 10 50 3Z" fill="#ffd06b"/><path d="M38 108l-2 20m26-20 2 20" stroke="#8d6a5e" stroke-width="2"/></svg><div class="rider">${kittenArt(g.s.pet.color,g.s.equipped,false,{bust:true,face:'Genial'})}</div><svg class="basket" viewBox="0 0 60 34" aria-hidden="true"><path d="M3 4h54l-6 28H9Z" fill="#e0b184" stroke="#8d6a5e" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 14h48M8 23h44M17 5l3 26M30 5v26M43 5l-3 26" stroke="#b98a63" stroke-width="2"/></svg>`;
   const hold=on=>e=>{if(on)e.preventDefault?.();up=on};g.on(g.stage,'pointerdown',e=>{g.stage.setPointerCapture(e.pointerId);hold(true)(e)});for(const x of ['pointerup','pointercancel','blur'])g.on(window,x,hold(false));
   g.on(document,'keydown',e=>{if([' ','ArrowUp'].includes(e.key)&&!e.target.closest?.('button')){e.preventDefault();up=true}});g.on(document,'keyup',e=>{if([' ','ArrowUp'].includes(e.key))up=false});
   const spawn=(kind,html,x,k,sway=false)=>things.add({kind,el:g.add(kind,html),x,k,home:k,sway});
   g.frame(dt=>{
-   const W=g.W,H=g.H,speed=W*(.42+g.count*.014)*(slow?.7:1);slow=Math.max(0,slow-dt);clock+=dt;far+=speed*dt;g.stage.style.setProperty('--hills',-far*.4+'px');
+   const W=g.W,H=g.H,speed=W*(.38+g.count*.009)*(slow?.7:1);slow=Math.max(0,slow-dt);clock+=dt;far+=speed*dt;g.stage.style.setProperty('--hills',-far*.4+'px');
    v+=((up?-1:1)*1.5-v*1.6)*dt;y=Math.max(.2,Math.min(.78,y+v*dt));if(y===.2||y===.78)v=0;
    const cx=W*.24,cy=y*H,tall=Math.min(H*.5,170);g.cat.style.height=tall+'px';g.cat.style.width=tall*.62+'px';g.put(g.cat,cx,cy,`rotate(${Math.max(-8,Math.min(8,v*14))+Math.sin(clock*2)*2}deg)`);
    if(g.over)return;wait-=dt;
-   if(wait<=0){wait=between(.85,1.2);const k=between(.16,.8);if(Math.random()<.6){spawn('storm',storm,W+50,k,g.count>5&&Math.random()<.6);spawn('star-bit',starBit,W+60,k>.5?k-.34:k+.34);if(g.count>9)spawn('storm',storm,W+50+W*.42,k>.5?k-.4:k+.4)}else [0,46,92].forEach((d,i)=>spawn('star-bit',starBit,W+30+d,Math.max(.12,Math.min(.86,k+Math.sin(i*1.2)*.07))))}
+   if(wait<=0){wait=between(1,1.4);const k=between(.16,.8);if(calm<=0&&Math.random()<.45){calm=1;spawn('storm',storm,W+50,k,g.count>9&&Math.random()<.5);spawn('star-bit',starBit,W+60,k>.5?k-.34:k+.34);}else{calm--;[0,46,92].forEach((d,i)=>spawn('star-bit',starBit,W+30+d,Math.max(.12,Math.min(.86,k+Math.sin(i*1.2)*.07))))}}
    for(const t of things){
     t.x-=speed*dt;if(t.sway)t.k=Math.max(.14,Math.min(.84,t.home+Math.sin(clock*2.2)*.14));const ty=t.k*H;g.put(t.el,t.x,ty+Math.sin(clock*2+t.x/60)*3);const gone=()=>{things.delete(t);t.el.remove()};
     if(t.x<-60){if(t.kind==='star-bit')streak=0;gone();continue}
@@ -319,7 +319,7 @@ export function arcadeMenu(s,base,lock,{care=null,esc=String}={}){
  };
  return `<div class="arcade"><p class="eyebrow">LA CASITA DE ${esc(s.pet.name.toUpperCase())}</p><div class="panel-title"><h2>${care?'Elige el juego':'Sala de juegos'}</h2><span class="pill">${icons.paw} ${s.coins} huellitas</span></div>
  <p>${care?'El elegido se abre cada vez que toques este cuidado.':'Consigue nuevas formas de jugar y elige cuál acompaña cada cuidado.'}</p>
- ${CARES.filter(([k])=>care===null||k===care).map(([k,name])=>`<section><h3>${name}</h3>${k?'':'<p class="muted">Cada vez que rompas tu récord ganas huellitas.</p>'}<ul>${[...(k?[{id:k,...base[k],care:k}]:[]),...GAMES.filter(x=>x.care===k)].map(card).join('')}</ul></section>`).join('')}
+ ${CARES.filter(([k])=>care===null||k===care).map(([k,name])=>`<section><h3>${name}</h3>${k?'':'<p class="muted">Rompe tu récord y gana ${RECORD} huellitas, una vez al día en cada juego.</p>'}<ul>${[...(k?[{id:k,...base[k],care:k}]:[]),...GAMES.filter(x=>x.care===k)].map(card).join('')}</ul></section>`).join('')}
  ${care?`<button class="secondary" data-action="arcade">${icons.gift} Ver todos los juegos</button>`:''}</div>`;
 }
 export const ticket=(s,x,esc)=>`<div class="ticket"><p class="eyebrow">¡JUEGO NUEVO!</p><h2>${x.title}</h2><div class="unwrap"><span class="rays"></span>${poster(x.id,x.color)}<span class="fan">${kittenArt(s.pet.color,s.equipped,false,{face:'Genial',arms:true})}</span></div><p>${x.text} ${x.care?esc(s.pet.name)+' ya lo eligió para este cuidado.':esc(s.pet.name)+' ya quiere estrenarlo.'}</p>
