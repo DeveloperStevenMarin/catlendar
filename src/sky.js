@@ -1,5 +1,5 @@
 // La luz del día según la hora de Colombia, que es siempre UTC-5. Tiñe las ventanas, el jardín y el altillo.
-import {mixed} from './objects.js?v=124';
+import {mixed} from './objects.js?v=125';
 export const PHASES={dawn:'Amanecer',morning:'Mañana',afternoon:'Tarde',dusk:'Atardecer',night:'Noche'};
 export const minuteInColombia=(now=new Date())=>(((Math.floor(now/6e4)-300)%1440)+1440)%1440;
 export function phase(now=new Date()){const m=minuteInColombia(now);return m<300||m>=1125?'night':m<420?'dawn':m<720?'morning':m<990?'afternoon':'dusk'}

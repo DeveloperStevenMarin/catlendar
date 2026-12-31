@@ -1,11 +1,11 @@
-import {icons} from './icons.js?v=124';
-import {careIcons} from './careicons.js?v=124';
-import {care,SHOP} from './treasures.js?v=124';
-import {level,shift,counts} from './model.js?v=124';
-import {activeDays} from './collection.js?v=124';
-import {SONGS} from './songs.js?v=124';
-import {GAMES,broomIcon} from './arcade.js?v=124';
-import {log} from './diary.js?v=124';
+import {icons} from './icons.js?v=125';
+import {careIcons} from './careicons.js?v=125';
+import {care,SHOP} from './treasures.js?v=125';
+import {level,shift,counts} from './model.js?v=125';
+import {activeDays} from './collection.js?v=125';
+import {SONGS} from './songs.js?v=125';
+import {GAMES,broomIcon} from './arcade.js?v=125';
+import {log} from './diary.js?v=125';
 const CARES=Object.keys(care);
 const kinds=d=>CARES.filter(k=>d?.care?.[k]).length;
 export function streak(s,today){
@@ -72,6 +72,7 @@ const LIST=[[
  m('red','Red de pescador',12,'Pescaditos seguidos sin fallar',careIcons.eat,x=>x.best('eat')),
  m('ordenada','Cuatro semanas en orden',4,'Limpiezas de cuarto hechas',broomIcon,x=>x.clean),
  m('jugadora','Noche de juegos',5,'Minijuegos conseguidos',i.gift,x=>x.arcade),
+ m('memoria','Memoria de elefante',15,'Parejas en una sola partida',i.star||i.spark,x=>x.best('pairs')),
  m('cien','Cien pasitos',100,'Tareas completadas',i.paw,x=>x.tasks)
 ],[
  m('mes','Un mes a tu lado',30,'Treinta días seguidos de cuidados',i.heart,x=>x.streak),
@@ -87,6 +88,8 @@ const LIST=[[
  m('coleccion','Coleccionista',35,'Objetos de la tienda',i.shop,x=>x.owned),
  m('orquesta','Sala de conciertos',10,'Discos desbloqueados',i.spark,x=>x.discs),
  m('refugio','Refugio impecable',12,'Limpiezas de cuarto hechas',broomIcon,x=>x.clean),
+ m('cielo','Tocar el cielo',60,'Nubes en una sola partida',careIcons.walk,x=>x.best('clouds')),
+ m('lago','Leyenda del lago',40,'Puntos en una sola pesca',i.spark,x=>x.best('fishing')),
  m('jardin','Más espacio para soñar',1,'Amplía la casita',i.home,x=>x.rooms),
  m('nivel30','Gran corazón',30,'Nivel alcanzado',i.heart,x=>x.level),
  m('partidas','Tarde de juegos',150,'Minijuegos terminados',careIcons.play,x=>x.plays),

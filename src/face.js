@@ -1,7 +1,7 @@
 // La carita del minino adoptado como icono y pantalla de inicio.
-import {kittenArt} from './kittens.js?v=124';
-import {shelf as shelfBox} from './notices.js?v=124';
-import {isMine} from './design.js?v=124';
+import {kittenArt} from './kittens.js?v=125';
+import {shelf as shelfBox} from './notices.js?v=125';
+import {isMine} from './design.js?v=125';
 export const COATS=['orange','gray','cream','midnight','spots','pink'];
 export const FACE='catlendar:carita',SHELF='catlendar-icono',MADE='./gatito.webmanifest';
 // bare: solo la carita, sin fondo. apple: con fondo crema liso, porque el iPhone pinta de negro lo transparente.

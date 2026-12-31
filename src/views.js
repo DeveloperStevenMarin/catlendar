@@ -1,5 +1,5 @@
 // Lo que se ve por cada ventana. Cada paisaje tiene su propio movimiento y cambia con la luz del día.
-import {phase,shade,heaven,dark} from './sky.js?v=124';
+import {phase,shade,heaven,dark} from './sky.js?v=125';
 const FALL=[[8,6],[22,17],[33,4],[46,22],[58,9],[71,20],[84,5],[94,16],[14,33],[40,38],[64,36],[88,35],[27,51],[53,55],[77,52],[6,58]];
 export const dots=(list,r,c,name='')=>`<g class="${name}" fill="${c}">${list.map(([x,y,k=1])=>`<circle cx="${x}" cy="${y}" r="${r*k}"/>`).join('')}</g>`;
 // Lo que cae se dibuja dos veces, una encima de la otra, para que no se note el salto.

@@ -1,13 +1,13 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=124';
-import {kittenArt} from './kittens.js?v=124';
-import {toys} from './careicons.js?v=124';
-import {object} from './furniture.js?v=124';
-import {extras,plays,backdrop,chosen,hasGame,GAMES} from './arcade.js?v=124';
-import {interior} from './furniture.js?v=124';
-import {scene} from './places.js?v=124';
-import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=124';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=124';
+import {icons} from './icons.js?v=125';
+import {kittenArt} from './kittens.js?v=125';
+import {toys} from './careicons.js?v=125';
+import {object} from './furniture.js?v=125';
+import {extras,plays,backdrop,byRecord} from './arcade.js?v=125';
+import {interior} from './furniture.js?v=125';
+import {scene} from './places.js?v=125';
+import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=125';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=125';
 
 const own={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},
@@ -33,8 +33,8 @@ export function playground(s,kind){
  const x=games[kind],n=s.games?.[kind]?.best,care=x.care||kind,where=kind==='clean'&&(s.place==='garden'||s.place==='loft')&&s.expansion?s.place:'home',room=kind==='clean'?(where==='home'?interior(s):scene(s,where)).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" '):'';
  return `<div class="game" data-game="${kind}"><p class="eyebrow">UN RATITO JUNTOS</p><h2>${x.title}</h2><p>${x.guide}</p>
  <div class="stage ${kind}" data-place="${where}" tabindex="-1">${room}${scenes[{pancakes:'drink',mice:'play'}[kind]||kind]||''}${backdrop(kind)}<div class="actor">${kittenArt(s.pet.color,s.equipped,false,{...(care==='sleep'?{}:{face:'Bien'}),messy:kind==='brush',dirty:kind==='bath'})}</div></div>
- <progress max="${x.goal}" value="0" aria-label="Avance"></progress>
- <p class="counter"><b data-count>0 de ${x.goal} ${x.unit}</b><span data-hint aria-live="polite">${x.best&&n?'Tu mejor marca: '+n+' '+x.best:''}</span></p>
+ <progress max="${x.goal||n||10}" value="0" aria-label="Avance"></progress>
+ <p class="counter"><b data-count>${byRecord(kind)?'0 '+x.unit+(n?' · Récord '+n:''):'0 de '+x.goal+' '+x.unit}</b><span data-hint aria-live="polite">${byRecord(kind)?n?'¿Superas tu récord?':'Tu primera partida pone el récord.':x.best&&n?'Tu mejor marca: '+n+' '+x.best:''}</span></p>
  ${kind==='pet'?`<fieldset class="calm"><legend>Hoy quiero</legend>${[[3,'Tres respiraciones'],[18,'Meditar 3 min'],[30,'5 min'],[60,'10 min']].map(([n,name])=>`<label><input type="radio" name="calm" value="${n}" ${n===3?'checked':''}>${name}</label>`).join('')}</fieldset>`:''}
  ${kind==='drink'?'<button type="button" class="primary pour">Mantén para servir</button>':kind==='walk'?'<button type="button" class="primary jump">Saltar</button>':''}
  <div class="game-foot">${x.care?`<button class="secondary" data-action="quick-care" data-id="${x.care}">Hacer el cuidado sin jugar</button>`:''}${kind==='clean'?'<button class="secondary" data-action="clean-skip">Ir directo a mi cuarto</button>':`<button class="secondary" data-action="arcade" data-id="${x.care}">${icons.gift} ${x.care?'Cambiar de juego':'Otros juegos'}</button>`}</div></div>`;
@@ -45,8 +45,8 @@ const ease=x=>(1-Math.cos(Math.PI*x))/2;
 
 export function startGame(el,s,finish){
  const kind=el.dataset.game,rules=games[kind],stage=el.querySelector('.stage'),off=new AbortController(),signal=off.signal,timers=new Set();
- let count=0,over=false,goal=rules.goal;
- const show=()=>{const p=el.querySelector('progress');p.max=goal;p.value=count;el.querySelector('[data-count]').textContent=`${count} de ${goal} ${rules.unit}`};
+ let count=0,over=false,beaten=false,goal=rules.goal;const free=byRecord(kind),record=free&&s.games?.[kind]?.best||0;if(free)goal=Infinity;
+ const show=()=>{if(free){const p=el.querySelector('progress');p.max=record||Math.max(10,count);p.value=Math.min(p.max,count);el.querySelector('[data-count]').textContent=`${count} ${rules.unit}${record?' · Récord '+record:''}`;if(record&&count>record&&!beaten){beaten=true;stage.classList.add('beaten');cheer();const b=g.add('new-record','¡Nuevo récord!');g.after(1900,()=>b.remove())}return}const p=el.querySelector('progress');p.max=goal;p.value=count;el.querySelector('[data-count]').textContent=`${count} de ${goal} ${rules.unit}`};
  const stop=()=>{if(signal.aborted)return;off.abort();timers.forEach(clearTimeout)};
  const g={el,s,stage,signal,stop,
   cat:el.querySelector('.actor'),

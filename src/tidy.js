@@ -1,7 +1,7 @@
 // Limpieza de cuarto: una vez por semana, el día que cada quien elija. Mientras tanto, la casita se va empolvando.
-import {icons} from './icons.js?v=124';
-import {key,fromKey} from './model.js?v=124';
-import {kittenArt} from './kittens.js?v=124';
+import {icons} from './icons.js?v=125';
+import {key,fromKey} from './model.js?v=125';
+import {kittenArt} from './kittens.js?v=125';
 export const CLEAN='limpieza',PRIZE=15,DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 export const broom='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3l-8 9M9 10l5 5-2 6H4l2-7ZM8 21l2-4M5 18l2-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const DAY=864e5,RECENT=3;
@@ -70,7 +70,7 @@ export function tidyCard(s,lock,now=new Date()){
  const n=grime(s,now);
  return `<div class="tidy-card" data-grime="${n}">${broom}<div><b>${WORDS[n]}</b><small>Limpieza de cuarto · ${when(s,now)}</small><i class="energy" style="--full:${1-n/4}"></i></div><button data-action="clean" ${lock}>Limpiar</button></div>`;
 }
-const LIST=['Tender la cama','Guardar la ropa','Quitar el polvo','Barrer y trapear','Sacar la basura'];
+const LIST=['Ropa limpia','Barrer y trapear','Sacar la basura','Quitar el polvo','Ordenar la pieza o la casa'];
 export const cleanTurn=(s,t,esc)=>`<div class="your-turn"><div class="tiny">${kittenArt(s.pet.color,s.equipped,false,{face:'Genial'})}</div>
  <p class="eyebrow">AHORA LE TOCA A TU CUARTO</p><h2>${esc(t.title)}</h2><p>${t.done?'Hoy ya lo hiciste. Si le diste otro repaso, guarda la foto.':'Barriste las pelusas de '+esc(s.pet.name)+'. Su casita quedará reluciente cuando el tuyo también lo esté.'}</p>
  <ul class="chores">${LIST.map(x=>`<li><label class="inline"><input type="checkbox"> ${x}</label></li>`).join('')}</ul>

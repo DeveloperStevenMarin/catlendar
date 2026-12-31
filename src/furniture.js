@@ -1,8 +1,8 @@
-import {equipped} from './treasures.js?v=124';
-import {object,mixed} from './objects.js?v=124';
-import {landscape,dots} from './views.js?v=124';
-import {mats} from './places.js?v=124';
-import {phase} from './sky.js?v=124';
+import {equipped} from './treasures.js?v=125';
+import {object,mixed} from './objects.js?v=125';
+import {landscape,dots} from './views.js?v=125';
+import {mats} from './places.js?v=125';
+import {phase} from './sky.js?v=125';
 
 export {object,landscape};
 const place=(x,y,w,item)=>`<g transform="translate(${x} ${y}) scale(${w/48})">${object(item.kind,item.color)}</g>`;

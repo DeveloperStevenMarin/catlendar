@@ -1,4 +1,4 @@
-import {YARD} from './yard.js?v=124';
+import {YARD} from './yard.js?v=125';
 // Dibujos de los objetos en un cuadro de 48×48: color base, sombra, luz y brillo salen de un solo tono.
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 export const mixed=(a,b,k)=>'#'+hex(a).map((x,i)=>Math.round(x+(hex(b)[i]-x)*k).toString(16).padStart(2,'0')).join('');

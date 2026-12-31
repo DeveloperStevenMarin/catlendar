@@ -6,9 +6,10 @@ import {scene} from '../src/places.js';
 import {SHOP,PLACES,buy,placeOf} from '../src/treasures.js';
 import {fresh,key,shift,plan,ensure,complete,fromKey} from '../src/model.js';
 import {CLEAN,PRIZE,cleanDue,cleanTask,grime,mess,replan,tidyCard} from '../src/tidy.js';
-import {GAMES,arcadeMenu,buyGame,chosen,plays,extras} from '../src/arcade.js';
+import {GAMES,arcadeMenu,buyGame,byRecord,chosen,plays,extras,recordPrize} from '../src/arcade.js';
 import {games,playground,BASE_GAMES} from '../src/games.js';
 import {schedule} from '../src/notices.js';
+import {showcase} from '../src/showcase.js';
 import {merge} from '../src/merge.js';
 const pet={name:'Lulú',color:'gray'},start=()=>Object.assign(fresh('Nia'),{pet,created:key()});
 test('La luz sigue la hora de Colombia en cualquier lugar del mundo',()=>{
@@ -46,4 +47,12 @@ test('Los juegos se canjean, se eligen por cuidado y se devuelven si se compraro
  for(const x of Object.keys(extras))assert(plays[x],x);for(const x of Object.keys(games)){const h=playground(s,x);assert(!/undefined|NaN/.test(h),x)}
  const menu=arcadeMenu(s,BASE_GAMES,'');for(const x of GAMES)assert(menu.includes(x.title));assert(!/undefined|NaN/.test(menu));
  const base=start();base.coins=100;const a=structuredClone(base),b=structuredClone(base);buyGame(a,'pipes');buyGame(b,'pipes');const m=merge(base,a,b);assert.deepEqual(m.arcade,['pipes']);assert.equal(m.coins,40);
+});
+test('Los juegos libres premian solo al superar la propia marca',()=>{
+ assert.deepEqual(GAMES.filter(x=>byRecord(x.id)).map(x=>x.id),['pairs','fishing','clouds']);
+ assert.deepEqual([[0,0],[0,9],[9,8],[9,9],[9,10],[9,300]].map(x=>recordPrize(...x)),[0,5,0,0,6,30]);
+});
+test('La sorpresa de un objeto solo se ve cuando ya está en la casita',()=>{
+ const s=start();s.coins=9999;s.expansion=2;
+ for(const i of SHOP){assert(!showcase(s,i).includes('<button type="button" class="show'),i.id);buy(s,i.id);assert(!showcase(s,i,{fresh:true}).includes('<button type="button" class="show'),i.id);assert(showcase(s,i).includes('<button type="button" class="show'),i.id);s.coins=9999}
 });
