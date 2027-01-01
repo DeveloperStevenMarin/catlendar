@@ -1,10 +1,10 @@
 // Avisos del minino con la app cerrada: qué se avisa, cuándo y el permiso de este dispositivo.
-import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=133';
-import {bedtime} from './play.js?v=133';
-import {key} from './model.js?v=133';
-import {cleanDay,cleanTime,cleaning} from './tidy.js?v=133';
-import {config,call} from './cloud.js?v=133';
-import {apple,standalone} from './install.js?v=133';
+import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=134';
+import {bedtime} from './play.js?v=134';
+import {key} from './model.js?v=134';
+import {cleanDay,cleanTime,cleaning} from './tidy.js?v=134';
+import {config,call} from './cloud.js?v=134';
+import {apple,standalone} from './install.js?v=134';
 export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false],clean:['Limpiar mi cuarto',true]};
 export const wants=(s,k)=>s.notices?.[k]??KINDS[k][1];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));

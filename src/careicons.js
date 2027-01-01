@@ -1,5 +1,5 @@
-import {icons} from './icons.js?v=133';
-import {preview} from './furniture.js?v=133';
+import {icons} from './icons.js?v=134';
+import {preview} from './furniture.js?v=134';
 const icon=(d,c)=>`<svg class="icon" viewBox="0 0 32 32" fill="${c}" stroke="#755355" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">${d}</svg>`;
 export const toys={
  brush:icon('<rect x="10" y="13" width="12" height="17" rx="5"/><rect x="6" y="2" width="20" height="18" rx="7"/><path d="M11 7v2m5-2v2m5-2v2m-10 4v2m5-2v2m5-2v2"/>','#efa5a4'),

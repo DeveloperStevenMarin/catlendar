@@ -1,8 +1,8 @@
-import {SONGS,player,hasSong,lastSong,getVolume} from './music.js?v=133';
-import {icons} from './icons.js?v=133';
-import {object} from './objects.js?v=133';
-import {LABEL} from './decks.js?v=133';
-import {deckOf,hasDeck,DECK_COST} from './treasures.js?v=133';
+import {SONGS,player,hasSong,lastSong,getVolume} from './music.js?v=134';
+import {icons} from './icons.js?v=134';
+import {object} from './objects.js?v=134';
+import {LABEL} from './decks.js?v=134';
+import {deckOf,hasDeck,DECK_COST} from './treasures.js?v=134';
 const deck=(i,color,on)=>`<svg viewBox="0 0 48 48" class="deck ${on?'spinning':''}" aria-hidden="true">${object(i.kind,i.color).replaceAll(LABEL,color)}</svg>`;
 const vinyl=(color,on)=>`<svg viewBox="0 0 48 48" class="vinyl ${on?'spinning':''}" aria-hidden="true"><g class="disc"><circle cx="24" cy="24" r="22" fill="#4b3d49"/><path d="M9 20A16 16 0 0 1 20 9M39 28A16 16 0 0 1 28 39M13 22A11 11 0 0 1 22 13M35 26A11 11 0 0 1 26 35" stroke="#8a7990" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="9" fill="${color}"/><path d="M24 17v3" stroke="#fff8" stroke-width="2"/></g><circle cx="24" cy="24" r="2" fill="#fff7ea"/></svg>`;
 const song=id=>SONGS.find(x=>x.id===id);
