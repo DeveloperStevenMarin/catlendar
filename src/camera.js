@@ -1,5 +1,5 @@
 // Las evidencias se toman en el momento: no hay opción de elegir de la galería.
-import {icons} from './icons.js?v=132';
+import {icons} from './icons.js?v=133';
 export const cameraBox=()=>`<div class="camera"><div class="lens">${icons.photo}<p>Captura este momento con tu cámara</p></div>
  <button type="button" class="lens-tool" hidden></button></div><p role="alert" class="form-error camera-error"></p>`;
 // Un solo botón grande, siempre en el mismo sitio: abre la cámara, toma la foto y luego deja paso a guardar.

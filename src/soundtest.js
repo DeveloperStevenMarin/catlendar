@@ -1,5 +1,5 @@
 // Prueba de sonido: mide en el propio celular cuánto tarda en oírse cada forma de sonar y se queda con la más rápida.
-import {audio,wake,hush,unhush,routeNow,setRoute,openRoute} from './sounds.js?v=132';
+import {audio,wake,hush,unhush,routeNow,setRoute,openRoute} from './sounds.js?v=133';
 export const VERSION='1.3.0';
 export const WAYS={
  actual:'Con el audio siempre despierto',

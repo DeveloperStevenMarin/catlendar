@@ -1,10 +1,10 @@
 // Avisos del minino con la app cerrada: qué se avisa, cuándo y el permiso de este dispositivo.
-import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=132';
-import {bedtime} from './play.js?v=132';
-import {key} from './model.js?v=132';
-import {cleanDay,cleanTime,cleaning} from './tidy.js?v=132';
-import {config,call} from './cloud.js?v=132';
-import {apple,standalone} from './install.js?v=132';
+import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=133';
+import {bedtime} from './play.js?v=133';
+import {key} from './model.js?v=133';
+import {cleanDay,cleanTime,cleaning} from './tidy.js?v=133';
+import {config,call} from './cloud.js?v=133';
+import {apple,standalone} from './install.js?v=133';
 export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false],clean:['Limpiar mi cuarto',true]};
 export const wants=(s,k)=>s.notices?.[k]??KINDS[k][1];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
@@ -101,7 +101,7 @@ const hour=x=>new Intl.DateTimeFormat('es-CO',{weekday:'short',hour:'numeric',mi
 export function outcome(r,now=Date.now()){
  if(r.seen){const m=Math.round((Date.parse(r.seen)-Date.parse(r.due))/6e4);return m<3?'Llegó a tiempo':'Llegó '+m+' min tarde'}
  if(r.status===-1)return 'No salió: abre la app para renovar el permiso';
- if(r.status===0||r.status>=300)return 'No salió (código '+r.status+')';
+ if(r.status===0||r.status>=300)return 'No salió (código '+r.status+(/^[A-Za-z]+$/.test(r.reason||'')?', '+r.reason:'')+')';
  return now-Date.parse(r.due)<18e5?'Enviado, esperando al celular':'Salió, pero el celular no lo recibió';
 }
 const logView=()=>log==='old'?'<div class="info">Falta actualizar los avisos en la nube para que insistan hasta llegar.</div>':!log?.length?'':'<h3>Últimos avisos</h3><ul>'+log.map(r=>'<li>'+hour(r.due)+': '+outcome(r)+'</li>').join('')+'</ul>';

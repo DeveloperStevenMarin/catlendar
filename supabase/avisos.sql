@@ -26,6 +26,8 @@ create table if not exists catlendar_private.rings (
   due timestamptz not null, last_at timestamptz, tries integer not null default 0,
   request bigint, status integer, seen_at timestamptz
 );
+-- El motivo que da el servicio de avisos cuando rechaza un envío.
+alter table catlendar_private.rings add column if not exists reason text;
 create index if not exists rings_device on catlendar_private.rings(device_id,id desc);
 create index if not exists notices_at on catlendar_private.notices(at);
 alter table catlendar_private.devices enable row level security;
@@ -45,6 +47,7 @@ end $$;
 
 -- Manda la señal a un celular. Va vacía: el texto lo pide el propio celular con catlendar_notice.
 -- El mismo Topic reemplaza en el servicio de avisos a una señal anterior que no se haya entregado.
+-- A Apple no se le manda: rechaza 'catlendar' con error 400 (BadWebPushTopic). Allí la etiqueta del aviso evita los repetidos.
 create or replace function catlendar_private.push(p_ring bigint)
 returns boolean language plpgsql set search_path='' as $$
 declare d catlendar_private.devices%rowtype; pass text; e bigint:=extract(epoch from now()); req bigint;
@@ -54,9 +57,10 @@ begin
   where (x->>'e')::bigint between e+60 and e+82800 order by (x->>'e')::bigint desc limit 1;
  if pass is not null then
   req:=net.http_post(url:=d.endpoint,body:=null::jsonb,params:='{}'::jsonb,
-   headers:=jsonb_build_object('TTL','3600','Urgency','high','Topic','catlendar','Authorization','vapid t='||pass||', k='||d.public_key),timeout_milliseconds:=15000);
+   headers:=jsonb_build_object('TTL','3600','Urgency','high','Authorization','vapid t='||pass||', k='||d.public_key)
+    ||case when d.endpoint like 'https://web.push.apple.com/%' then '{}'::jsonb else jsonb_build_object('Topic','catlendar') end,timeout_milliseconds:=15000);
  end if;
- update catlendar_private.rings set tries=tries+1,last_at=now(),request=req,status=case when pass is null then -1 end where id=p_ring;
+ update catlendar_private.rings set tries=tries+1,last_at=now(),request=req,reason=null,status=case when pass is null then -1 end where id=p_ring;
  return pass is not null;
 end $$;
 drop function if exists catlendar_private.ring(uuid,text,text);
@@ -72,7 +76,7 @@ create or replace function catlendar_private.ring_due()
 returns void language plpgsql set search_path='' as $$
 declare n record;
 begin
- update catlendar_private.rings r set status=coalesce(h.status_code,0) from net._http_response h where h.id=r.request and r.status is null;
+ update catlendar_private.rings r set status=coalesce(h.status_code,0),reason=case when h.status_code>=300 then substring(h.content from '"reason" *: *"([A-Za-z]{1,40})"') end from net._http_response h where h.id=r.request and r.status is null;
  -- Celulares que quitaron el permiso o borraron la app.
  delete from catlendar_private.devices d using catlendar_private.rings r where r.device_id=d.id and r.status in (404,410) and r.last_at>=d.updated_at;
  for n in with gone as (delete from catlendar_private.notices where at<=now() returning *)
@@ -139,7 +143,7 @@ end $$;
 -- Los últimos avisos de este celular, para saber si salieron y si llegaron.
 create or replace function public.catlendar_rings(p_token text,p_device uuid)
 returns jsonb language sql security definer set search_path='' as $$
- select coalesce(jsonb_agg(jsonb_build_object('due',x.due,'body',x.body,'status',x.status,'tries',x.tries,'seen',x.seen_at) order by x.id desc),'[]'::jsonb)
+ select coalesce(jsonb_agg(jsonb_build_object('due',x.due,'body',x.body,'status',x.status,'reason',x.reason,'tries',x.tries,'seen',x.seen_at) order by x.id desc),'[]'::jsonb)
  from (select r.* from catlendar_private.rings r join catlendar_private.devices d on d.id=r.device_id
   where r.device_id=p_device and d.workspace_id=catlendar_private.editor(p_token) order by r.id desc limit 6) x
 $$;
@@ -150,4 +154,4 @@ commit;
 select cron.schedule('catlendar-avisos','* * * * *','select catlendar_private.ring_due()');
 select cron.schedule('catlendar-limpieza','20 4 * * *',$$delete from cron.job_run_details where end_time<now()-interval '2 days' and jobid in (select jobid from cron.job where jobname like 'catlendar-%')$$);
 notify pgrst, 'reload schema';
-select 'Listo: los avisos del minino ya insisten hasta llegar' as resultado;
+select 'Listo: los avisos del minino ya salen también hacia iPhone' as resultado;

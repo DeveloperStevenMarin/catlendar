@@ -30,4 +30,5 @@ test('Avisos: el registro distingue envío fallido, celular que lo retuvo y avis
  const now=Date.now(),r=(x,min=40)=>outcome({due:new Date(now-min*6e4).toISOString(),status:201,...x},now);
  assert.match(r({seen:new Date(now-39.5*6e4).toISOString()}),/a tiempo/);assert.match(r({seen:new Date(now-30*6e4).toISOString()}),/10 min tarde/);
  assert.match(r({}),/no lo recibió/);assert.match(r({},3),/esperando/);assert.match(r({status:0}),/No salió/);assert.match(r({status:-1}),/renovar/);
+ assert.match(r({status:400,reason:'BadWebPushTopic'}),/código 400, BadWebPushTopic/);assert.equal(r({status:400,reason:'<b>'}),'No salió (código 400)');
 });

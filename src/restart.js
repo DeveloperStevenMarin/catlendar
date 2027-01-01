@@ -1,5 +1,5 @@
 // Empezar de nuevo: quedan los sueños por cumplir y los gustos; el resto vuelve a cero.
-import {key} from './model.js?v=132';
+import {key} from './model.js?v=133';
 const KEEP=['owner','nick','color','theme','path','focus','chose','areas','effort','bedtime','hours','cleanday','cleantime','purr','notices','line','read','disabled'];
 export function restarted(s,at=new Date().toISOString()){
  const kept=Object.fromEntries(KEEP.filter(k=>s[k]!==undefined).map(k=>[k,structuredClone(s[k])]));
