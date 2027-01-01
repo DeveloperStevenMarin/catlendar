@@ -1,6 +1,7 @@
 // Tocadiscos: compone cada disco en el navegador, así no hay archivos de música que descargar.
-import {audio} from './sounds.js?v=134';
-import {SONGS} from './songs.js?v=134';
+import {audio} from './sounds.js?v=135';
+import {SONGS} from './songs.js?v=135';
+import {apple} from './install.js?v=135';
 export {SONGS};
 // Quien había canjeado un disco retirado conserva a cambio otro del mismo valor.
 const SWAP={ruinas:'alegria'};
@@ -161,21 +162,51 @@ let volume=Math.min(1,Math.max(0,Number(recall(VOLUME,.6))||0)),current=null,tur
 export const player={id:null,loading:false};
 export const lastSong=s=>{const id=recall(LAST,'lluvia');return hasSong(s,id)?id:'lluvia'};
 export const getVolume=()=>volume;
-export function setVolume(v){volume=Math.min(1,Math.max(0,Number(v)||0));keep(VOLUME,volume);const c=current;if(c)c.gain.gain.setTargetAtTime(volume,c.ctx.currentTime,.05)}
+export function setVolume(v){volume=Math.min(1,Math.max(0,Number(v)||0));keep(VOLUME,volume);const c=current;if(c?.el)return remix(c);if(c)c.gain.gain.setTargetAtTime(volume,c.ctx.currentTime,.05)}
+// El iPhone calla el sonido fabricado al salir de la app, pero deja seguir a un reproductor de audio: allí el disco suena como archivo.
+export function wav(buffer,loud=1){
+ const n=buffer.length,L=buffer.getChannelData(0),R=buffer.getChannelData(1),v=new DataView(new ArrayBuffer(44+n*4)),word=(at,s)=>[...s].forEach((c,i)=>v.setUint8(at+i,c.charCodeAt(0)));
+ word(0,'RIFF');v.setUint32(4,36+n*4,true);word(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);word(36,'data');v.setUint32(40,n*4,true);
+ const put=(at,x)=>v.setInt16(at,Math.round(Math.max(-1,Math.min(1,x*loud))*32767),true);
+ for(let i=0;i<n;i++){put(44+i*4,L[i]);put(46+i*4,R[i])}
+ return new Blob([v],{type:'audio/wav'});
+}
+let speaker=null;
+// Se enciende dentro del toque, en silencio: después de preparar el disco el iPhone ya no daría permiso.
+function open(){
+ speaker??=new Audio();speaker.loop=true;
+ speaker.src=URL.createObjectURL(wav({length:3200,sampleRate:RATE,getChannelData:()=>new Float32Array(3200)}));speaker.play().catch(()=>{});return speaker;
+}
+function shut(c){c.el.pause();clearTimeout(c.timer);URL.revokeObjectURL(c.url);c.el.removeAttribute('src');if(navigator.mediaSession)navigator.mediaSession.metadata=null}
+// El iPhone no deja cambiar el volumen de un reproductor: se prepara de nuevo el archivo y sigue donde iba.
+function remix(c){
+ clearTimeout(c.timer);c.timer=setTimeout(()=>{
+  if(c!==current)return;
+  const at=c.el.currentTime,old=c.url;c.url=URL.createObjectURL(wav(c.buffer,volume));
+  c.el.addEventListener('loadedmetadata',()=>{c.el.currentTime=at},{once:true});c.el.src=c.url;c.el.play().catch(()=>{});URL.revokeObjectURL(old);
+ },250);
+}
 export function stopSong(){
  turn++;player.id=null;player.loading=false;
- if(!current)return;
+ if(!current){speaker?.pause();return}
+ if(current.el){shut(current);current=null;return}
  const {ctx,gain,source}=current;current=null;
  gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(0,ctx.currentTime,.25);source.stop(ctx.currentTime+1.5);
 }
 export async function playSong(id,notify=()=>{}){
  const song=SONGS.find(x=>x.id===id),ctx=audio();if(!song||!ctx)return false;
- stopSong();const mine=turn;player.id=id;player.loading=true;notify();
+ stopSong();const mine=turn,el=apple?open():null;player.id=id;player.loading=true;notify();
  try{
   const buffer=await render(song);if(mine!==turn)return false;
+  if(el){
+   const blank=el.src,url=URL.createObjectURL(wav(buffer,volume));el.src=url;URL.revokeObjectURL(blank);current={el,url,buffer};await el.play();if(mine!==turn)return false;
+   const m=navigator.mediaSession;
+   if(m&&globalThis.MediaMetadata){m.metadata=new MediaMetadata({title:song.name,artist:'Catlendar'});m.setActionHandler('play',()=>el.play());m.setActionHandler('pause',()=>el.pause())}
+   player.loading=false;keep(LAST,id);notify();return true;
+  }
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,ctx.currentTime);gain.gain.linearRampToValueAtTime(volume,ctx.currentTime+1);
   source.connect(gain).connect(ctx.salida);source.start();current={ctx,source,gain};
   player.loading=false;keep(LAST,id);notify();return true;
- }catch{if(mine===turn){player.id=null;player.loading=false;notify()}throw Error('No se pudo poner este disco.')}
+ }catch{if(mine!==turn)return false;stopSong();notify();throw Error('No se pudo poner este disco.')}
 }

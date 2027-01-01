@@ -1,10 +1,10 @@
 // Avisos del minino con la app cerrada: qué se avisa, cuándo y el permiso de este dispositivo.
-import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=134';
-import {bedtime} from './play.js?v=134';
-import {key} from './model.js?v=134';
-import {cleanDay,cleanTime,cleaning} from './tidy.js?v=134';
-import {config,call} from './cloud.js?v=134';
-import {apple,standalone} from './install.js?v=134';
+import {every,times,say,NEEDS,HOURS,covers} from './needs.js?v=135';
+import {bedtime} from './play.js?v=135';
+import {key} from './model.js?v=135';
+import {cleanDay,cleanTime,cleaning} from './tidy.js?v=135';
+import {config,call} from './cloud.js?v=135';
+import {apple,standalone} from './install.js?v=135';
 export const KINDS={eat:['Comer',true],bath:['Skincare',true],walk:['Pasear',true],sleep:['Dormir',true],drink:['Tomar agua',false],brush:['Peinarme',false],play:['Estirarme',false],clean:['Limpiar mi cuarto',true]};
 export const wants=(s,k)=>s.notices?.[k]??KINDS[k][1];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
@@ -78,7 +78,7 @@ export async function wakeNotices(){
  mine={...d,endpoint:sub.endpoint};
  const c=config();if(sub.endpoint!==d.endpoint||Date.now()-d.at>864e5||d.space!==c?.token.slice(0,8))await enroll(mine);
 }
-let sent='',timer,waiting=null;
+let sent='',timer,waiting=null,trial=null;
 // Vuelve a planear cuando cambian los cuidados o los horarios. El plan es del espacio: sirve para todos sus celulares.
 export function plan(s){
  clearTimeout(timer);if(!s.notices)return;
@@ -86,10 +86,17 @@ export function plan(s){
 }
 // También se llama al salir de la app, para que un cambio de último momento no se pierda.
 export function flushPlan(){
- clearTimeout(timer);const s=waiting;waiting=null;if(!s)return;
- const list=schedule(s),now=JSON.stringify(list.map(x=>[x.at.slice(0,16),x.body]));if(now===sent)return;sent=now;
+ clearTimeout(timer);const s=waiting;waiting=null;if(s)send(s).catch(()=>{});
+}
+async function send(s){
+ const list=schedule(s);if(trial&&Date.parse(trial.at)>Date.now())list.unshift(trial);
+ const now=JSON.stringify(list.map(x=>[x.at.slice(0,16),x.body]));if(now===sent)return;sent=now;
  put('plan',list.slice(0,60)).catch(()=>{});
- call('catlendar_plan',{p_plan:list}).catch(()=>{sent=''});
+ try{await call('catlendar_plan',{p_plan:list})}catch(e){sent='';throw e}
+}
+// Un aviso de prueba por el mismo camino de los de verdad, con tiempo para cerrar la app antes de que llegue.
+export async function ringLater(s){
+ trial={at:new Date(Date.now()+6e4).toISOString(),title:s.pet?.name||'Tu minino',body:'¡Miau! Este aviso llegó con la app cerrada.'};await send(s);
 }
 let log=null;
 export async function readLog(){
@@ -112,6 +119,6 @@ export function noticesPanel(s,lock){
  if(!supported())return head+(apple&&!standalone?'<p>En iPhone, primero agrega Catlendar a tu pantalla de inicio y ábrela desde su icono.</p>':'<p>Este navegador no permite avisos. En iPhone hace falta iOS 16.4 o más reciente.</p>')+'</section>';
  return head+(mine?`<p>Este celular recibe los avisos. Elige cuáles: a la hora de dormir tu minino guarda silencio hasta la mañana.</p>
  ${Object.entries(KINDS).map(([k,[name]])=>`<label class="line"><input type="checkbox" data-notice="${k}" ${wants(s,k)?'checked':''} ${lock}>${name}</label>`).join('')}
- <div class="actions"><button data-action="notices-test">Enviar una prueba</button><button data-action="notices-off">Apagar en este celular</button></div>${logView()}${help()}`
+ <div class="actions"><button data-action="notices-test">Enviar una prueba</button><button data-action="notices-later">Probar con la app cerrada</button><button data-action="notices-off">Apagar en este celular</button></div>${logView()}${help()}`
  :`<p>Te recuerda comer, tu skincare, pasear y dormir según tus horarios. Agua, peinarte y estirarte se pueden sumar después.</p><button class="primary" data-action="notices-on" ${lock}>Activar avisos</button>`)+'</section>';
 }

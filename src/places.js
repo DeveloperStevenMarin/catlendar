@@ -1,9 +1,9 @@
 // El jardín y el altillo: sus propios objetos y la luz de cada hora.
-import {object,mixed} from './objects.js?v=134';
-import {garland} from './yard.js?v=134';
-import {phase,shade,heaven} from './sky.js?v=134';
-import {landscape,puff} from './views.js?v=134';
-import {equipped} from './treasures.js?v=134';
+import {object,mixed} from './objects.js?v=135';
+import {garland} from './yard.js?v=135';
+import {phase,shade,heaven} from './sky.js?v=135';
+import {landscape,puff} from './views.js?v=135';
+import {equipped} from './treasures.js?v=135';
 const put=(i,x,y,k,p)=>`<g transform="translate(${x} ${y}) scale(${k/48})">${shade(object(i.kind,i.color),p,.75)}</g>`;
 // Lugar sin estrenar: una marca suave que invita a llenarlo.
 const free=(x,y,r=17)=>`<g class="free"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.45}" fill="#fff" opacity=".28"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.45}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><path d="M${x-5} ${y}h10M${x} ${y-5}v10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;

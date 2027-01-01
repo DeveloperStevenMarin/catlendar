@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin conexión. Los datos y las fotos de la nube nunca pasan por aquí.
-const V='134',CACHE='catlendar-'+V;
+const V='135',CACHE='catlendar-'+V;
 const JS='achievements adoption arcade areas camera careicons cloud collection connect decks design diary dreams expansion face furniture games icons install kittens lines lines2 linked look memories merge model moods music needs notices objects path pick places play practice restart room scenes showcase sky songs sounds soundtest tidy treasures turntable v2 views yard'.split(' ');
 const CSS='v2 room play life games showcase pick arcade'.split(' ');
 const SHELL=['./','./src/cat.svg','./src/meow.wav',...JS.map(x=>`./src/${x}.js?v=${V}`),...CSS.map(x=>`./src/${x}.css?v=${V}`)];
@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  e.respondWith(caches.match(e.request,{cacheName:CACHE}).then(r=>r||fetch(e.request).then(x=>keep(e.request,x))));
 });
 // Avisos del minino. La señal llega vacía: el texto se pide con el código privado de este celular.
-const stored=k=>new Promise(ok=>{const r=indexedDB.open('catlendar-avisos',1);r.onupgradeneeded=()=>r.result.createObjectStore('x');r.onerror=()=>ok(null);r.onsuccess=()=>{const db=r.result,q=db.transaction('x').objectStore('x').get(k);q.onsuccess=()=>{db.close();ok(q.result)};q.onerror=()=>{db.close();ok(null)}}});
+const stored=k=>new Promise(ok=>{setTimeout(()=>ok(null),1500);const r=indexedDB.open('catlendar-avisos',1);r.onupgradeneeded=()=>r.result.createObjectStore('x');r.onerror=()=>ok(null);r.onsuccess=()=>{const db=r.result,q=db.transaction('x').objectStore('x').get(k);q.onsuccess=()=>{db.close();ok(q.result)};q.onerror=()=>{db.close();ok(null)}}});
 // Con la app abierta maúlla ella y el aviso llega callado. Cerrada, suena el tono que tenga el celular: la web no permite elegir otro.
 async function meowing(){
  const all=await self.clients.matchAll({type:'window'}),w=all.find(x=>x.visibilityState==='visible');if(!w)return false;
@@ -39,7 +39,9 @@ async function notice(){
  const ask=async()=>{for(let i=0;i<3;i++){try{const r=await fetch(d.url+'/rest/v1/rpc/catlendar_notice',{method:'POST',keepalive:true,headers:{apikey:d.api,'Content-Type':'application/json',...(d.api.startsWith('eyJ')?{Authorization:'Bearer '+d.api}:{})},body:JSON.stringify({p_device:d.id})});if(r.ok)return await r.json()}catch{}await new Promise(r=>setTimeout(r,1500))}return null};
  const asked=ask(),near=(plan||[]).filter(x=>Math.abs(Date.now()-Date.parse(x.at))<27e5&&Date.parse(x.at)<=Date.now()+6e4).at(-1);
  const say=await Promise.race([asked,new Promise(r=>setTimeout(r,2500))])||near,silent=await meowing();
- await self.registration.showNotification(say?.title||'Catlendar',{body:say?.body||'Tu minino te espera con un cuidado.',icon:face||'./src/pwa/orange-192.png',badge:'./src/pwa/patita-96.png',tag:'catlendar-cuidado',renotify:true,silent,lang:'es'});
+ const show=more=>self.registration.showNotification(say?.title||'Catlendar',{body:say?.body||'Tu minino te espera con un cuidado.',tag:'catlendar-cuidado',lang:'es',...more});
+ // Un aviso que no se muestra puede costar el permiso en iPhone: si falla con dibujo, sale sin él.
+ await show({icon:face||'./src/pwa/orange-192.png',badge:'./src/pwa/patita-96.png',renotify:true,silent}).catch(()=>show({}));
  await asked;
 }
 self.addEventListener('push',e=>e.waitUntil(notice()));

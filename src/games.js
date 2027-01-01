@@ -1,13 +1,13 @@
 // Minijuegos de cuidado. Ninguno se pierde: los tropiezos solo reinician la racha.
-import {icons} from './icons.js?v=134';
-import {kittenArt} from './kittens.js?v=134';
-import {toys} from './careicons.js?v=134';
-import {object} from './furniture.js?v=134';
-import {extras,plays,backdrop,byRecord} from './arcade.js?v=134';
-import {interior} from './furniture.js?v=134';
-import {scene} from './places.js?v=134';
-import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=134';
-import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=134';
+import {icons} from './icons.js?v=135';
+import {kittenArt} from './kittens.js?v=135';
+import {toys} from './careicons.js?v=135';
+import {object} from './furniture.js?v=135';
+import {extras,plays,backdrop,byRecord} from './arcade.js?v=135';
+import {interior} from './furniture.js?v=135';
+import {scene} from './places.js?v=135';
+import {scenes,jug,glass,lemon,shelf} from './scenes.js?v=135';
+import {chime,pop,oops,cheer,purr,pouring,scale} from './sounds.js?v=135';
 
 const own={
  pet:{title:'Mimos y respiración',guide:'Acaricia a tu minino mientras respiras con su ronroneo.',goal:3,unit:'respiraciones',best:'corazones'},

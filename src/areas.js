@@ -1,6 +1,6 @@
 // Áreas de los sueños y su color. Cada persona puede cambiar las de la casa y crear otras.
-import {icons} from './icons.js?v=134';
-import {AREAS,uid} from './model.js?v=134';
+import {icons} from './icons.js?v=135';
+import {AREAS,uid} from './model.js?v=135';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const TINTS={menta:'Menta',pistacho:'Pistacho',limon:'Limón',miel:'Miel',durazno:'Durazno',coral:'Coral',cereza:'Cereza',rosa:'Rosa',chicle:'Chicle',uva:'Uva',lavanda:'Lavanda',indigo:'Índigo',cielo:'Cielo',turquesa:'Turquesa',acero:'Acero',arena:'Arena'};
 const FIRST={bienestar:'menta',idiomas:'cielo',carrera:'durazno',uni:'lavanda',amor:'rosa',futuro:'indigo'};

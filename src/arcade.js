@@ -1,12 +1,12 @@
 // Juegos que se consiguen con huellitas: variedades de cada cuidado y juegos libres. Tampoco se pierde en ninguno.
-import {icons} from './icons.js?v=134';
-import {kittenArt} from './kittens.js?v=134';
-import {object} from './objects.js?v=134';
-import {heaven,phase} from './sky.js?v=134';
-import {puff} from './views.js?v=134';
-import {pieces,grime,broom} from './tidy.js?v=134';
+import {icons} from './icons.js?v=135';
+import {kittenArt} from './kittens.js?v=135';
+import {object} from './objects.js?v=135';
+import {heaven,phase} from './sky.js?v=135';
+import {puff} from './views.js?v=135';
+import {pieces,grime,broom} from './tidy.js?v=135';
 export {broom as broomIcon};
-import {chime,pop,oops,purr,scale} from './sounds.js?v=134';
+import {chime,pop,oops,purr,scale} from './sounds.js?v=135';
 const G=(id,care,title,cost,color,text,guide,goal,unit,best='')=>({id,care,title,cost,color,text,guide,goal,unit,best});
 export const GAMES=[
  G('flower','pet','Respiración de flor',40,'#f9b4c6','Una flor se abre y se cierra contigo.','Sigue a la flor: inhala, sostén, exhala y descansa, cuatro tiempos cada vez.',4,'respiraciones'),

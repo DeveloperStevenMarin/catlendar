@@ -107,3 +107,8 @@ test('Repetir un cuidado se ofrece igual que la primera vez y queda en la línea
  repeat(d,t,'x1');repeat(d,t,'x2');assert.equal(s.coins,coins);
  const html=memory(s,key(),{esc:x=>x,evidence:()=>''});assert.equal(html.split(t.title).length-1,3);assert(/Lo que logré · 3/.test(html));
 });
+test('Tocadiscos: el disco como archivo conserva duración, formato y volumen',async()=>{
+ const {wav}=await import('../src/music.js'),b=await wav({length:4,sampleRate:32000,getChannelData:c=>Float32Array.of(0,c?-.5:.5,2,-2)},.5).arrayBuffer(),v=new DataView(b);
+ assert.equal(b.byteLength,60);assert.equal(v.getUint32(24,true),32000);assert.equal(v.getUint32(40,true),16);
+ assert.deepEqual([2,3,4,5,6].map(i=>v.getInt16(44+i*2,true)),[8192,-8192,32767,32767,-32767]);
+});
